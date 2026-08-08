@@ -1,0 +1,64 @@
+package com.privacy.salarycalc.ui.theme
+
+import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+
+private val LightColors = lightColorScheme(
+    primary = LightPrimary,
+    onPrimary = Color.White,
+    secondary = LightSecondary,
+    primaryContainer = Color(0xFFA7F0DE),
+    onPrimaryContainer = Color(0xFF00201A),
+    secondaryContainer = Color(0xFFB7E5D8),
+    onSecondaryContainer = Color(0xFF0B3B31),
+    background = LightBackground,
+    onBackground = Color(0xFF171D1B),
+    surface = LightSurface,
+    onSurface = Color(0xFF171D1B),
+    surfaceVariant = LightSurfaceVariant,
+    onSurfaceVariant = Color(0xFF3F4945)
+)
+
+private val DarkColors = darkColorScheme(
+    primary = DarkPrimary,
+    onPrimary = Color(0xFF00382C),
+    secondary = DarkSecondary,
+    primaryContainer = Color(0xFF14493C),
+    onPrimaryContainer = Color(0xFFA7F0DE),
+    secondaryContainer = Color(0xFF234A40),
+    onSecondaryContainer = Color(0xFFCDE8E0),
+    background = DarkBackground,
+    onBackground = Color(0xFFDFE4E0),
+    surface = DarkSurface,
+    onSurface = Color(0xFFDFE4E0),
+    surfaceVariant = DarkSurfaceVariant,
+    onSurfaceVariant = Color(0xFFBFC9C3)
+)
+
+@Composable
+fun SalaryCalcTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val colors = if (darkTheme) DarkColors else LightColors
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+        }
+    }
+    MaterialTheme(
+        colorScheme = colors,
+        typography = AppTypography,
+        content = content
+    )
+}

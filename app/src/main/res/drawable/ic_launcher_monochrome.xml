@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome layer for Material You themed icons. Single colour; the system tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:strokeColor="#000000" android:strokeWidth="8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M39,35 L66,35" />
+    <path android:strokeColor="#000000" android:strokeWidth="8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M39,46 L66,46" />
+    <path android:strokeColor="#000000" android:strokeWidth="8" android:fillColor="#00000000"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M57,35 C68,39 67,54 48,57" />
+    <path android:strokeColor="#000000" android:strokeWidth="8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M48,57 L67,81" />
+    <path android:fillColor="#000000" android:pathData="M68,26 h16 v6 h-16 z" />
+    <path android:fillColor="#000000" android:pathData="M73,21 h6 v16 h-6 z" />
+    <path android:fillColor="#000000" android:pathData="M24,77 h16 v6 h-16 z" />
+</vector>

@@ -1,0 +1,84 @@
+package com.privacy.salarycalc.logic
+
+import com.privacy.salarycalc.model.Regime
+import com.privacy.salarycalc.model.SalaryInputs
+import com.privacy.salarycalc.model.SalaryResult
+import com.privacy.salarycalc.model.TaxData
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Breaks an annual CTC into a typical Indian salary structure and derives take-home pay.
+ *
+ * Model:
+ *   CTC     = Gross(cash) + Employer PF + Gratuity + Employer NPS (80CCD(2))
+ *   Gross   = Basic + HRA + Special Allowance   (special allowance balances the rest)
+ *   In-hand = Gross - Employee PF - Professional Tax - Income Tax (TDS)
+ *
+ * Employer NPS is opt-in: it is carved out of CTC (so it lowers cash take-home) but is
+ * tax-deductible under 80CCD(2) in both regimes, up to 14% (new) / 10% (old) of basic.
+ */
+object SalaryCalculator {
+
+    private const val PF_RATE = 0.12
+    private const val PF_ON_15K = 15_000.0 * PF_RATE * 12.0 // ₹1,800/month = ₹21,600/year
+    private const val GRATUITY_RATE = 0.0481               // 4.81% of basic
+
+    fun calculate(inputs: SalaryInputs): SalaryResult {
+        val cfg = TaxData.config(inputs.financialYear)
+        val ctc = max(0.0, inputs.annualCtc)
+        val basic = ctc * inputs.basicPercentOfCtc
+
+        val pf = if (inputs.pfCappedAt15k) PF_ON_15K else basic * PF_RATE
+        val employerPf = pf
+        val employeePf = pf
+
+        val gratuity = if (inputs.includeGratuity) basic * GRATUITY_RATE else 0.0
+        val employerNps = max(0.0, min(inputs.employerNps80CCD2, ctc))
+        val hra = basic * if (inputs.metro) 0.50 else 0.40
+
+        // Cash gross = payslip components; employer PF, gratuity and employer NPS are CTC-only.
+        val grossCash = max(0.0, ctc - employerPf - gratuity - employerNps)
+        val specialAllowance = grossCash - basic - hra
+
+        // 80CCD(2) is deductible up to a fraction of basic; the rest of employer NPS is taxable.
+        val capRate = if (inputs.regime == Regime.NEW) cfg.newRegime.npsEmployerCapRate
+        else cfg.oldRegime.npsEmployerCapRate
+        val npsApplied = min(employerNps, capRate * basic)
+
+        // Employer NPS is part of salary income, then deducted under 80CCD(2).
+        val grossForTax = grossCash + employerNps
+        val taxDeductions = inputs.deductions.copy(nps80CCD2 = npsApplied)
+
+        val tax = TaxCalculator.calculate(
+            grossIncome = grossForTax,
+            regime = inputs.regime,
+            financialYear = inputs.financialYear,
+            ageBand = inputs.ageBand,
+            deductions = taxDeductions,
+            salaried = true
+        )
+
+        val professionalTax = max(0.0, inputs.professionalTaxAnnual)
+        val totalDeductions = employeePf + professionalTax + tax.totalTax
+        val annualInHand = grossCash - totalDeductions
+
+        return SalaryResult(
+            annualCtc = ctc,
+            basic = basic,
+            hra = hra,
+            specialAllowance = specialAllowance,
+            employerPf = employerPf,
+            gratuity = gratuity,
+            employerNps = employerNps,
+            grossSalary = grossCash,
+            employeePf = employeePf,
+            professionalTax = professionalTax,
+            incomeTax = tax.totalTax,
+            totalDeductions = totalDeductions,
+            annualInHand = annualInHand,
+            nps80CCD2Applied = npsApplied,
+            tax = tax
+        )
+    }
+}

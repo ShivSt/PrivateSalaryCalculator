@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fallback launcher icon for API 24-25 (no adaptive icons). Self-contained. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:fillColor="#3A4149"
+        android:pathData="M24,0 H84 A24,24 0 0 1 108,24 V84 A24,24 0 0 1 84,108 H24 A24,24 0 0 1 0,84 V24 A24,24 0 0 1 24,0 Z" />
+
+    <group>
+        <clip-path android:pathData="M24,0 H84 A24,24 0 0 1 108,24 V84 A24,24 0 0 1 84,108 H24 A24,24 0 0 1 0,84 V24 A24,24 0 0 1 24,0 Z" />
+        <path android:fillColor="#16191C" android:pathData="M108,0 L108,108 L0,108 Z" />
+    </group>
+
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M39,35 L66,35" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M39,46 L66,46" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="8" android:fillColor="#00000000" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M57,35 C68,39 67,54 48,57" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M48,57 L67,81" />
+
+    <path android:fillColor="#6EE7B7" android:pathData="M68,26 h16 v6 h-16 z" />
+    <path android:fillColor="#6EE7B7" android:pathData="M73,21 h6 v16 h-6 z" />
+    <path android:fillColor="#F4B740" android:pathData="M24,77 h16 v6 h-16 z" />
+</vector>

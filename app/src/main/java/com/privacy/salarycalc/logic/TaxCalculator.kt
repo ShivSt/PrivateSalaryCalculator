@@ -1,0 +1,189 @@
+package com.privacy.salarycalc.logic
+
+import com.privacy.salarycalc.model.AgeBand
+import com.privacy.salarycalc.model.FinancialYear
+import com.privacy.salarycalc.model.FyConfig
+import com.privacy.salarycalc.model.Regime
+import com.privacy.salarycalc.model.SlabTax
+import com.privacy.salarycalc.model.TaxBracket
+import com.privacy.salarycalc.model.TaxData
+import com.privacy.salarycalc.model.TaxDeductions
+import com.privacy.salarycalc.model.TaxResult
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.round
+
+/**
+ * Indian income-tax computation, driven entirely by the per-year data in [TaxData].
+ *
+ * Handles: standard deduction, chapter VI-A deductions (old regime), employer NPS
+ * 80CCD(2) (both regimes), 87A rebate + marginal relief, surcharge, and cess.
+ *
+ * Simplification: surcharge *marginal relief* near the ₹50L/₹1Cr/₹2Cr/₹5Cr
+ * boundaries is not modelled. Estimator only — not tax advice.
+ */
+object TaxCalculator {
+
+    fun calculate(
+        grossIncome: Double,
+        regime: Regime,
+        financialYear: FinancialYear = FinancialYear.latest,
+        ageBand: AgeBand = AgeBand.BELOW_60,
+        deductions: TaxDeductions = TaxDeductions(),
+        salaried: Boolean = true
+    ): TaxResult {
+        val cfg = TaxData.config(financialYear)
+        val gross = max(0.0, grossIncome)
+        return when (regime) {
+            Regime.NEW -> computeNew(cfg, gross, deductions, salaried)
+            Regime.OLD -> computeOld(cfg, gross, ageBand, deductions, salaried)
+        }
+    }
+
+    private fun computeNew(
+        cfg: FyConfig,
+        gross: Double,
+        d: TaxDeductions,
+        salaried: Boolean
+    ): TaxResult {
+        val nr = cfg.newRegime
+        val stdDed = if (salaried) nr.standardDeduction else 0.0
+        val nps = max(0.0, d.nps80CCD2)
+        val totalDeductions = stdDed + nps
+        val taxable = roundToTen(max(0.0, gross - totalDeductions))
+
+        val (taxBeforeRebate, slabwise) = applySlabs(taxable, nr.slabs)
+
+        val (rebate, taxAfterRebate) = if (taxable <= nr.rebateTaxableLimit) {
+            val r = min(taxBeforeRebate, nr.rebateMaxAmount)
+            r to (taxBeforeRebate - r)
+        } else {
+            // Marginal relief: tax cannot exceed income above the rebate threshold.
+            val capped = min(taxBeforeRebate, taxable - nr.rebateTaxableLimit)
+            0.0 to capped
+        }
+
+        return finalize(cfg, Regime.NEW, gross, stdDed, totalDeductions, taxable,
+            taxBeforeRebate, rebate, taxAfterRebate, slabwise)
+    }
+
+    private fun computeOld(
+        cfg: FyConfig,
+        gross: Double,
+        ageBand: AgeBand,
+        d: TaxDeductions,
+        salaried: Boolean
+    ): TaxResult {
+        val or = cfg.oldRegime
+        val stdDed = if (salaried) or.standardDeduction else 0.0
+        val chapterVIA = min(d.section80C, or.cap80C) +
+            max(0.0, d.section80D) +
+            min(d.nps80CCD1B, or.cap80CCD1B) +
+            min(d.homeLoanInterest, or.capHomeLoanInterest) +
+            max(0.0, d.hraExemption) +
+            max(0.0, d.otherDeductions)
+        val nps = max(0.0, d.nps80CCD2)
+
+        val totalDeductions = stdDed + chapterVIA + nps
+        val taxable = roundToTen(max(0.0, gross - totalDeductions))
+
+        val slabs = oldSlabsFor(or.exemptionFor(ageBand), or.upperBrackets)
+        val (taxBeforeRebate, slabwise) = applySlabs(taxable, slabs)
+
+        val rebate = if (taxable <= or.rebateTaxableLimit)
+            min(taxBeforeRebate, or.rebateMaxAmount) else 0.0
+        val taxAfterRebate = taxBeforeRebate - rebate
+
+        return finalize(cfg, Regime.OLD, gross, stdDed, totalDeductions, taxable,
+            taxBeforeRebate, rebate, taxAfterRebate, slabwise)
+    }
+
+    private fun finalize(
+        cfg: FyConfig,
+        regime: Regime,
+        gross: Double,
+        stdDed: Double,
+        totalDeductions: Double,
+        taxable: Double,
+        taxBeforeRebate: Double,
+        rebate: Double,
+        taxAfterRebate: Double,
+        slabwise: List<SlabTax>
+    ): TaxResult {
+        val surcharge = surcharge(cfg, taxable, taxAfterRebate, regime)
+        val cess = round2((taxAfterRebate + surcharge) * cfg.cessRate)
+        val total = roundRupee(taxAfterRebate + surcharge + cess)
+        return TaxResult(
+            regime = regime,
+            financialYear = cfg.year,
+            grossIncome = gross,
+            standardDeduction = stdDed,
+            totalDeductions = totalDeductions,
+            taxableIncome = taxable,
+            taxBeforeRebate = round2(taxBeforeRebate),
+            rebate87A = round2(rebate),
+            taxAfterRebate = round2(taxAfterRebate),
+            surcharge = round2(surcharge),
+            cess = cess,
+            totalTax = total,
+            slabwise = slabwise
+        )
+    }
+
+    /** Builds old-regime slabs for a given exemption, dropping bands the exemption swallows. */
+    private fun oldSlabsFor(exemption: Double, upper: List<TaxBracket>): List<TaxBracket> {
+        val result = ArrayList<TaxBracket>()
+        result.add(TaxBracket(exemption, 0.0))
+        for (b in upper) {
+            if (b.upTo == null || b.upTo > exemption) result.add(b)
+        }
+        return result
+    }
+
+    private fun applySlabs(taxable: Double, slabs: List<TaxBracket>): Pair<Double, List<SlabTax>> {
+        var tax = 0.0
+        var lower = 0.0
+        val rows = ArrayList<SlabTax>()
+        for (s in slabs) {
+            val upper = s.upTo ?: Double.MAX_VALUE
+            if (taxable > lower && s.rate > 0.0) {
+                val inSlab = min(taxable, upper) - lower
+                if (inSlab > 0) {
+                    val slabTax = inSlab * s.rate
+                    tax += slabTax
+                    rows.add(
+                        SlabTax(
+                            from = lower,
+                            to = s.upTo,
+                            ratePercent = s.rate * 100.0,
+                            taxableInSlab = inSlab,
+                            tax = round2(slabTax)
+                        )
+                    )
+                }
+            }
+            lower = upper
+            if (taxable <= lower) break
+        }
+        return tax to rows
+    }
+
+    /** Surcharge on tax, by total taxable income. New regime caps the top rate. */
+    private fun surcharge(
+        cfg: FyConfig,
+        taxable: Double,
+        taxAfterRebate: Double,
+        regime: Regime
+    ): Double {
+        var rate = 0.0
+        for (band in cfg.surchargeBands) {
+            if (taxable > band.incomeAbove) rate = band.rate
+        }
+        if (regime == Regime.NEW) rate = min(rate, cfg.newRegimeSurchargeCap)
+        return taxAfterRebate * rate
+    }
+
+    private fun roundToTen(v: Double): Double = round(v / 10.0) * 10.0
+    private fun roundRupee(v: Double): Double = round(v)
+    private fun round2(v: Double): Double = round(v * 100.0) / 100.0
+}

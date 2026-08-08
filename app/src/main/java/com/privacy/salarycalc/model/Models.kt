@@ -1,0 +1,99 @@
+package com.privacy.salarycalc.model
+
+/** Financial-year tax regime. */
+enum class Regime(val label: String) {
+    NEW("New Regime"),
+    OLD("Old Regime")
+}
+
+/** Age band affects the basic exemption limit under the OLD regime. */
+enum class AgeBand(val label: String) {
+    BELOW_60("Below 60"),
+    SENIOR_60_80("60 to 80"),
+    SUPER_SENIOR_80_PLUS("Above 80")
+}
+
+/**
+ * Deductions used in a tax computation. All values are annual (₹).
+ *
+ * [nps80CCD2] (employer's NPS contribution) is allowed under **both** regimes.
+ * Everything else applies only to the OLD regime.
+ */
+data class TaxDeductions(
+    val nps80CCD2: Double = 0.0,           // employer NPS — both regimes
+    val section80C: Double = 0.0,          // old only, capped
+    val section80D: Double = 0.0,          // old only
+    val nps80CCD1B: Double = 0.0,          // old only, capped
+    val homeLoanInterest: Double = 0.0,    // old only, capped
+    val hraExemption: Double = 0.0,        // old only
+    val otherDeductions: Double = 0.0      // old only
+)
+
+/** Full result of an income-tax computation for one regime. */
+data class TaxResult(
+    val regime: Regime,
+    val financialYear: FinancialYear,
+    val grossIncome: Double,
+    val standardDeduction: Double,
+    val totalDeductions: Double,     // standard deduction + chapter VI-A (+ HRA + 80CCD(2))
+    val taxableIncome: Double,
+    val taxBeforeRebate: Double,
+    val rebate87A: Double,
+    val taxAfterRebate: Double,
+    val surcharge: Double,
+    val cess: Double,                // health & education cess
+    val totalTax: Double,            // annual tax payable
+    val slabwise: List<SlabTax>
+) {
+    val monthlyTax: Double get() = totalTax / 12.0
+    val effectiveRate: Double
+        get() = if (grossIncome > 0) totalTax / grossIncome * 100.0 else 0.0
+}
+
+/** One slab's contribution, for the detailed breakup. */
+data class SlabTax(
+    val from: Double,
+    val to: Double?,   // null = no upper bound
+    val ratePercent: Double,
+    val taxableInSlab: Double,
+    val tax: Double
+)
+
+/** Assumptions used to break a CTC into components. */
+data class SalaryInputs(
+    val annualCtc: Double,
+    val basicPercentOfCtc: Double = 0.50,   // 0.40..0.50 typical
+    val metro: Boolean = true,              // metro => HRA 50% of basic, else 40%
+    val pfCappedAt15k: Boolean = false,     // true => PF on ₹15,000 basic (₹1,800/mo)
+    val includeGratuity: Boolean = false,   // off by default (usually vests only after 5 years)
+    val professionalTaxAnnual: Double = 2400.0,
+    val employerNps80CCD2: Double = 0.0,    // opt-in employer NPS, part of CTC
+    val financialYear: FinancialYear = FinancialYear.latest,
+    val regime: Regime = Regime.NEW,
+    val ageBand: AgeBand = AgeBand.BELOW_60,
+    val deductions: TaxDeductions = TaxDeductions()
+)
+
+/** Full salary breakup + take-home. */
+data class SalaryResult(
+    val annualCtc: Double,
+    val basic: Double,
+    val hra: Double,
+    val specialAllowance: Double,
+    val employerPf: Double,
+    val gratuity: Double,
+    val employerNps: Double,
+    val grossSalary: Double,        // basic + hra + special allowance
+    val employeePf: Double,
+    val professionalTax: Double,
+    val incomeTax: Double,
+    val totalDeductions: Double,    // employeePf + professionalTax + incomeTax
+    val annualInHand: Double,
+    val nps80CCD2Applied: Double,   // capped employer-NPS deduction actually used
+    val tax: TaxResult
+) {
+    val monthlyInHand: Double get() = annualInHand / 12.0
+    val monthlyGross: Double get() = grossSalary / 12.0
+    /** True when the chosen basic% leaves no room for special allowance. */
+    val structureClamped: Boolean get() = specialAllowance <= 0.0
+}

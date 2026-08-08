@@ -1,0 +1,145 @@
+package com.privacy.salarycalc
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.privacy.salarycalc.settings.SettingsStore
+import com.privacy.salarycalc.ui.screens.AboutScreen
+import com.privacy.salarycalc.ui.screens.SalaryScreen
+import com.privacy.salarycalc.ui.screens.TaxScreen
+import com.privacy.salarycalc.ui.theme.SalaryCalcTheme
+import com.privacy.salarycalc.ui.theme.ThemeMode
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val store = SettingsStore(this)
+        setContent {
+            var themeMode by remember { mutableStateOf(store.themeMode) }
+            val darkTheme = when (themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            SalaryCalcTheme(darkTheme = darkTheme) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    AppScaffold(
+                        themeMode = themeMode,
+                        onThemeChange = {
+                            themeMode = it
+                            store.themeMode = it
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+private data class Tab(val title: String, val icon: ImageVector)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppScaffold(
+    themeMode: ThemeMode,
+    onThemeChange: (ThemeMode) -> Unit
+) {
+    val tabs = remember {
+        listOf(
+            Tab("Salary", Icons.Filled.AccountBalanceWallet),
+            Tab("Income Tax", Icons.AutoMirrored.Filled.ReceiptLong),
+            Tab("More", Icons.Filled.Shield)
+        )
+    }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(tabs[selected].title) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                actions = { ThemeMenu(themeMode, onThemeChange) }
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                tabs.forEachIndexed { index, tab ->
+                    NavigationBarItem(
+                        selected = selected == index,
+                        onClick = { selected = index },
+                        icon = { Icon(tab.icon, contentDescription = tab.title) },
+                        label = { Text(tab.title) }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        val contentModifier = Modifier.padding(innerPadding)
+        when (selected) {
+            0 -> SalaryScreen(contentModifier)
+            1 -> TaxScreen(contentModifier)
+            else -> AboutScreen(contentModifier, themeMode, onThemeChange)
+        }
+    }
+}
+
+@Composable
+private fun ThemeMenu(themeMode: ThemeMode, onThemeChange: (ThemeMode) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val icon = when (themeMode) {
+        ThemeMode.SYSTEM -> Icons.Filled.BrightnessAuto
+        ThemeMode.LIGHT -> Icons.Filled.LightMode
+        ThemeMode.DARK -> Icons.Filled.DarkMode
+    }
+    IconButton(onClick = { expanded = true }) {
+        Icon(icon, contentDescription = "Change theme")
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ThemeMode.entries.forEach { mode ->
+            DropdownMenuItem(
+                text = { Text(mode.label) },
+                onClick = {
+                    onThemeChange(mode)
+                    expanded = false
+                }
+            )
+        }
+    }
+}
