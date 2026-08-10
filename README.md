@@ -89,51 +89,6 @@ Inspired by [Cashew](https://github.com/jameskokoska/Cashew): large rounded card
 stat tiles, and a responsive layout that stays edge-to-edge on phones but caps and
 centres its content on tablets / landscape. Full light & dark theming.
 
-## Financial-year data
-
-Each year's slabs, limits and caps live in one place —
-[`model/TaxConfig.kt`](app/src/main/java/com/privacy/salarycalc/model/TaxConfig.kt).
-Adding a future FY is a single map entry; the calculation code never hard-codes a
-rate. FY 2026-27 currently mirrors FY 2025-26 — update that one block when Budget
-2026 changes are confirmed.
-
----
-
-## Tax rules implemented (FY 2025-26)
-
-**New regime** (on income after ₹75,000 standard deduction for salaried):
-
-| Slab (₹)            | Rate |
-|---------------------|------|
-| 0 – 4,00,000        | 0%   |
-| 4,00,001 – 8,00,000 | 5%   |
-| 8,00,001 – 12,00,000| 10%  |
-| 12,00,001 – 16,00,000| 15% |
-| 16,00,001 – 20,00,000| 20% |
-| 20,00,001 – 24,00,000| 25% |
-| Above 24,00,000     | 30%  |
-
-- Full **87A rebate** up to ₹12,00,000 taxable income (so ~₹12.75L gross salary
-  pays no tax), with marginal relief just above the threshold.
-
-**Old regime** (on income after ₹50,000 standard deduction):
-
-| Slab (₹)             | Rate |
-|----------------------|------|
-| 0 – 2,50,000*        | 0%   |
-| 2,50,001 – 5,00,000  | 5%   |
-| 5,00,001 – 10,00,000 | 20%  |
-| Above 10,00,000      | 30%  |
-
-\* ₹3,00,000 for ages 60–80, ₹5,00,000 for 80+. 87A rebate up to ₹5,00,000.
-
-Both regimes add **4% health & education cess** and surcharge for high incomes
-(new regime surcharge capped at 25%).
-
-> **Note / known simplification:** surcharge *marginal relief* near the
-> ₹50L / ₹1Cr / ₹2Cr / ₹5Cr boundaries is not modelled. This is an **estimator,
-> not tax advice.**
-
 ---
 
 ## Building the app
@@ -163,35 +118,12 @@ gradle wrapper --gradle-version 8.9
 ./gradlew test
 ```
 
-The APK will be at `app/build/outputs/apk/debug/app-debug.apk`.
-
 ### Requirements
 - **compileSdk / targetSdk:** 35
 - **minSdk:** 24 (Android 7.0) — runs on ~98% of active devices
 - **JDK:** 17
 - **Kotlin:** 2.0.21, **AGP:** 8.7.3, **Gradle:** 8.9
 
----
-
-## Project layout
-
-```
-app/src/main/java/com/privacy/salarycalc/
-├── MainActivity.kt              # bottom-nav shell + theme switcher (Salary / Tax / More)
-├── model/
-│   ├── Models.kt                # data classes + enums (inputs, results, deductions)
-│   └── TaxConfig.kt             # per-financial-year tax data (single source of truth)
-├── logic/
-│   ├── TaxCalculator.kt         # config-driven income-tax engine
-│   └── SalaryCalculator.kt      # CTC → take-home breakdown (+ employer NPS)
-├── settings/SettingsStore.kt    # on-device theme preference (SharedPreferences)
-└── ui/
-    ├── Format.kt                # Indian ₹ (lakh/crore) formatting
-    ├── theme/                   # Material 3 theme (light + dark) + ThemeMode
-    ├── components/              # AdaptiveScreen, cards, stat tiles, selectors
-    └── screens/                 # SalaryScreen, TaxScreen, AboutScreen
-app/src/test/java/...            # JUnit tests for the tax logic
-```
 
 ---
 
