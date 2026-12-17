@@ -68,6 +68,7 @@ fun AboutScreen(
             PrivacyPoint("No analytics, telemetry or crash trackers")
             PrivacyPoint("No accounts and no sign-in")
             PrivacyPoint("Your salary and income figures are never saved — only your theme choice is")
+            PrivacyPoint("Backups are disabled — nothing is uploaded or transferred to another device")
             PrivacyPoint("All calculations run entirely on your device")
             PrivacyPoint("Open, auditable dependencies (AndroidX + Jetpack Compose only)")
         }
