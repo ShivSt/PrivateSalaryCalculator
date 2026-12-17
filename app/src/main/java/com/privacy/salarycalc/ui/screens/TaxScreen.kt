@@ -38,7 +38,6 @@ import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.CalculatorState
-import com.privacy.salarycalc.ui.theme.PositiveGreen
 import com.privacy.salarycalc.ui.toAmount
 
 @Composable
@@ -254,7 +253,7 @@ private fun RegimeDetailCard(r: TaxResult) {
         if (r.surcharge > 0) ResultRow("Surcharge", formatInr(r.surcharge))
         ResultRow("Health & education cess", formatInr(r.cess))
         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-        ResultRow("Total tax (annual)", formatInr(r.totalTax), emphasize = true, valueColor = PositiveGreen)
+        ResultRow("Total tax (annual)", formatInr(r.totalTax), emphasize = true)
         ResultRow("Per month", formatInr(r.monthlyTax))
         Spacer(Modifier.height(4.dp))
         Text(

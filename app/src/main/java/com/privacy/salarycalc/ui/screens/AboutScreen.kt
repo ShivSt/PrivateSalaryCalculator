@@ -33,7 +33,7 @@ import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
 import com.privacy.salarycalc.ui.formatInr
-import com.privacy.salarycalc.ui.theme.PositiveGreen
+import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
 import com.privacy.salarycalc.ui.theme.ThemeMode
 
 @Composable
@@ -183,6 +183,16 @@ private fun TaxReferenceCard() {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 10.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant
+        )
+        Text(
+            "Tax data updated: ${cfg.taxDataUpdated} · ${cfg.financeAct}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -236,7 +246,7 @@ private fun PrivacyPoint(text: String) {
         Icon(
             imageVector = Icons.Filled.CheckCircle,
             contentDescription = null,
-            tint = PositiveGreen,
+            tint = LocalSalaryCalcColors.current.positive,
             modifier = Modifier.size(20.dp).padding(top = 1.dp)
         )
         Text(

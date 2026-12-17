@@ -6,10 +6,32 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+
+/** App-specific semantic colors that Material's ColorScheme doesn't provide. */
+@Immutable
+data class SalaryCalcColors(
+    val positive: Color,
+    val deduction: Color
+)
+
+private val LightSemanticColors = SalaryCalcColors(
+    positive = LightPositive,
+    deduction = LightDeduction
+)
+
+private val DarkSemanticColors = SalaryCalcColors(
+    positive = DarkPositive,
+    deduction = DarkDeduction
+)
+
+val LocalSalaryCalcColors = staticCompositionLocalOf { LightSemanticColors }
 
 private val LightColors = lightColorScheme(
     primary = LightPrimary,
@@ -49,6 +71,7 @@ fun SalaryCalcTheme(
     content: @Composable () -> Unit
 ) {
     val colors = if (darkTheme) DarkColors else LightColors
+    val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -56,9 +79,11 @@ fun SalaryCalcTheme(
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
-    MaterialTheme(
-        colorScheme = colors,
-        typography = AppTypography,
-        content = content
-    )
+    CompositionLocalProvider(LocalSalaryCalcColors provides semanticColors) {
+        MaterialTheme(
+            colorScheme = colors,
+            typography = AppTypography,
+            content = content
+        )
+    }
 }

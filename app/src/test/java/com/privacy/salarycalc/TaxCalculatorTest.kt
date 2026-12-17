@@ -6,6 +6,7 @@ import com.privacy.salarycalc.model.AgeBand
 import com.privacy.salarycalc.model.FinancialYear
 import com.privacy.salarycalc.model.Regime
 import com.privacy.salarycalc.model.SalaryInputs
+import com.privacy.salarycalc.model.TaxData
 import com.privacy.salarycalc.model.TaxDeductions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -154,10 +155,79 @@ class TaxCalculatorTest {
     // ---------- Financial year selection ----------
 
     @Test
-    fun fy2026_27_matches2025_26_forNow() {
-        val a = TaxCalculator.calculate(1_600_000.0, Regime.NEW, FinancialYear.FY_2025_26)
-        val b = TaxCalculator.calculate(1_600_000.0, Regime.NEW, FinancialYear.FY_2026_27)
-        assertEquals(a.totalTax, b.totalTax, eps)
+    fun fy2026_27_configMatchesFinanceAct2026() {
+        val cfg = TaxData.config(FinancialYear.FY_2026_27)
+        assertEquals("Finance Act 2026", cfg.financeAct)
+        assertEquals("December 2026", cfg.taxDataUpdated)
+
+        val nr = cfg.newRegime
+        assertEquals(75_000.0, nr.standardDeduction, eps)
+        assertEquals(1_200_000.0, nr.rebateTaxableLimit, eps)
+        assertEquals(60_000.0, nr.rebateMaxAmount, eps)
+        assertEquals(0.14, nr.npsEmployerCapRate, eps)
+        assertEquals(
+            listOf(
+                400_000.0 to 0.0,
+                800_000.0 to 0.05,
+                1_200_000.0 to 0.10,
+                1_600_000.0 to 0.15,
+                2_000_000.0 to 0.20,
+                2_400_000.0 to 0.25,
+                null to 0.30
+            ),
+            nr.slabs.map { it.upTo to it.rate }
+        )
+
+        val or = cfg.oldRegime
+        assertEquals(50_000.0, or.standardDeduction, eps)
+        assertEquals(500_000.0, or.rebateTaxableLimit, eps)
+        assertEquals(12_500.0, or.rebateMaxAmount, eps)
+        assertEquals(250_000.0, or.exemptionBelow60, eps)
+        assertEquals(300_000.0, or.exemptionSenior, eps)
+        assertEquals(500_000.0, or.exemptionSuperSenior, eps)
+        assertEquals(
+            listOf(500_000.0 to 0.05, 1_000_000.0 to 0.20, null to 0.30),
+            or.upperBrackets.map { it.upTo to it.rate }
+        )
+        assertEquals(150_000.0, or.cap80C, eps)
+        assertEquals(50_000.0, or.cap80CCD1B, eps)
+        assertEquals(25_000.0, or.cap80D, eps)
+        assertEquals(50_000.0, or.cap80DSenior, eps)
+        assertEquals(200_000.0, or.capHomeLoanInterest, eps)
+        assertEquals(0.10, or.npsEmployerCapRate, eps)
+
+        assertEquals(0.04, cfg.cessRate, eps)
+        assertEquals(
+            listOf(
+                5_000_000.0 to 0.10,
+                10_000_000.0 to 0.15,
+                20_000_000.0 to 0.25,
+                50_000_000.0 to 0.37
+            ),
+            cfg.surchargeBands.map { it.incomeAbove to it.rate }
+        )
+        assertEquals(0.25, cfg.newRegimeSurchargeCap, eps)
+    }
+
+    @Test
+    fun fy2025_26_configHasItsOwnFinanceActLabel() {
+        val cfg = TaxData.config(FinancialYear.FY_2025_26)
+        assertEquals("Finance Act 2025", cfg.financeAct)
+        assertEquals("December 2026", cfg.taxDataUpdated)
+    }
+
+    @Test
+    fun fy2026_27_newRegime_16L() {
+        val r = TaxCalculator.calculate(1_600_000.0, Regime.NEW, FinancialYear.FY_2026_27)
+        assertEquals(108_750.0, r.taxAfterRebate, eps)
+        assertEquals(113_100.0, r.totalTax, eps)
+    }
+
+    @Test
+    fun fy2026_27_oldRegime_10L() {
+        val r = TaxCalculator.calculate(1_000_000.0, Regime.OLD, FinancialYear.FY_2026_27)
+        assertEquals(102_500.0, r.taxBeforeRebate, eps)
+        assertEquals(106_600.0, r.totalTax, eps)
     }
 
     // ---------- Old regime ----------

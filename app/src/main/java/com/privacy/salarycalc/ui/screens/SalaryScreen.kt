@@ -36,8 +36,7 @@ import com.privacy.salarycalc.ui.components.SegmentedSelector
 import com.privacy.salarycalc.ui.components.StatTile
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.CalculatorState
-import com.privacy.salarycalc.ui.theme.DeductionRed
-import com.privacy.salarycalc.ui.theme.PositiveGreen
+import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
 import com.privacy.salarycalc.ui.toAmount
 
 @Composable
@@ -65,6 +64,7 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     )
     val result = remember(inputs) { SalaryCalculator.calculate(inputs) }
     val hasCtc = inputs.annualCtc > 0
+    val moneyColors = LocalSalaryCalcColors.current
 
     AdaptiveScreen(modifier = modifier) {
         SectionCard(title = "Your CTC") {
@@ -247,20 +247,20 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     ResultRow("Gratuity", formatInr(result.gratuity))
                     if (result.employerNps > 0) ResultRow("Employer NPS 80CCD(2)", formatInr(result.employerNps))
                     HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                    ResultRow("Gross salary", formatInr(result.grossSalary), emphasize = true, valueColor = PositiveGreen)
+                    ResultRow("Gross salary", formatInr(result.grossSalary), emphasize = true, valueColor = moneyColors.positive)
                 }
 
                 SectionCard(title = "Deductions (annual)") {
-                    ResultRow("Employee PF", "- " + formatInr(result.employeePf), valueColor = DeductionRed)
-                    ResultRow("Professional tax", "- " + formatInr(result.professionalTax), valueColor = DeductionRed)
-                    ResultRow("Income tax (TDS)", "- " + formatInr(result.incomeTax), valueColor = DeductionRed)
+                    ResultRow("Employee PF", "- " + formatInr(result.employeePf), valueColor = moneyColors.deduction)
+                    ResultRow("Professional tax", "- " + formatInr(result.professionalTax), valueColor = moneyColors.deduction)
+                    ResultRow("Income tax (TDS)", "- " + formatInr(result.incomeTax), valueColor = MaterialTheme.colorScheme.error)
                     HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                    ResultRow("Total deductions", "- " + formatInr(result.totalDeductions), emphasize = true, valueColor = DeductionRed)
+                    ResultRow("Total deductions", "- " + formatInr(result.totalDeductions), emphasize = true, valueColor = moneyColors.deduction)
                 }
 
                 SectionCard(title = "Take-home") {
-                    ResultRow("Annual in-hand", formatInr(result.annualInHand), emphasize = true, valueColor = PositiveGreen)
-                    ResultRow("Monthly in-hand", formatInr(result.monthlyInHand), emphasize = true, valueColor = PositiveGreen)
+                    ResultRow("Annual in-hand", formatInr(result.annualInHand), emphasize = true, valueColor = moneyColors.positive)
+                    ResultRow("Monthly in-hand", formatInr(result.monthlyInHand), emphasize = true, valueColor = moneyColors.positive)
                     Spacer(Modifier.height(8.dp))
                     Text(
                         buildString {

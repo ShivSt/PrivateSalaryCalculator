@@ -36,9 +36,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.ui.isMalformedAmount
+import com.privacy.salarycalc.ui.sanitizeAmountInput
 
 /** Corner radius used across the app's cards — generous, Cashew-like. */
 val CardShape = RoundedCornerShape(22.dp)
@@ -127,7 +134,11 @@ fun ExpandableSectionCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded },
+                    .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = if (expanded) "Collapse" else "Expand"
+                    ) { expanded = !expanded },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -211,24 +222,63 @@ fun ResultRow(
     emphasize: Boolean = false,
     valueColor: androidx.compose.ui.graphics.Color? = null
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = label,
-            style = if (emphasize) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
-            color = valueColor ?: MaterialTheme.colorScheme.onSurface
-        )
+    val labelStyle =
+        if (emphasize) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge
+    val resolvedValueColor = valueColor ?: MaterialTheme.colorScheme.onSurface
+    val fontScale = LocalDensity.current.fontScale
+
+    if (fontScale >= 1.5f) {
+        // At large accessibility font sizes a side-by-side row leaves no room for long
+        // labels, so stack the value under the label and keep it end-aligned.
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+        ) {
+            Text(
+                text = label,
+                style = labelStyle,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
+                color = resolvedValueColor,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    } else {
+        BoxWithConstraints(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    text = label,
+                    style = labelStyle,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(12.dp))
+                // Cap the value at 55% so a very large number can never squeeze the
+                // label out; it wraps onto a second line instead.
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
+                    color = resolvedValueColor,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = maxWidth * 0.55f)
+                )
+            }
+        }
     }
 }
 
@@ -241,15 +291,21 @@ fun AmountField(
     prefix: String = "₹",
     supporting: String? = null
 ) {
+    val malformed = value.isMalformedAmount()
     OutlinedTextField(
         value = value,
-        onValueChange = { new -> onValueChange(new.filter { it.isDigit() || it == '.' }) },
+        onValueChange = { new -> onValueChange(sanitizeAmountInput(new)) },
         label = { Text(label) },
         prefix = { Text(prefix) },
         singleLine = true,
+        isError = malformed,
         shape = TileShape,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        supportingText = supporting?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        supportingText = when {
+            malformed -> { { Text("Enter a valid amount") } }
+            supporting != null -> { { Text(supporting) } }
+            else -> null
+        },
         modifier = modifier.fillMaxWidth()
     )
 }

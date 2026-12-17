@@ -20,5 +20,8 @@ val DarkBackground = Color(0xFF0F1512)
 val DarkSurface = Color(0xFF161D1A)
 val DarkSurfaceVariant = Color(0xFF3A4640)
 
-val PositiveGreen = Color(0xFF2E7D32)
-val DeductionRed = Color(0xFFC0392B)
+// Semantic money colors — each variant is tuned for ≥ 4.5:1 contrast on its theme's surfaces.
+val LightPositive = Color(0xFF1B5E20)
+val DarkPositive = Color(0xFF81C784)
+val LightDeduction = Color(0xFFB3261E)
+val DarkDeduction = Color(0xFFEF9A9A)
