@@ -27,12 +27,21 @@ object SalaryCalculator {
     private const val PF_ON_15K = 15_000.0 * PF_RATE * 12.0 // ₹1,800/month = ₹21,600/year
     private const val GRATUITY_RATE = 0.0481               // 4.81% of basic
 
+    /**
+     * Employee (and employer) PF for a CTC/basic split. Exposed so the Income Tax tab can
+     * apply the same employee-PF-in-80C amount without duplicating the formula.
+     */
+    fun employeePf(annualCtc: Double, basicPercentOfCtc: Double, pfCappedAt15k: Boolean): Double {
+        val ctc = max(0.0, annualCtc)
+        return if (pfCappedAt15k) PF_ON_15K else ctc * basicPercentOfCtc * PF_RATE
+    }
+
     fun calculate(inputs: SalaryInputs): SalaryResult {
         val cfg = TaxData.config(inputs.financialYear)
         val ctc = max(0.0, inputs.annualCtc)
         val basic = ctc * inputs.basicPercentOfCtc
 
-        val pf = if (inputs.pfCappedAt15k) PF_ON_15K else basic * PF_RATE
+        val pf = employeePf(ctc, inputs.basicPercentOfCtc, inputs.pfCappedAt15k)
         val employerPf = pf
         val employeePf = pf
 

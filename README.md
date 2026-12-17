@@ -66,10 +66,12 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   ₹15,000 basic, gratuity toggle, professional tax.
 - **Employer NPS 80CCD(2)** (opt-in): carved from CTC and tax-deducted (14% new /
   10% old of basic), so both tax and real in-hand update accordingly.
-- **Employee PF counts toward 80C** under the Old regime: your 80C entry excludes
-  employee PF by default (toggle it off if you prefer to enter your full 80C total).
+- **Employee PF counts toward 80C** under the Old regime on both tabs: the 80C entry
+  excludes employee PF by default (toggle it off if you prefer to enter your full 80C
+  total). The Income Tax tab derives employee PF from your Salary tab CTC and basic %
+  so both tabs agree.
 - **Professional tax** reduces both take-home pay and taxable salary (section 16(iii),
-  both regimes); the Income Tax tab accepts it as an annual amount.
+  both regimes) and is shared between the Salary and Income Tax tabs.
 - **Financial year** selector and **New/Old regime** segmented selector.
 - Adaptive stat tiles for live monthly & annual in-hand figures.
 
@@ -82,6 +84,14 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   80CCD(2); the Old regime adds 80C, 80D, NPS 80CCD(1B), home-loan interest, HRA
   exemption and others — all with statutory caps.
 - Standard deduction, **87A rebate + marginal relief**, surcharge, 4% cess.
+
+**Across tabs**
+- Financial year, regime, age group, professional tax and the Old-regime deductions
+  (80C + employee-PF toggle, 80D, 80CCD(1B), home-loan interest, HRA, other) are shared
+  between the Salary and Income Tax tabs, so the same inputs give the same tax.
+- Each tab keeps its own inputs, scroll position and expanded cards when you switch
+  back and forth. This lives in memory and the system's saved-instance state only —
+  nothing is written to disk or backups.
 
 **More tab**
 - **Appearance**: Light / Dark / System theme (also switchable from the top bar).
