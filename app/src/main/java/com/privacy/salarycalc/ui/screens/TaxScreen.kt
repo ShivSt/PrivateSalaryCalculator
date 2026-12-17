@@ -14,15 +14,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.logic.SalaryCalculator
 import com.privacy.salarycalc.logic.TaxCalculator
 import com.privacy.salarycalc.model.AgeBand
 import com.privacy.salarycalc.model.FinancialYear
@@ -40,58 +37,54 @@ import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
 import com.privacy.salarycalc.ui.formatInr
+import com.privacy.salarycalc.ui.state.CalculatorState
 import com.privacy.salarycalc.ui.theme.PositiveGreen
 import com.privacy.salarycalc.ui.toAmount
 
 @Composable
-fun TaxScreen(modifier: Modifier = Modifier) {
-    var income by rememberSaveable { mutableStateOf("") }
-    var salaried by rememberSaveable { mutableStateOf(true) }
-    var fy by rememberSaveable { mutableStateOf(FinancialYear.latest) }
-    var regime by rememberSaveable { mutableStateOf(Regime.NEW) }
-    var ageBand by rememberSaveable { mutableStateOf(AgeBand.BELOW_60) }
-    var proTax by rememberSaveable { mutableStateOf("2400") }
-
-    var dNps2 by rememberSaveable { mutableStateOf("") } // 80CCD(2) — both regimes
-    var d80c by rememberSaveable { mutableStateOf("") }
-    var d80d by rememberSaveable { mutableStateOf("") }
-    var dNps1b by rememberSaveable { mutableStateOf("") }
-    var dHome by rememberSaveable { mutableStateOf("") }
-    var dHra by rememberSaveable { mutableStateOf("") }
-    var dOther by rememberSaveable { mutableStateOf("") }
-
-    val gross = income.toAmount()
-    val deductions = TaxDeductions(
-        nps80CCD2 = dNps2.toAmount(),
-        section80C = d80c.toAmount(),
-        section80D = d80d.toAmount(),
-        nps80CCD1B = dNps1b.toAmount(),
-        homeLoanInterest = dHome.toAmount(),
-        hraExemption = dHra.toAmount(),
-        otherDeductions = dOther.toAmount()
+fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
+    val gross = state.income.toAmount()
+    // Employee PF comes from the Salary tab's CTC/basic split so 80C agrees across tabs.
+    val employeePf = SalaryCalculator.employeePf(
+        annualCtc = state.ctc.toAmount(),
+        basicPercentOfCtc = state.basicPercent / 100.0,
+        pfCappedAt15k = state.pfCapped
     )
-    val otherRegime = if (regime == Regime.NEW) Regime.OLD else Regime.NEW
+    val deductions = TaxDeductions(
+        nps80CCD2 = state.dNps2.toAmount(),
+        section80C = state.d80c.toAmount() + if (state.pfIn80c) employeePf else 0.0,
+        section80D = state.d80d.toAmount(),
+        nps80CCD1B = state.dNps1b.toAmount(),
+        homeLoanInterest = state.dHome.toAmount(),
+        hraExemption = state.dHra.toAmount(),
+        otherDeductions = state.dOther.toAmount()
+    )
+    val otherRegime = if (state.regime == Regime.NEW) Regime.OLD else Regime.NEW
 
-    val selectedRes = remember(gross, regime, fy, ageBand, deductions, salaried, proTax) {
+    val selectedRes = remember(
+        gross, state.regime, state.fy, state.ageBand, deductions, state.salaried, state.proTax
+    ) {
         TaxCalculator.calculate(
             grossIncome = gross,
-            regime = regime,
-            financialYear = fy,
-            ageBand = ageBand,
+            regime = state.regime,
+            financialYear = state.fy,
+            ageBand = state.ageBand,
             deductions = deductions,
-            salaried = salaried,
-            professionalTax = proTax.toAmount()
+            salaried = state.salaried,
+            professionalTax = state.proTax.toAmount()
         )
     }
-    val otherRes = remember(gross, otherRegime, fy, ageBand, deductions, salaried, proTax) {
+    val otherRes = remember(
+        gross, otherRegime, state.fy, state.ageBand, deductions, state.salaried, state.proTax
+    ) {
         TaxCalculator.calculate(
             grossIncome = gross,
             regime = otherRegime,
-            financialYear = fy,
-            ageBand = ageBand,
+            financialYear = state.fy,
+            ageBand = state.ageBand,
             deductions = deductions,
-            salaried = salaried,
-            professionalTax = proTax.toAmount()
+            salaried = state.salaried,
+            professionalTax = state.proTax.toAmount()
         )
     }
     val hasIncome = gross > 0
@@ -101,8 +94,8 @@ fun TaxScreen(modifier: Modifier = Modifier) {
             DropdownSelector(
                 label = "Financial year",
                 options = FinancialYear.entries,
-                selected = fy,
-                onSelected = { fy = it },
+                selected = state.fy,
+                onSelected = { state.fy = it },
                 optionLabel = { "FY ${it.label}  (AY ${it.assessmentYear})" }
             )
             Spacer(Modifier.height(14.dp))
@@ -114,8 +107,8 @@ fun TaxScreen(modifier: Modifier = Modifier) {
             Spacer(Modifier.height(6.dp))
             SegmentedSelector(
                 options = listOf(Regime.NEW, Regime.OLD),
-                selected = regime,
-                onSelected = { regime = it },
+                selected = state.regime,
+                onSelected = { state.regime = it },
                 label = { it.label }
             )
         }
@@ -123,28 +116,28 @@ fun TaxScreen(modifier: Modifier = Modifier) {
         SectionCard(title = "Income details") {
             AmountField(
                 label = "Annual income (gross salary)",
-                value = income,
-                onValueChange = { income = it },
+                value = state.income,
+                onValueChange = { state.income = it },
                 supporting = "Total salary income before deductions"
             )
             Spacer(Modifier.height(8.dp))
             LabeledSwitch(
                 label = "Salaried (standard deduction applies)",
-                checked = salaried,
-                onCheckedChange = { salaried = it }
+                checked = state.salaried,
+                onCheckedChange = { state.salaried = it }
             )
-            AnimatedVisibility(visible = salaried) {
+            AnimatedVisibility(visible = state.salaried) {
                 Column {
                     Spacer(Modifier.height(8.dp))
                     AmountField(
                         label = "Professional tax (annual)",
-                        value = proTax,
-                        onValueChange = { proTax = it },
+                        value = state.proTax,
+                        onValueChange = { state.proTax = it },
                         supporting = "State-specific, often ₹2,400/year. Deductible from taxable salary."
                     )
                 }
             }
-            AnimatedVisibility(visible = regime == Regime.OLD) {
+            AnimatedVisibility(visible = state.regime == Regime.OLD) {
                 Column {
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -155,8 +148,8 @@ fun TaxScreen(modifier: Modifier = Modifier) {
                     Spacer(Modifier.height(6.dp))
                     ChipChooser(
                         options = AgeBand.entries,
-                        selected = ageBand,
-                        onSelected = { ageBand = it },
+                        selected = state.ageBand,
+                        onSelected = { state.ageBand = it },
                         label = { it.label }
                     )
                 }
@@ -165,29 +158,45 @@ fun TaxScreen(modifier: Modifier = Modifier) {
 
         ExpandableSectionCard(title = "Deductions", initiallyExpanded = true) {
             AmountField(
-                "Employer NPS 80CCD(2)", dNps2, { dNps2 = it },
+                "Employer NPS 80CCD(2)", state.dNps2, { state.dNps2 = it },
                 supporting = "Employer's NPS contribution — allowed in BOTH regimes"
             )
-            AnimatedVisibility(visible = regime == Regime.OLD) {
+            AnimatedVisibility(visible = state.regime == Regime.OLD) {
                 Column {
                     Spacer(Modifier.height(10.dp))
                     AmountField(
-                        "Section 80C (max ₹1,50,000)", d80c, { d80c = it },
-                        supporting = "Total eligible 80C (include EPF, PPF, ELSS, etc.)"
+                        label = if (state.pfIn80c) "Section 80C (excluding employee PF)"
+                        else "Section 80C (max ₹1,50,000)",
+                        value = state.d80c,
+                        onValueChange = { state.d80c = it },
+                        supporting = if (state.pfIn80c)
+                            "PPF, ELSS, life insurance, tuition, home-loan principal… Employee PF is added automatically"
+                        else
+                            "Enter your total eligible 80C (including employee PF if you prefer)"
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    LabeledSwitch(
+                        label = "Include employee PF in 80C",
+                        description = if (employeePf > 0)
+                            "Adds ${formatInr(employeePf)} employee PF from the Salary tab CTC; 80C total is capped at ₹1,50,000"
+                        else
+                            "Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at ₹1,50,000",
+                        checked = state.pfIn80c,
+                        onCheckedChange = { state.pfIn80c = it }
                     )
                     Spacer(Modifier.height(8.dp))
-                    AmountField("Section 80D (health insurance)", d80d, { d80d = it })
+                    AmountField("Section 80D (health insurance)", state.d80d, { state.d80d = it })
                     Spacer(Modifier.height(8.dp))
-                    AmountField("NPS 80CCD(1B) (max ₹50,000)", dNps1b, { dNps1b = it })
+                    AmountField("NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it })
                     Spacer(Modifier.height(8.dp))
-                    AmountField("Home loan interest (max ₹2,00,000)", dHome, { dHome = it })
+                    AmountField("Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it })
                     Spacer(Modifier.height(8.dp))
-                    AmountField("HRA exemption", dHra, { dHra = it })
+                    AmountField("HRA exemption", state.dHra, { state.dHra = it })
                     Spacer(Modifier.height(8.dp))
-                    AmountField("Other (80E, 80G, 80TTA...)", dOther, { dOther = it })
+                    AmountField("Other (80E, 80G, 80TTA...)", state.dOther, { state.dOther = it })
                 }
             }
-            AnimatedVisibility(visible = regime == Regime.NEW) {
+            AnimatedVisibility(visible = state.regime == Regime.NEW) {
                 Text(
                     "Under the New Regime, most deductions don't apply — only employer " +
                         "NPS 80CCD(2) above is allowed.",
@@ -203,7 +212,7 @@ fun TaxScreen(modifier: Modifier = Modifier) {
                 RegimeDetailCard(selectedRes)
                 OtherRegimeLine(selected = selectedRes, other = otherRes)
                 Text(
-                    "FY ${fy.label} (AY ${fy.assessmentYear}). Includes 4% cess and 87A " +
+                    "FY ${state.fy.label} (AY ${state.fy.assessmentYear}). Includes 4% cess and 87A " +
                         "rebate. Surcharge marginal relief near ₹50L/₹1Cr is not applied. " +
                         "Estimator only — not tax advice.",
                     style = MaterialTheme.typography.labelSmall,

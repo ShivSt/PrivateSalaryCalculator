@@ -239,6 +239,52 @@ class TaxCalculatorTest {
     }
 
     @Test
+    fun employeePf_helper_matchesSalaryBreakdown() {
+        val normal = SalaryCalculator.calculate(
+            SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50)
+        )
+        assertEquals(normal.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, false), eps)
+
+        val capped = SalaryCalculator.calculate(
+            SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50, pfCappedAt15k = true)
+        )
+        assertEquals(21_600.0, capped.employeePf, eps)
+        assertEquals(capped.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, true), eps)
+    }
+
+    @Test
+    fun salary_and_taxTabs_agree_withSharedInputs() {
+        val inputs = SalaryInputs(
+            annualCtc = 2_000_000.0,
+            basicPercentOfCtc = 0.50,
+            regime = Regime.OLD,
+            professionalTaxAnnual = 2_400.0,
+            includeEmployeePfIn80C = true,
+            deductions = TaxDeductions(section80C = 50_000.0, section80D = 25_000.0)
+        )
+        val salary = SalaryCalculator.calculate(inputs)
+
+        // Income Tax tab: same shared fields + gross income = the salary's gross for tax.
+        val pf = SalaryCalculator.employeePf(2_000_000.0, 0.50, false)
+        assertEquals(salary.employeePf, pf, eps)
+        val direct = TaxCalculator.calculate(
+            grossIncome = salary.grossSalary + salary.employerNps,
+            regime = Regime.OLD,
+            financialYear = inputs.financialYear,
+            ageBand = inputs.ageBand,
+            deductions = TaxDeductions(
+                nps80CCD2 = salary.nps80CCD2Applied,
+                section80C = 50_000.0 + pf,
+                section80D = 25_000.0
+            ),
+            salaried = true,
+            professionalTax = 2_400.0
+        )
+        assertEquals(salary.tax.taxableIncome, direct.taxableIncome, eps)
+        assertEquals(salary.tax.totalTax, direct.totalTax, eps)
+    }
+
+    @Test
     fun salary_inHand_isPositiveAndBelowGross() {
         val res = SalaryCalculator.calculate(
             SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW)

@@ -1,0 +1,120 @@
+package com.privacy.salarycalc.ui.state
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.privacy.salarycalc.model.AgeBand
+import com.privacy.salarycalc.model.FinancialYear
+import com.privacy.salarycalc.model.Regime
+
+/**
+ * All calculator inputs, hoisted above the tabs so that:
+ *  - shared fields (FY, regime, age group, professional tax, old-regime deductions and the
+ *    employee-PF-in-80C toggle) stay in sync between the Salary and Income Tax tabs, and
+ *  - each tab keeps its own inputs (and scroll/expansion state) when switching tabs.
+ *
+ * Everything lives in memory and the system's saved-instance-state bundle only — nothing is
+ * written to app storage, SharedPreferences, or backups. Clearing the app from recents (or a
+ * cold start) resets everything to defaults.
+ *
+ * Tab-specific fields: Salary tab owns [ctc], [basicPercent], [metro], [pfCapped], [gratuity]
+ * and [employerNps]; Income Tax tab owns [income], [salaried] and [dNps2].
+ */
+@Stable
+class CalculatorState(
+    // Shared across tabs
+    fy: FinancialYear = FinancialYear.latest,
+    regime: Regime = Regime.NEW,
+    ageBand: AgeBand = AgeBand.BELOW_60,
+    proTax: String = "2400",
+    d80c: String = "",
+    d80d: String = "",
+    dNps1b: String = "",
+    dHome: String = "",
+    dHra: String = "",
+    dOther: String = "",
+    pfIn80c: Boolean = true,
+    // Salary tab
+    ctc: String = "",
+    basicPercent: Float = 50f,
+    metro: Boolean = true,
+    pfCapped: Boolean = false,
+    gratuity: Boolean = false,
+    employerNps: String = "",
+    // Income Tax tab
+    income: String = "",
+    salaried: Boolean = true,
+    dNps2: String = ""
+) {
+    // Shared across tabs
+    var fy by mutableStateOf(fy)
+    var regime by mutableStateOf(regime)
+    var ageBand by mutableStateOf(ageBand)
+    var proTax by mutableStateOf(proTax)
+    var d80c by mutableStateOf(d80c)
+    var d80d by mutableStateOf(d80d)
+    var dNps1b by mutableStateOf(dNps1b)
+    var dHome by mutableStateOf(dHome)
+    var dHra by mutableStateOf(dHra)
+    var dOther by mutableStateOf(dOther)
+    var pfIn80c by mutableStateOf(pfIn80c)
+
+    // Salary tab
+    var ctc by mutableStateOf(ctc)
+    var basicPercent by mutableStateOf(basicPercent)
+    var metro by mutableStateOf(metro)
+    var pfCapped by mutableStateOf(pfCapped)
+    var gratuity by mutableStateOf(gratuity)
+    var employerNps by mutableStateOf(employerNps)
+
+    // Income Tax tab
+    var income by mutableStateOf(income)
+    var salaried by mutableStateOf(salaried)
+    var dNps2 by mutableStateOf(dNps2)
+
+    companion object {
+        fun saver(): Saver<CalculatorState, Any> = listSaver<CalculatorState, Any>(
+            save = { s ->
+                listOf(
+                    s.fy.name, s.regime.name, s.ageBand.name, s.proTax,
+                    s.d80c, s.d80d, s.dNps1b, s.dHome, s.dHra, s.dOther, s.pfIn80c,
+                    s.ctc, s.basicPercent, s.metro, s.pfCapped, s.gratuity, s.employerNps,
+                    s.income, s.salaried, s.dNps2
+                )
+            },
+            restore = { v ->
+                CalculatorState(
+                    fy = FinancialYear.valueOf(v[0] as String),
+                    regime = Regime.valueOf(v[1] as String),
+                    ageBand = AgeBand.valueOf(v[2] as String),
+                    proTax = v[3] as String,
+                    d80c = v[4] as String,
+                    d80d = v[5] as String,
+                    dNps1b = v[6] as String,
+                    dHome = v[7] as String,
+                    dHra = v[8] as String,
+                    dOther = v[9] as String,
+                    pfIn80c = v[10] as Boolean,
+                    ctc = v[11] as String,
+                    basicPercent = v[12] as Float,
+                    metro = v[13] as Boolean,
+                    pfCapped = v[14] as Boolean,
+                    gratuity = v[15] as Boolean,
+                    employerNps = v[16] as String,
+                    income = v[17] as String,
+                    salaried = v[18] as Boolean,
+                    dNps2 = v[19] as String
+                )
+            }
+        )
+    }
+}
+
+@Composable
+fun rememberCalculatorState(): CalculatorState =
+    rememberSaveable(saver = CalculatorState.saver()) { CalculatorState() }

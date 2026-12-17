@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,6 +40,7 @@ import com.privacy.salarycalc.settings.SettingsStore
 import com.privacy.salarycalc.ui.screens.AboutScreen
 import com.privacy.salarycalc.ui.screens.SalaryScreen
 import com.privacy.salarycalc.ui.screens.TaxScreen
+import com.privacy.salarycalc.ui.state.rememberCalculatorState
 import com.privacy.salarycalc.ui.theme.SalaryCalcTheme
 import com.privacy.salarycalc.ui.theme.ThemeMode
 
@@ -85,6 +87,10 @@ private fun AppScaffold(
         )
     }
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    // In-memory only (saved-instance-state at most): shared inputs for both calculator tabs.
+    val calculatorState = rememberCalculatorState()
+    // Keeps each tab's rememberSaveable UI state (scroll position, expanded cards) per tab.
+    val tabStateHolder = rememberSaveableStateHolder()
 
     Scaffold(
         topBar = {
@@ -112,10 +118,12 @@ private fun AppScaffold(
         }
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
-        when (selected) {
-            0 -> SalaryScreen(contentModifier)
-            1 -> TaxScreen(contentModifier)
-            else -> AboutScreen(contentModifier, themeMode, onThemeChange)
+        tabStateHolder.SaveableStateProvider(selected) {
+            when (selected) {
+                0 -> SalaryScreen(calculatorState, contentModifier)
+                1 -> TaxScreen(calculatorState, contentModifier)
+                else -> AboutScreen(contentModifier, themeMode, onThemeChange)
+            }
         }
     }
 }
