@@ -116,6 +116,30 @@ class TaxCalculatorTest {
         assertTrue(senior.totalTax < below.totalTax)
     }
 
+    // ---------- Professional tax u/s 16(iii) ----------
+
+    @Test
+    fun oldRegime_professionalTax_isDeductedFromSalaryIncome() {
+        val r = TaxCalculator.calculate(1_000_000.0, Regime.OLD, professionalTax = 2_400.0)
+        // 10L - 50k std - 2.4k PT
+        assertEquals(947_600.0, r.taxableIncome, eps)
+    }
+
+    @Test
+    fun newRegime_professionalTax_isDeductedFromSalaryIncome() {
+        val r = TaxCalculator.calculate(1_600_000.0, Regime.NEW, professionalTax = 2_400.0)
+        // 16L - 75k std - 2.4k PT
+        assertEquals(1_522_600.0, r.taxableIncome, eps)
+    }
+
+    @Test
+    fun professionalTax_ignored_whenNotSalaried() {
+        val r = TaxCalculator.calculate(
+            1_000_000.0, Regime.OLD, salaried = false, professionalTax = 2_400.0
+        )
+        assertEquals(1_000_000.0, r.taxableIncome, eps)
+    }
+
     // ---------- Salary breakdown ----------
 
     @Test
@@ -203,6 +227,15 @@ class TaxCalculatorTest {
         )
         // 18.8L gross - 75k std = 18.05L; neither PF nor 80C applies in the new regime
         assertEquals(1_805_000.0, res.tax.taxableIncome, eps)
+    }
+
+    @Test
+    fun salary_professionalTaxReducesTaxableIncome() {
+        val res = SalaryCalculator.calculate(
+            SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW, professionalTaxAnnual = 2_400.0)
+        )
+        // gross 18.8L - 75k std - 2.4k PT
+        assertEquals(1_802_600.0, res.tax.taxableIncome, eps)
     }
 
     @Test

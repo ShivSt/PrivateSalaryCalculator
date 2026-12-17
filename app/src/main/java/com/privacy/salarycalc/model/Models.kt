@@ -35,7 +35,7 @@ data class TaxResult(
     val financialYear: FinancialYear,
     val grossIncome: Double,
     val standardDeduction: Double,
-    val totalDeductions: Double,     // standard deduction + chapter VI-A (+ HRA + 80CCD(2))
+    val totalDeductions: Double,     // standard deduction + professional tax + chapter VI-A (+ HRA + 80CCD(2))
     val taxableIncome: Double,
     val taxBeforeRebate: Double,
     val rebate87A: Double,

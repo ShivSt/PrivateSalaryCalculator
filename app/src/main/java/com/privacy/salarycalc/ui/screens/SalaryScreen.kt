@@ -174,7 +174,7 @@ fun SalaryScreen(modifier: Modifier = Modifier) {
                 label = "Professional tax (annual)",
                 value = proTax,
                 onValueChange = { proTax = it },
-                supporting = "State-specific, often ₹2,400/year"
+                supporting = "State-specific, often ₹2,400/year. Deductible from taxable salary."
             )
         }
 

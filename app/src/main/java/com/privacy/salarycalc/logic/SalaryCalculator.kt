@@ -58,16 +58,19 @@ object SalaryCalculator {
             section80C = section80C
         )
 
+        // Professional tax is deductible from salary income u/s 16(iii) in both regimes.
+        val professionalTax = max(0.0, inputs.professionalTaxAnnual)
+
         val tax = TaxCalculator.calculate(
             grossIncome = grossForTax,
             regime = inputs.regime,
             financialYear = inputs.financialYear,
             ageBand = inputs.ageBand,
             deductions = taxDeductions,
-            salaried = true
+            salaried = true,
+            professionalTax = professionalTax
         )
 
-        val professionalTax = max(0.0, inputs.professionalTaxAnnual)
         val totalDeductions = employeePf + professionalTax + tax.totalTax
         val annualInHand = grossCash - totalDeductions
 

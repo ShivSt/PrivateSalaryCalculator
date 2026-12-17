@@ -50,6 +50,7 @@ fun TaxScreen(modifier: Modifier = Modifier) {
     var fy by rememberSaveable { mutableStateOf(FinancialYear.latest) }
     var regime by rememberSaveable { mutableStateOf(Regime.NEW) }
     var ageBand by rememberSaveable { mutableStateOf(AgeBand.BELOW_60) }
+    var proTax by rememberSaveable { mutableStateOf("2400") }
 
     var dNps2 by rememberSaveable { mutableStateOf("") } // 80CCD(2) — both regimes
     var d80c by rememberSaveable { mutableStateOf("") }
@@ -71,11 +72,27 @@ fun TaxScreen(modifier: Modifier = Modifier) {
     )
     val otherRegime = if (regime == Regime.NEW) Regime.OLD else Regime.NEW
 
-    val selectedRes = remember(gross, regime, fy, ageBand, deductions, salaried) {
-        TaxCalculator.calculate(gross, regime, fy, ageBand, deductions, salaried)
+    val selectedRes = remember(gross, regime, fy, ageBand, deductions, salaried, proTax) {
+        TaxCalculator.calculate(
+            grossIncome = gross,
+            regime = regime,
+            financialYear = fy,
+            ageBand = ageBand,
+            deductions = deductions,
+            salaried = salaried,
+            professionalTax = proTax.toAmount()
+        )
     }
-    val otherRes = remember(gross, otherRegime, fy, ageBand, deductions, salaried) {
-        TaxCalculator.calculate(gross, otherRegime, fy, ageBand, deductions, salaried)
+    val otherRes = remember(gross, otherRegime, fy, ageBand, deductions, salaried, proTax) {
+        TaxCalculator.calculate(
+            grossIncome = gross,
+            regime = otherRegime,
+            financialYear = fy,
+            ageBand = ageBand,
+            deductions = deductions,
+            salaried = salaried,
+            professionalTax = proTax.toAmount()
+        )
     }
     val hasIncome = gross > 0
 
@@ -116,6 +133,17 @@ fun TaxScreen(modifier: Modifier = Modifier) {
                 checked = salaried,
                 onCheckedChange = { salaried = it }
             )
+            AnimatedVisibility(visible = salaried) {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        label = "Professional tax (annual)",
+                        value = proTax,
+                        onValueChange = { proTax = it },
+                        supporting = "State-specific, often ₹2,400/year. Deductible from taxable salary."
+                    )
+                }
+            }
             AnimatedVisibility(visible = regime == Regime.OLD) {
                 Column {
                     Spacer(Modifier.height(4.dp))
