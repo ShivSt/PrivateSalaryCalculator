@@ -16,8 +16,9 @@ import kotlin.math.round
 /**
  * Indian income-tax computation, driven entirely by the per-year data in [TaxData].
  *
- * Handles: standard deduction, chapter VI-A deductions (old regime), employer NPS
- * 80CCD(2) (both regimes), 87A rebate + marginal relief, surcharge, and cess.
+ * Handles: standard deduction, professional tax u/s 16(iii) (salaried, both regimes),
+ * chapter VI-A deductions (old regime), employer NPS 80CCD(2) (both regimes),
+ * 87A rebate + marginal relief, surcharge, and cess.
  *
  * Simplification: surcharge *marginal relief* near the ₹50L/₹1Cr/₹2Cr/₹5Cr
  * boundaries is not modelled. Estimator only — not tax advice.
@@ -30,13 +31,14 @@ object TaxCalculator {
         financialYear: FinancialYear = FinancialYear.latest,
         ageBand: AgeBand = AgeBand.BELOW_60,
         deductions: TaxDeductions = TaxDeductions(),
-        salaried: Boolean = true
+        salaried: Boolean = true,
+        professionalTax: Double = 0.0
     ): TaxResult {
         val cfg = TaxData.config(financialYear)
         val gross = max(0.0, grossIncome)
         return when (regime) {
-            Regime.NEW -> computeNew(cfg, gross, deductions, salaried)
-            Regime.OLD -> computeOld(cfg, gross, ageBand, deductions, salaried)
+            Regime.NEW -> computeNew(cfg, gross, deductions, salaried, professionalTax)
+            Regime.OLD -> computeOld(cfg, gross, ageBand, deductions, salaried, professionalTax)
         }
     }
 
@@ -44,12 +46,14 @@ object TaxCalculator {
         cfg: FyConfig,
         gross: Double,
         d: TaxDeductions,
-        salaried: Boolean
+        salaried: Boolean,
+        professionalTax: Double
     ): TaxResult {
         val nr = cfg.newRegime
         val stdDed = if (salaried) nr.standardDeduction else 0.0
+        val profTax = if (salaried) max(0.0, professionalTax) else 0.0
         val nps = max(0.0, d.nps80CCD2)
-        val totalDeductions = stdDed + nps
+        val totalDeductions = stdDed + profTax + nps
         val taxable = roundToTen(max(0.0, gross - totalDeductions))
 
         val (taxBeforeRebate, slabwise) = applySlabs(taxable, nr.slabs)
@@ -72,10 +76,12 @@ object TaxCalculator {
         gross: Double,
         ageBand: AgeBand,
         d: TaxDeductions,
-        salaried: Boolean
+        salaried: Boolean,
+        professionalTax: Double
     ): TaxResult {
         val or = cfg.oldRegime
         val stdDed = if (salaried) or.standardDeduction else 0.0
+        val profTax = if (salaried) max(0.0, professionalTax) else 0.0
         val chapterVIA = min(d.section80C, or.cap80C) +
             max(0.0, d.section80D) +
             min(d.nps80CCD1B, or.cap80CCD1B) +
@@ -84,7 +90,7 @@ object TaxCalculator {
             max(0.0, d.otherDeductions)
         val nps = max(0.0, d.nps80CCD2)
 
-        val totalDeductions = stdDed + chapterVIA + nps
+        val totalDeductions = stdDed + profTax + chapterVIA + nps
         val taxable = roundToTen(max(0.0, gross - totalDeductions))
 
         val slabs = oldSlabsFor(or.exemptionFor(ageBand), or.upperBrackets)

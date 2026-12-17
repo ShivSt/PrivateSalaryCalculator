@@ -17,6 +17,9 @@ import kotlin.math.min
  *
  * Employer NPS is opt-in: it is carved out of CTC (so it lowers cash take-home) but is
  * tax-deductible under 80CCD(2) in both regimes, up to 14% (new) / 10% (old) of basic.
+ *
+ * Employee PF is 80C-eligible: in the old regime it is added to the user's 80C deduction
+ * (subject to the overall ₹1.5L cap) unless [SalaryInputs.includeEmployeePfIn80C] is off.
  */
 object SalaryCalculator {
 
@@ -48,7 +51,15 @@ object SalaryCalculator {
 
         // Employer NPS is part of salary income, then deducted under 80CCD(2).
         val grossForTax = grossCash + employerNps
-        val taxDeductions = inputs.deductions.copy(nps80CCD2 = npsApplied)
+        val section80C = inputs.deductions.section80C +
+            if (inputs.regime == Regime.OLD && inputs.includeEmployeePfIn80C) employeePf else 0.0
+        val taxDeductions = inputs.deductions.copy(
+            nps80CCD2 = npsApplied,
+            section80C = section80C
+        )
+
+        // Professional tax is deductible from salary income u/s 16(iii) in both regimes.
+        val professionalTax = max(0.0, inputs.professionalTaxAnnual)
 
         val tax = TaxCalculator.calculate(
             grossIncome = grossForTax,
@@ -56,10 +67,10 @@ object SalaryCalculator {
             financialYear = inputs.financialYear,
             ageBand = inputs.ageBand,
             deductions = taxDeductions,
-            salaried = true
+            salaried = true,
+            professionalTax = professionalTax
         )
 
-        val professionalTax = max(0.0, inputs.professionalTaxAnnual)
         val totalDeductions = employeePf + professionalTax + tax.totalTax
         val annualInHand = grossCash - totalDeductions
 

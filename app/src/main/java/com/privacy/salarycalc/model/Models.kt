@@ -21,7 +21,7 @@ enum class AgeBand(val label: String) {
  */
 data class TaxDeductions(
     val nps80CCD2: Double = 0.0,           // employer NPS — both regimes
-    val section80C: Double = 0.0,          // old only, capped
+    val section80C: Double = 0.0,          // old only, capped (may include employee PF added by SalaryCalculator)
     val section80D: Double = 0.0,          // old only
     val nps80CCD1B: Double = 0.0,          // old only, capped
     val homeLoanInterest: Double = 0.0,    // old only, capped
@@ -35,7 +35,7 @@ data class TaxResult(
     val financialYear: FinancialYear,
     val grossIncome: Double,
     val standardDeduction: Double,
-    val totalDeductions: Double,     // standard deduction + chapter VI-A (+ HRA + 80CCD(2))
+    val totalDeductions: Double,     // standard deduction + professional tax + chapter VI-A (+ HRA + 80CCD(2))
     val taxableIncome: Double,
     val taxBeforeRebate: Double,
     val rebate87A: Double,
@@ -71,6 +71,7 @@ data class SalaryInputs(
     val financialYear: FinancialYear = FinancialYear.latest,
     val regime: Regime = Regime.NEW,
     val ageBand: AgeBand = AgeBand.BELOW_60,
+    val includeEmployeePfIn80C: Boolean = true, // old regime: employee PF counts toward 80C
     val deductions: TaxDeductions = TaxDeductions()
 )
 

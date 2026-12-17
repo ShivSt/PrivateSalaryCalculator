@@ -56,6 +56,7 @@ fun SalaryScreen(modifier: Modifier = Modifier) {
     var fy by rememberSaveable { mutableStateOf(FinancialYear.latest) }
     var regime by rememberSaveable { mutableStateOf(Regime.NEW) }
     var ageBand by rememberSaveable { mutableStateOf(AgeBand.BELOW_60) }
+    var pfIn80c by rememberSaveable { mutableStateOf(true) }
 
     var d80c by rememberSaveable { mutableStateOf("") }
     var d80d by rememberSaveable { mutableStateOf("") }
@@ -75,6 +76,7 @@ fun SalaryScreen(modifier: Modifier = Modifier) {
         financialYear = fy,
         regime = regime,
         ageBand = ageBand,
+        includeEmployeePfIn80C = pfIn80c,
         deductions = TaxDeductions(
             section80C = d80c.toAmount(),
             section80D = d80d.toAmount(),
@@ -172,7 +174,7 @@ fun SalaryScreen(modifier: Modifier = Modifier) {
                 label = "Professional tax (annual)",
                 value = proTax,
                 onValueChange = { proTax = it },
-                supporting = "State-specific, often ₹2,400/year"
+                supporting = "State-specific, often ₹2,400/year. Deductible from taxable salary."
             )
         }
 
@@ -187,7 +189,23 @@ fun SalaryScreen(modifier: Modifier = Modifier) {
             AnimatedVisibility(visible = regime == Regime.OLD) {
                 Column {
                     Spacer(Modifier.height(10.dp))
-                    AmountField("Section 80C (max ₹1,50,000)", d80c, { d80c = it })
+                    AmountField(
+                        label = if (pfIn80c) "Section 80C (excluding employee PF)"
+                        else "Section 80C (max ₹1,50,000)",
+                        value = d80c,
+                        onValueChange = { d80c = it },
+                        supporting = if (pfIn80c)
+                            "PPF, ELSS, life insurance, tuition, home-loan principal… Employee PF is added automatically"
+                        else
+                            "Enter your total eligible 80C (including employee PF if you prefer)"
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    LabeledSwitch(
+                        label = "Include employee PF in 80C",
+                        description = "Adds ${formatInr(result.employeePf)} employee PF; 80C total is capped at ₹1,50,000",
+                        checked = pfIn80c,
+                        onCheckedChange = { pfIn80c = it }
+                    )
                     Spacer(Modifier.height(8.dp))
                     AmountField("Section 80D (health insurance)", d80d, { d80d = it })
                     Spacer(Modifier.height(8.dp))
@@ -264,6 +282,9 @@ fun SalaryScreen(modifier: Modifier = Modifier) {
                         append("Effective tax rate on gross: ${"%.1f".format(result.tax.effectiveRate)}%.")
                         if (result.nps80CCD2Applied > 0) {
                             append(" Employer NPS deduction applied: ${formatInr(result.nps80CCD2Applied)}.")
+                        }
+                        if (regime == Regime.OLD && pfIn80c && result.employeePf > 0) {
+                            append(" Employee PF of ${formatInr(result.employeePf)} is included in 80C.")
                         }
                     },
                     style = MaterialTheme.typography.labelSmall,
