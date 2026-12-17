@@ -121,7 +121,7 @@ Android toolchain.
 ### Option A — Android Studio (recommended, easiest)
 1. Install [Android Studio](https://developer.android.com/studio) (Ladybug or newer).
 2. **File → Open** → select this folder.
-3. Let it sync (it downloads Gradle 8.9 and the Android SDK components automatically —
+3. Let it sync (it downloads Gradle 9.9.4 and the Android SDK components automatically —
    no Gradle wrapper JAR is required when building from Android Studio).
 4. Press **Run ▶** with an emulator or a connected device.
 
@@ -131,7 +131,7 @@ to generate the wrapper:
 
 ```bash
 # one-time: regenerate the Gradle wrapper (creates gradlew + wrapper JAR)
-gradle wrapper --gradle-version 8.9
+gradle wrapper --gradle-version 9.9.4
 
 # build a debug APK
 ./gradlew assembleDebug
@@ -141,10 +141,10 @@ gradle wrapper --gradle-version 8.9
 ```
 
 ### Requirements
-- **compileSdk / targetSdk:** 35
+- **compileSdk:** 37.2 (minor API level 2), **targetSdk:** 35
 - **minSdk:** 24 (Android 7.0) — runs on ~98% of active devices
 - **JDK:** 17
-- **Kotlin:** 2.0.21, **AGP:** 8.7.3, **Gradle:** 8.9
+- **Kotlin:** 2.5.0 (via AGP 9 built-in Kotlin), **AGP:** 9.5.3, **Gradle:** 9.9.4
 - **Dependency updates:** Dependabot checks Gradle dependencies and GitHub Actions
   weekly (`.github/dependabot.yml`), grouping routine AndroidX/Compose/toolchain
   and action bumps into single PRs.
