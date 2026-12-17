@@ -148,6 +148,21 @@ class TaxCalculatorTest {
     }
 
     @Test
+    fun salary_oldRegime_employerNps_isCappedAt10PercentOfBasic() {
+        val res = SalaryCalculator.calculate(
+            SalaryInputs(
+                annualCtc = 2_000_000.0,
+                basicPercentOfCtc = 0.50,
+                employerNps80CCD2 = 200_000.0,
+                regime = Regime.OLD,
+                professionalTaxAnnual = 0.0
+            )
+        )
+        // basic = ₹10L; old-regime cap 10% => ₹1L deductible (new regime stays 14%)
+        assertEquals(100_000.0, res.nps80CCD2Applied, eps)
+    }
+
+    @Test
     fun salary_inHand_isPositiveAndBelowGross() {
         val res = SalaryCalculator.calculate(
             SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW)

@@ -111,7 +111,7 @@ object TaxData {
             cap80C = 150_000.0,
             cap80CCD1B = 50_000.0,
             capHomeLoanInterest = 200_000.0,
-            npsEmployerCapRate = 0.14
+            npsEmployerCapRate = 0.10   // old regime: 10% of basic
         ),
         cessRate = 0.04,
         surchargeBands = surchargeBands,
