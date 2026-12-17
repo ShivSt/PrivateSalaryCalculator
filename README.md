@@ -142,6 +142,9 @@ gradle wrapper --gradle-version 8.9
 - **minSdk:** 24 (Android 7.0) — runs on ~98% of active devices
 - **JDK:** 17
 - **Kotlin:** 2.0.21, **AGP:** 8.7.3, **Gradle:** 8.9
+- **Dependency updates:** Dependabot checks Gradle dependencies and GitHub Actions
+  weekly (`.github/dependabot.yml`), grouping routine AndroidX/Compose/toolchain
+  and action bumps into single PRs.
 
 
 ---
