@@ -1,0 +1,49 @@
+# Dependabot version updates for Gradle dependencies and GitHub Actions.
+# Docs: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  # Gradle: root build.gradle.kts / settings.gradle.kts and app/build.gradle.kts
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "ci"
+    groups:
+      # One PR for all AndroidX / Compose minor + patch bumps.
+      # Major updates stay as individual PRs so they can be reviewed separately.
+      androidx:
+        patterns:
+          - "androidx.*"
+        update-types:
+          - "minor"
+          - "patch"
+      # AGP + Kotlin toolchain plugins (minor + patch in one PR; majors separate).
+      android-toolchain:
+        patterns:
+          - "com.android*"
+          - "org.jetbrains.kotlin*"
+        update-types:
+          - "minor"
+          - "patch"
+      # Test-only dependencies (currently just JUnit).
+      test-dependencies:
+        patterns:
+          - "junit:*"
+
+  # GitHub Actions used by the Android CI and Android Release workflows.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "ci"
+    groups:
+      # All action bumps arrive as a single PR; CI validates them together.
+      github-actions:
+        patterns:
+          - "*"
