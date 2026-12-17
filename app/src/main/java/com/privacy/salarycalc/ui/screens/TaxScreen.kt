@@ -185,7 +185,13 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         onCheckedChange = { state.pfIn80c = it }
                     )
                     Spacer(Modifier.height(8.dp))
-                    AmountField("Section 80D (health insurance)", state.d80d, { state.d80d = it })
+                    val cap80DLabel = if (state.ageBand == AgeBand.BELOW_60) "₹25,000" else "₹50,000"
+                    AmountField(
+                        label = "Section 80D (health insurance, max $cap80DLabel)",
+                        value = state.d80d,
+                        onValueChange = { state.d80d = it },
+                        supporting = "For self, spouse and children only. Parents' premiums have a separate cap and aren't included in this estimate."
+                    )
                     Spacer(Modifier.height(8.dp))
                     AmountField("NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it })
                     Spacer(Modifier.height(8.dp))
@@ -212,9 +218,9 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                 RegimeDetailCard(selectedRes)
                 OtherRegimeLine(selected = selectedRes, other = otherRes)
                 Text(
-                    "FY ${state.fy.label} (AY ${state.fy.assessmentYear}). Includes 4% cess and 87A " +
-                        "rebate. Surcharge marginal relief near ₹50L/₹1Cr is not applied. " +
-                        "Estimator only — not tax advice.",
+                    "FY ${state.fy.label} (AY ${state.fy.assessmentYear}). Includes 4% cess, 87A " +
+                        "rebate and surcharge with marginal relief at the ₹50L/₹1Cr/₹2Cr/₹5Cr " +
+                        "thresholds. Estimator only — not tax advice.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp)

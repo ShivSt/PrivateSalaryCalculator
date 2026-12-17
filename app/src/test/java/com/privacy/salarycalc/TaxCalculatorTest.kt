@@ -8,6 +8,7 @@ import com.privacy.salarycalc.model.Regime
 import com.privacy.salarycalc.model.SalaryInputs
 import com.privacy.salarycalc.model.TaxDeductions
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -51,6 +52,85 @@ class TaxCalculatorTest {
         assertEquals(1_357_500.0, r.taxAfterRebate, eps)
         assertEquals(135_750.0, r.surcharge, eps)
         assertEquals(1_552_980.0, r.totalTax, eps)
+    }
+
+    // ---------- Surcharge marginal relief (#7) ----------
+
+    @Test
+    fun newRegime_marginalRelief_around50L() {
+        // Below: taxable 49.25L -> no surcharge.
+        val below = TaxCalculator.calculate(5_000_000.0, Regime.NEW)
+        assertEquals(4_925_000.0, below.taxableIncome, eps)
+        assertEquals(0.0, below.surcharge, eps)
+
+        // At: taxable 50L -> no surcharge (the band applies only above 50L).
+        val at = TaxCalculator.calculate(5_075_000.0, Regime.NEW)
+        assertEquals(5_000_000.0, at.taxableIncome, eps)
+        assertEquals(0.0, at.surcharge, eps)
+        assertEquals(1_123_200.0, at.totalTax, eps)
+
+        // Just above: taxable 50.1L -> tax 10,83,000; raw 10% surcharge 1,08,300 is
+        // capped so tax+surcharge <= tax at 50L (10,80,000) + excess income (10,000).
+        val above = TaxCalculator.calculate(5_085_000.0, Regime.NEW)
+        assertEquals(1_083_000.0, above.taxAfterRebate, eps)
+        assertEquals(7_000.0, above.surcharge, eps)
+        assertEquals(1_133_600.0, above.totalTax, eps)
+
+        // Beyond the relief band (taxable 52L): full 10% surcharge applies.
+        val beyond = TaxCalculator.calculate(5_275_000.0, Regime.NEW)
+        assertEquals(1_140_000.0, beyond.taxAfterRebate, eps)
+        assertEquals(114_000.0, beyond.surcharge, eps)
+        assertEquals(1_304_160.0, beyond.totalTax, eps)
+    }
+
+    @Test
+    fun newRegime_marginalRelief_around1Cr() {
+        val below = TaxCalculator.calculate(10_065_000.0, Regime.NEW) // taxable 99.9L
+        assertEquals(2_577_000.0, below.taxAfterRebate, eps)
+        assertEquals(257_700.0, below.surcharge, eps)
+
+        val at = TaxCalculator.calculate(10_075_000.0, Regime.NEW) // taxable 1Cr
+        assertEquals(2_580_000.0, at.taxAfterRebate, eps)
+        assertEquals(258_000.0, at.surcharge, eps)
+
+        // Taxable 1,00,50,000: cap = 15% surcharge on tax at 1Cr (28,38,000) + 50,000.
+        val above = TaxCalculator.calculate(10_125_000.0, Regime.NEW)
+        assertEquals(10_050_000.0, above.taxableIncome, eps)
+        assertEquals(2_595_000.0, above.taxAfterRebate, eps)
+        assertEquals(293_000.0, above.surcharge, eps)
+        assertEquals(3_003_520.0, above.totalTax, eps)
+    }
+
+    @Test
+    fun newRegime_marginalRelief_around2Cr() {
+        val below = TaxCalculator.calculate(20_065_000.0, Regime.NEW) // taxable 1,99,90,000
+        assertEquals(5_577_000.0, below.taxAfterRebate, eps)
+        assertEquals(836_550.0, below.surcharge, eps)
+
+        val at = TaxCalculator.calculate(20_075_000.0, Regime.NEW) // taxable 2Cr
+        assertEquals(5_580_000.0, at.taxAfterRebate, eps)
+        assertEquals(837_000.0, at.surcharge, eps)
+
+        // Taxable 2,00,20,000: cap = 15% surcharge on tax at 2Cr (64,17,000) + 20,000.
+        val above = TaxCalculator.calculate(20_095_000.0, Regime.NEW)
+        assertEquals(20_020_000.0, above.taxableIncome, eps)
+        assertEquals(5_586_000.0, above.taxAfterRebate, eps)
+        assertEquals(851_000.0, above.surcharge, eps)
+        assertEquals(6_694_480.0, above.totalTax, eps)
+    }
+
+    @Test
+    fun newRegime_surchargeStaysCappedAt25Percent_above5Cr() {
+        // New regime never reaches 37%: above 5Cr the effective rate stays 25%.
+        val at = TaxCalculator.calculate(50_075_000.0, Regime.NEW) // taxable 5Cr
+        assertEquals(14_580_000.0, at.taxAfterRebate, eps)
+        assertEquals(3_645_000.0, at.surcharge, eps)
+        assertEquals(18_954_000.0, at.totalTax, eps)
+
+        val above = TaxCalculator.calculate(50_085_000.0, Regime.NEW) // taxable 5,00,10,000
+        assertEquals(14_583_000.0, above.taxAfterRebate, eps)
+        assertEquals(3_645_750.0, above.surcharge, eps)
+        assertEquals(18_957_900.0, above.totalTax, eps)
     }
 
     // ---------- 80CCD(2): employer NPS, both regimes ----------
@@ -110,10 +190,110 @@ class TaxCalculatorTest {
     }
 
     @Test
+    fun oldRegime_80D_isCappedAt25k_below60() {
+        val d = TaxDeductions(section80D = 80_000.0)
+        val r = TaxCalculator.calculate(1_000_000.0, Regime.OLD, deductions = d)
+        assertEquals(925_000.0, r.taxableIncome, eps) // 10L - 50k std - 25k cap
+    }
+
+    @Test
+    fun oldRegime_80D_isCappedAt50k_seniorAndSuperSenior() {
+        val d = TaxDeductions(section80D = 80_000.0)
+        for (band in listOf(AgeBand.SENIOR_60_80, AgeBand.SUPER_SENIOR_80_PLUS)) {
+            val r = TaxCalculator.calculate(
+                1_200_000.0, Regime.OLD, ageBand = band, deductions = d
+            )
+            assertEquals(1_100_000.0, r.taxableIncome, eps) // 12L - 50k std - 50k cap
+        }
+    }
+
+    @Test
+    fun oldRegime_80D_belowCap_countsInFull() {
+        val d = TaxDeductions(section80D = 20_000.0)
+        val r = TaxCalculator.calculate(1_000_000.0, Regime.OLD, deductions = d)
+        assertEquals(930_000.0, r.taxableIncome, eps) // 10L - 50k std - 20k
+    }
+
+    @Test
     fun oldRegime_seniorCitizenHigherExemption() {
         val below = TaxCalculator.calculate(1_000_000.0, Regime.OLD, ageBand = AgeBand.BELOW_60)
         val senior = TaxCalculator.calculate(1_000_000.0, Regime.OLD, ageBand = AgeBand.SENIOR_60_80)
         assertTrue(senior.totalTax < below.totalTax)
+    }
+
+    @Test
+    fun oldRegime_marginalRelief_around50L() {
+        val below = TaxCalculator.calculate(4_990_000.0, Regime.OLD) // taxable 49.4L
+        assertEquals(4_940_000.0, below.taxableIncome, eps)
+        assertEquals(0.0, below.surcharge, eps)
+
+        val at = TaxCalculator.calculate(5_050_000.0, Regime.OLD) // taxable 50L
+        assertEquals(1_312_500.0, at.taxAfterRebate, eps)
+        assertEquals(0.0, at.surcharge, eps)
+        assertEquals(1_365_000.0, at.totalTax, eps)
+
+        // Taxable 50.1L: cap = tax at 50L (13,12,500) + 10,000 = 13,22,500.
+        val above = TaxCalculator.calculate(5_060_000.0, Regime.OLD)
+        assertEquals(1_315_500.0, above.taxAfterRebate, eps)
+        assertEquals(7_000.0, above.surcharge, eps)
+        assertEquals(1_375_400.0, above.totalTax, eps)
+    }
+
+    @Test
+    fun oldRegime_marginalRelief_around1Cr() {
+        val below = TaxCalculator.calculate(10_040_000.0, Regime.OLD) // taxable 99.9L
+        assertEquals(2_809_500.0, below.taxAfterRebate, eps)
+        assertEquals(280_950.0, below.surcharge, eps)
+
+        val at = TaxCalculator.calculate(10_050_000.0, Regime.OLD) // taxable 1Cr
+        assertEquals(2_812_500.0, at.taxAfterRebate, eps)
+        assertEquals(281_250.0, at.surcharge, eps)
+        assertEquals(3_217_500.0, at.totalTax, eps)
+
+        // Taxable 1,01,00,000: cap = 10% surcharge on tax at 1Cr (30,93,750) + 1,00,000.
+        val above = TaxCalculator.calculate(10_150_000.0, Regime.OLD)
+        assertEquals(10_100_000.0, above.taxableIncome, eps)
+        assertEquals(2_842_500.0, above.taxAfterRebate, eps)
+        assertEquals(351_250.0, above.surcharge, eps)
+        assertEquals(3_321_500.0, above.totalTax, eps)
+    }
+
+    @Test
+    fun oldRegime_marginalRelief_around2Cr() {
+        val below = TaxCalculator.calculate(20_040_000.0, Regime.OLD) // taxable 1,99,90,000
+        assertEquals(5_809_500.0, below.taxAfterRebate, eps)
+        assertEquals(871_425.0, below.surcharge, eps)
+
+        val at = TaxCalculator.calculate(20_050_000.0, Regime.OLD) // taxable 2Cr
+        assertEquals(5_812_500.0, at.taxAfterRebate, eps)
+        assertEquals(871_875.0, at.surcharge, eps)
+        assertEquals(6_951_750.0, at.totalTax, eps)
+
+        // Taxable 2,01,00,000: cap = 15% surcharge on tax at 2Cr (66,84,375) + 1,00,000.
+        val above = TaxCalculator.calculate(20_150_000.0, Regime.OLD)
+        assertEquals(20_100_000.0, above.taxableIncome, eps)
+        assertEquals(5_842_500.0, above.taxAfterRebate, eps)
+        assertEquals(941_875.0, above.surcharge, eps)
+        assertEquals(7_055_750.0, above.totalTax, eps)
+    }
+
+    @Test
+    fun oldRegime_marginalRelief_around5Cr() {
+        val below = TaxCalculator.calculate(50_040_000.0, Regime.OLD) // taxable 4,99,90,000
+        assertEquals(14_809_500.0, below.taxAfterRebate, eps)
+        assertEquals(3_702_375.0, below.surcharge, eps)
+
+        val at = TaxCalculator.calculate(50_050_000.0, Regime.OLD) // taxable 5Cr
+        assertEquals(14_812_500.0, at.taxAfterRebate, eps)
+        assertEquals(3_703_125.0, at.surcharge, eps)
+        assertEquals(19_256_250.0, at.totalTax, eps)
+
+        // Taxable 5,00,50,000: cap = 25% surcharge on tax at 5Cr (1,85,15,625) + 50,000.
+        val above = TaxCalculator.calculate(50_100_000.0, Regime.OLD)
+        assertEquals(50_050_000.0, above.taxableIncome, eps)
+        assertEquals(14_827_500.0, above.taxAfterRebate, eps)
+        assertEquals(3_738_125.0, above.surcharge, eps)
+        assertEquals(19_308_250.0, above.totalTax, eps)
     }
 
     // ---------- Professional tax u/s 16(iii) ----------
@@ -154,6 +334,35 @@ class TaxCalculatorTest {
         )
         assertEquals(res.grossSalary, res.basic + res.hra + res.specialAllowance, eps)
         assertEquals(0.0, res.incomeTax, eps) // 12L new regime -> no tax after rebate
+    }
+
+    @Test
+    fun salary_structureClamped_clampsSpecialAllowanceToZero() {
+        // Basic 60% + metro HRA 30% = 90% of CTC, while employer PF (7.2%) and gratuity
+        // (4.81% of basic) leave only 89.914% as cash gross -> the split doesn't fit.
+        val res = SalaryCalculator.calculate(
+            SalaryInputs(
+                annualCtc = 1_000_000.0,
+                basicPercentOfCtc = 0.60,
+                metro = true,
+                includeGratuity = true,
+                regime = Regime.NEW
+            )
+        )
+        assertTrue(res.structureClamped)
+        assertEquals(0.0, res.specialAllowance, eps)
+        listOf(
+            res.basic, res.hra, res.specialAllowance, res.employerPf, res.employeePf,
+            res.gratuity, res.employerNps, res.grossSalary
+        ).forEach { assertTrue("negative component: $it", it >= 0.0) }
+    }
+
+    @Test
+    fun salary_defaultStructure_isNotClamped() {
+        val res = SalaryCalculator.calculate(SalaryInputs(annualCtc = 1_000_000.0))
+        assertFalse(res.structureClamped)
+        assertTrue(res.specialAllowance > 0.0)
+        assertEquals(res.grossSalary, res.basic + res.hra + res.specialAllowance, eps)
     }
 
     @Test

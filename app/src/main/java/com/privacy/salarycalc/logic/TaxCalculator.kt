@@ -17,11 +17,11 @@ import kotlin.math.round
  * Indian income-tax computation, driven entirely by the per-year data in [TaxData].
  *
  * Handles: standard deduction, professional tax u/s 16(iii) (salaried, both regimes),
- * chapter VI-A deductions (old regime), employer NPS 80CCD(2) (both regimes),
- * 87A rebate + marginal relief, surcharge, and cess.
+ * chapter VI-A deductions (old regime, capped — including 80D by age band), employer
+ * NPS 80CCD(2) (both regimes), 87A rebate + marginal relief, surcharge with marginal
+ * relief at the ₹50L/₹1Cr/₹2Cr/₹5Cr thresholds, and cess.
  *
- * Simplification: surcharge *marginal relief* near the ₹50L/₹1Cr/₹2Cr/₹5Cr
- * boundaries is not modelled. Estimator only — not tax advice.
+ * Estimator only — not tax advice.
  */
 object TaxCalculator {
 
@@ -68,7 +68,7 @@ object TaxCalculator {
         }
 
         return finalize(cfg, Regime.NEW, gross, stdDed, totalDeductions, taxable,
-            taxBeforeRebate, rebate, taxAfterRebate, slabwise)
+            taxBeforeRebate, rebate, taxAfterRebate, nr.slabs, slabwise)
     }
 
     private fun computeOld(
@@ -83,7 +83,7 @@ object TaxCalculator {
         val stdDed = if (salaried) or.standardDeduction else 0.0
         val profTax = if (salaried) max(0.0, professionalTax) else 0.0
         val chapterVIA = min(d.section80C, or.cap80C) +
-            max(0.0, d.section80D) +
+            min(max(0.0, d.section80D), or.cap80DFor(ageBand)) +
             min(d.nps80CCD1B, or.cap80CCD1B) +
             min(d.homeLoanInterest, or.capHomeLoanInterest) +
             max(0.0, d.hraExemption) +
@@ -101,7 +101,7 @@ object TaxCalculator {
         val taxAfterRebate = taxBeforeRebate - rebate
 
         return finalize(cfg, Regime.OLD, gross, stdDed, totalDeductions, taxable,
-            taxBeforeRebate, rebate, taxAfterRebate, slabwise)
+            taxBeforeRebate, rebate, taxAfterRebate, slabs, slabwise)
     }
 
     private fun finalize(
@@ -114,9 +114,10 @@ object TaxCalculator {
         taxBeforeRebate: Double,
         rebate: Double,
         taxAfterRebate: Double,
+        slabs: List<TaxBracket>,
         slabwise: List<SlabTax>
     ): TaxResult {
-        val surcharge = surcharge(cfg, taxable, taxAfterRebate, regime)
+        val surcharge = surcharge(cfg, taxable, taxAfterRebate, regime, slabs)
         val cess = round2((taxAfterRebate + surcharge) * cfg.cessRate)
         val total = roundRupee(taxAfterRebate + surcharge + cess)
         return TaxResult(
@@ -174,19 +175,44 @@ object TaxCalculator {
         return tax to rows
     }
 
-    /** Surcharge on tax, by total taxable income. New regime caps the top rate. */
-    private fun surcharge(
-        cfg: FyConfig,
-        taxable: Double,
-        taxAfterRebate: Double,
-        regime: Regime
-    ): Double {
+    /** Surcharge rate on tax, by total taxable income. New regime caps the top rate. */
+    private fun surchargeRate(cfg: FyConfig, taxable: Double, regime: Regime): Double {
         var rate = 0.0
         for (band in cfg.surchargeBands) {
             if (taxable > band.incomeAbove) rate = band.rate
         }
         if (regime == Regime.NEW) rate = min(rate, cfg.newRegimeSurchargeCap)
-        return taxAfterRebate * rate
+        return rate
+    }
+
+    /**
+     * Surcharge on tax, by total taxable income, with marginal relief.
+     *
+     * Just above a surcharge threshold, total tax (tax + surcharge) cannot exceed the total
+     * tax on the threshold income plus the income earned above the threshold; any surcharge
+     * above that cap is waived. [slabs] is used to reconstruct the tax at the threshold,
+     * since the slabs (and the old-regime exemption) depend on the taxpayer's age.
+     */
+    private fun surcharge(
+        cfg: FyConfig,
+        taxable: Double,
+        taxAfterRebate: Double,
+        regime: Regime,
+        slabs: List<TaxBracket>
+    ): Double {
+        val rate = surchargeRate(cfg, taxable, regime)
+        if (rate <= 0.0) return 0.0
+        val full = taxAfterRebate * rate
+
+        // Highest threshold crossed; at exactly the threshold that band does not apply.
+        val threshold = cfg.surchargeBands.lastOrNull { taxable > it.incomeAbove } ?: return full
+        val thresholdRate = surchargeRate(cfg, threshold.incomeAbove, regime)
+        // No step-up in rate (e.g. the new regime's 25% cap above ₹5Cr) means no relief is due.
+        if (rate <= thresholdRate) return full
+
+        val taxAtThreshold = applySlabs(threshold.incomeAbove, slabs).first * (1.0 + thresholdRate)
+        val maxTotal = taxAtThreshold + (taxable - threshold.incomeAbove)
+        return min(full, max(0.0, maxTotal - taxAfterRebate))
     }
 
     private fun roundToTen(v: Double): Double = round(v / 10.0) * 10.0
