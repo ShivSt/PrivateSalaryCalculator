@@ -143,7 +143,10 @@ fun TaxScreen(modifier: Modifier = Modifier) {
             AnimatedVisibility(visible = regime == Regime.OLD) {
                 Column {
                     Spacer(Modifier.height(10.dp))
-                    AmountField("Section 80C (max ₹1,50,000)", d80c, { d80c = it })
+                    AmountField(
+                        "Section 80C (max ₹1,50,000)", d80c, { d80c = it },
+                        supporting = "Total eligible 80C (include EPF, PPF, ELSS, etc.)"
+                    )
                     Spacer(Modifier.height(8.dp))
                     AmountField("Section 80D (health insurance)", d80d, { d80d = it })
                     Spacer(Modifier.height(8.dp))

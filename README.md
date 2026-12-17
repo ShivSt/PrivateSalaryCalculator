@@ -66,6 +66,8 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   ₹15,000 basic, gratuity toggle, professional tax.
 - **Employer NPS 80CCD(2)** (opt-in): carved from CTC and tax-deducted (14% new /
   10% old of basic), so both tax and real in-hand update accordingly.
+- **Employee PF counts toward 80C** under the Old regime: your 80C entry excludes
+  employee PF by default (toggle it off if you prefer to enter your full 80C total).
 - **Financial year** selector and **New/Old regime** segmented selector.
 - Adaptive stat tiles for live monthly & annual in-hand figures.
 

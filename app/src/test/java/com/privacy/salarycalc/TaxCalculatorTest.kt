@@ -155,11 +155,54 @@ class TaxCalculatorTest {
                 basicPercentOfCtc = 0.50,
                 employerNps80CCD2 = 200_000.0,
                 regime = Regime.OLD,
-                professionalTaxAnnual = 0.0
+                professionalTaxAnnual = 0.0,
+                includeEmployeePfIn80C = false
             )
         )
         // basic = ₹10L; old-regime cap 10% => ₹1L deductible (new regime stays 14%)
         assertEquals(100_000.0, res.nps80CCD2Applied, eps)
+        // taxable = 20L - 1.2L employer PF - 50k std - 1L NPS = 17.3L
+        assertEquals(1_730_000.0, res.tax.taxableIncome, eps)
+    }
+
+    @Test
+    fun salary_oldRegime_employeePf_isAddedTo80C_andCapped() {
+        val base = SalaryInputs(
+            annualCtc = 2_000_000.0,
+            basicPercentOfCtc = 0.50,
+            regime = Regime.OLD,
+            professionalTaxAnnual = 0.0
+        )
+        // gross for tax = 20L - 1.2L employer PF = 18.8L; employee PF = 12% of 10L = 1.2L
+
+        val withPf = SalaryCalculator.calculate(base)
+        // 18.8L - 50k std - 1.2L 80C = 17.1L
+        assertEquals(1_710_000.0, withPf.tax.taxableIncome, eps)
+
+        val manualPlusPf = SalaryCalculator.calculate(
+            base.copy(deductions = TaxDeductions(section80C = 100_000.0))
+        )
+        // 1L manual + 1.2L PF = 2.2L, capped at 1.5L -> 18.8L - 50k - 1.5L = 16.8L
+        assertEquals(1_680_000.0, manualPlusPf.tax.taxableIncome, eps)
+
+        val withoutPf = SalaryCalculator.calculate(base.copy(includeEmployeePfIn80C = false))
+        // standard deduction only: 18.8L - 50k = 18.3L
+        assertEquals(1_830_000.0, withoutPf.tax.taxableIncome, eps)
+    }
+
+    @Test
+    fun salary_newRegime_ignores80C() {
+        val res = SalaryCalculator.calculate(
+            SalaryInputs(
+                annualCtc = 2_000_000.0,
+                basicPercentOfCtc = 0.50,
+                regime = Regime.NEW,
+                professionalTaxAnnual = 0.0,
+                deductions = TaxDeductions(section80C = 100_000.0)
+            )
+        )
+        // 18.8L gross - 75k std = 18.05L; neither PF nor 80C applies in the new regime
+        assertEquals(1_805_000.0, res.tax.taxableIncome, eps)
     }
 
     @Test
