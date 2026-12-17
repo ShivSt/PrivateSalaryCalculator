@@ -23,17 +23,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Gradle (caching)
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'   # quotes required, otherwise YAML reads it as 8.9 number
+          validate-wrappers: false
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
       - name: Build debug APK and run unit tests
-        run: ./gradlew assembleDebug testDebugUnitTest
+        run: gradle assembleDebug testDebugUnitTest
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
