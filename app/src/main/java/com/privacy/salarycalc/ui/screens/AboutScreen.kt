@@ -157,6 +157,10 @@ private fun TaxReferenceCard() {
             ResultRow("Standard deduction", formatInr(or.standardDeduction))
             ResultRow("Rebate u/s 87A up to (taxable)", formatInr(or.rebateTaxableLimit))
             ResultRow("Section 80C max", formatInr(or.cap80C))
+            ResultRow(
+                "Section 80D max",
+                "${formatInr(or.cap80D)} (below 60) / ${formatInr(or.cap80DSenior)} (60+)"
+            )
             ResultRow("NPS 80CCD(1B) max", formatInr(or.cap80CCD1B))
             ResultRow("Home loan interest max", formatInr(or.capHomeLoanInterest))
             ResultRow("Employer NPS 80CCD(2) cap", "${pct(or.npsEmployerCapRate)} of basic")
@@ -174,7 +178,8 @@ private fun TaxReferenceCard() {
         Spacer(Modifier.height(6.dp))
         Text(
             "Surcharge: 10% above ₹50L, 15% above ₹1Cr, 25% above ₹2Cr, " +
-                (if (refRegime == Regime.NEW) "25% (capped)" else "37%") + " above ₹5Cr.",
+                (if (refRegime == Regime.NEW) "25% (capped)" else "37%") +
+                " above ₹5Cr, with marginal relief at each threshold.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

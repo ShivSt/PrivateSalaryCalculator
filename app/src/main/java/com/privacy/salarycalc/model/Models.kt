@@ -22,7 +22,7 @@ enum class AgeBand(val label: String) {
 data class TaxDeductions(
     val nps80CCD2: Double = 0.0,           // employer NPS — both regimes
     val section80C: Double = 0.0,          // old only, capped (may include employee PF added by SalaryCalculator)
-    val section80D: Double = 0.0,          // old only
+    val section80D: Double = 0.0,          // old only, capped by age band (25k / 50k for 60+)
     val nps80CCD1B: Double = 0.0,          // old only, capped
     val homeLoanInterest: Double = 0.0,    // old only, capped
     val hraExemption: Double = 0.0,        // old only
@@ -80,11 +80,11 @@ data class SalaryResult(
     val annualCtc: Double,
     val basic: Double,
     val hra: Double,
-    val specialAllowance: Double,
+    val specialAllowance: Double,   // never negative: clamped to 0 when basic + HRA exceed cash gross
     val employerPf: Double,
     val gratuity: Double,
     val employerNps: Double,
-    val grossSalary: Double,        // basic + hra + special allowance
+    val grossSalary: Double,        // cash gross; basic + hra + special unless structureClamped
     val employeePf: Double,
     val professionalTax: Double,
     val incomeTax: Double,
@@ -95,6 +95,9 @@ data class SalaryResult(
 ) {
     val monthlyInHand: Double get() = annualInHand / 12.0
     val monthlyGross: Double get() = grossSalary / 12.0
-    /** True when the chosen basic% leaves no room for special allowance. */
+    /**
+     * True when the chosen basic% leaves no room for special allowance: basic + HRA exceed
+     * the cash gross, [specialAllowance] is clamped at 0 and the breakdown is not valid.
+     */
     val structureClamped: Boolean get() = specialAllowance <= 0.0
 }

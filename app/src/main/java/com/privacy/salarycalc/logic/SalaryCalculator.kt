@@ -51,7 +51,9 @@ object SalaryCalculator {
 
         // Cash gross = payslip components; employer PF, gratuity and employer NPS are CTC-only.
         val grossCash = max(0.0, ctc - employerPf - gratuity - employerNps)
-        val specialAllowance = grossCash - basic - hra
+        // Never return a negative component: when basic + HRA don't fit in cash gross, clamp
+        // special allowance to 0 (structureClamped becomes true and the UI blocks the breakdown).
+        val specialAllowance = max(0.0, grossCash - basic - hra)
 
         // 80CCD(2) is deductible up to a fraction of basic; the rest of employer NPS is taxable.
         val capRate = if (inputs.regime == Regime.NEW) cfg.newRegime.npsEmployerCapRate

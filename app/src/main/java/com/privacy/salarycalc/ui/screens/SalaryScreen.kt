@@ -184,7 +184,13 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         onCheckedChange = { state.pfIn80c = it }
                     )
                     Spacer(Modifier.height(8.dp))
-                    AmountField("Section 80D (health insurance)", state.d80d, { state.d80d = it })
+                    val cap80DLabel = if (state.ageBand == AgeBand.BELOW_60) "₹25,000" else "₹50,000"
+                    AmountField(
+                        label = "Section 80D (health insurance, max $cap80DLabel)",
+                        value = state.d80d,
+                        onValueChange = { state.d80d = it },
+                        supporting = "For self, spouse and children only. Parents' premiums have a separate cap and aren't included in this estimate."
+                    )
                     Spacer(Modifier.height(8.dp))
                     AmountField("NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it })
                     Spacer(Modifier.height(8.dp))
@@ -206,67 +212,71 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         }
 
         if (hasCtc) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatTile(
-                    label = "MONTHLY TAKE-HOME",
-                    value = formatInr(result.monthlyInHand),
-                    modifier = Modifier.weight(1f)
-                )
-                StatTile(
-                    label = "ANNUAL IN-HAND",
-                    value = formatInr(result.annualInHand),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
             if (result.structureClamped) {
-                Text(
-                    "⚠ Basic % is too high for this CTC — lower it for a realistic split.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = DeductionRed,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
+                // Basic + HRA don't fit in the cash gross: block the breakdown instead of
+                // showing an invalid structure with a negative special allowance.
+                SectionCard(title = "This salary split doesn't fit") {
+                    Text(
+                        "Basic salary plus HRA is more than the cash salary left after " +
+                            "employer PF, gratuity and employer NPS. Lower the basic % or " +
+                            "reduce gratuity / employer NPS to see a valid breakdown.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatTile(
+                        label = "MONTHLY TAKE-HOME",
+                        value = formatInr(result.monthlyInHand),
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatTile(
+                        label = "ANNUAL IN-HAND",
+                        value = formatInr(result.annualInHand),
+                        modifier = Modifier.weight(1f)
+                    )
+                }
 
-            SectionCard(title = "Salary structure (annual)") {
-                ResultRow("Cost to Company (CTC)", formatInr(result.annualCtc), emphasize = true)
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                ResultRow("Basic salary", formatInr(result.basic))
-                ResultRow("HRA", formatInr(result.hra))
-                ResultRow("Special allowance", formatInr(result.specialAllowance))
-                ResultRow("Employer PF", formatInr(result.employerPf))
-                ResultRow("Gratuity", formatInr(result.gratuity))
-                if (result.employerNps > 0) ResultRow("Employer NPS 80CCD(2)", formatInr(result.employerNps))
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                ResultRow("Gross salary", formatInr(result.grossSalary), emphasize = true, valueColor = PositiveGreen)
-            }
+                SectionCard(title = "Salary structure (annual)") {
+                    ResultRow("Cost to Company (CTC)", formatInr(result.annualCtc), emphasize = true)
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
+                    ResultRow("Basic salary", formatInr(result.basic))
+                    ResultRow("HRA", formatInr(result.hra))
+                    ResultRow("Special allowance", formatInr(result.specialAllowance))
+                    ResultRow("Employer PF", formatInr(result.employerPf))
+                    ResultRow("Gratuity", formatInr(result.gratuity))
+                    if (result.employerNps > 0) ResultRow("Employer NPS 80CCD(2)", formatInr(result.employerNps))
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
+                    ResultRow("Gross salary", formatInr(result.grossSalary), emphasize = true, valueColor = PositiveGreen)
+                }
 
-            SectionCard(title = "Deductions (annual)") {
-                ResultRow("Employee PF", "- " + formatInr(result.employeePf), valueColor = DeductionRed)
-                ResultRow("Professional tax", "- " + formatInr(result.professionalTax), valueColor = DeductionRed)
-                ResultRow("Income tax (TDS)", "- " + formatInr(result.incomeTax), valueColor = DeductionRed)
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                ResultRow("Total deductions", "- " + formatInr(result.totalDeductions), emphasize = true, valueColor = DeductionRed)
-            }
+                SectionCard(title = "Deductions (annual)") {
+                    ResultRow("Employee PF", "- " + formatInr(result.employeePf), valueColor = DeductionRed)
+                    ResultRow("Professional tax", "- " + formatInr(result.professionalTax), valueColor = DeductionRed)
+                    ResultRow("Income tax (TDS)", "- " + formatInr(result.incomeTax), valueColor = DeductionRed)
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
+                    ResultRow("Total deductions", "- " + formatInr(result.totalDeductions), emphasize = true, valueColor = DeductionRed)
+                }
 
-            SectionCard(title = "Take-home") {
-                ResultRow("Annual in-hand", formatInr(result.annualInHand), emphasize = true, valueColor = PositiveGreen)
-                ResultRow("Monthly in-hand", formatInr(result.monthlyInHand), emphasize = true, valueColor = PositiveGreen)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    buildString {
-                        append("Income tax under the ${state.regime.label} for FY ${state.fy.label}. ")
-                        append("Effective tax rate on gross: ${"%.1f".format(result.tax.effectiveRate)}%.")
-                        if (result.nps80CCD2Applied > 0) {
-                            append(" Employer NPS deduction applied: ${formatInr(result.nps80CCD2Applied)}.")
-                        }
-                        if (state.regime == Regime.OLD && state.pfIn80c && result.employeePf > 0) {
-                            append(" Employee PF of ${formatInr(result.employeePf)} is included in 80C.")
-                        }
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                SectionCard(title = "Take-home") {
+                    ResultRow("Annual in-hand", formatInr(result.annualInHand), emphasize = true, valueColor = PositiveGreen)
+                    ResultRow("Monthly in-hand", formatInr(result.monthlyInHand), emphasize = true, valueColor = PositiveGreen)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        buildString {
+                            append("Income tax under the ${state.regime.label} for FY ${state.fy.label}. ")
+                            append("Effective tax rate on gross: ${"%.1f".format(result.tax.effectiveRate)}%.")
+                            if (result.nps80CCD2Applied > 0) {
+                                append(" Employer NPS deduction applied: ${formatInr(result.nps80CCD2Applied)}.")
+                            }
+                            if (state.regime == Regime.OLD && state.pfIn80c && result.employeePf > 0) {
+                                append(" Employee PF of ${formatInr(result.employeePf)} is included in 80C.")
+                            }
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         } else {
             Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {

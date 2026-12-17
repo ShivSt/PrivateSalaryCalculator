@@ -68,7 +68,9 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   Basic, HRA, Special allowance, Employer PF, Gratuity, **Employer NPS 80CCD(2)** →
   Gross → **take-home**.
 - Adjustable assumptions: Basic % of CTC, metro/non-metro HRA, PF capping at
-  ₹15,000 basic, gratuity toggle, professional tax.
+  ₹15,000 basic, gratuity toggle, professional tax. If the chosen basic % leaves no
+  room for a special allowance, the breakdown is blocked with a clear message instead
+  of showing a negative component.
 - **Employer NPS 80CCD(2)** (opt-in): carved from CTC and tax-deducted (14% new /
   10% old of basic), so both tax and real in-hand update accordingly.
 - **Employee PF counts toward 80C** under the Old regime on both tabs: the 80C entry
@@ -86,9 +88,10 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
 - **Detailed** breakup for the *selected* regime; a **one-line** comparison for the
   other regime (with the difference) so you can decide at a glance.
 - Deductions are **regime-aware**: the New regime exposes only employer NPS
-  80CCD(2); the Old regime adds 80C, 80D, NPS 80CCD(1B), home-loan interest, HRA
-  exemption and others — all with statutory caps.
-- Standard deduction, **87A rebate + marginal relief**, surcharge, 4% cess.
+  80CCD(2); the Old regime adds 80C, 80D (₹25k, or ₹50k at 60+), NPS 80CCD(1B),
+  home-loan interest, HRA exemption and others — all with statutory caps.
+- Standard deduction, **87A rebate + marginal relief**, surcharge with **marginal
+  relief at each threshold** (new regime capped at 25%), 4% cess.
 
 **Across tabs**
 - Financial year, regime, age group, professional tax and the Old-regime deductions

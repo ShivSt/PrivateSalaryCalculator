@@ -45,6 +45,8 @@ data class OldRegimeConfig(
     val upperBrackets: List<TaxBracket>,
     val cap80C: Double,
     val cap80CCD1B: Double,
+    val cap80D: Double,              // self/spouse/children health cover, below 60
+    val cap80DSenior: Double,        // self/spouse/children health cover, age 60+
     val capHomeLoanInterest: Double,
     val npsEmployerCapRate: Double
 ) {
@@ -52,6 +54,12 @@ data class OldRegimeConfig(
         AgeBand.BELOW_60 -> exemptionBelow60
         AgeBand.SENIOR_60_80 -> exemptionSenior
         AgeBand.SUPER_SENIOR_80_PLUS -> exemptionSuperSenior
+    }
+
+    /** 80D cap for self/spouse/children; higher once the taxpayer is 60 or older. */
+    fun cap80DFor(age: AgeBand): Double = when (age) {
+        AgeBand.BELOW_60 -> cap80D
+        AgeBand.SENIOR_60_80, AgeBand.SUPER_SENIOR_80_PLUS -> cap80DSenior
     }
 }
 
@@ -110,6 +118,8 @@ object TaxData {
             upperBrackets = oldRegimeUpperBrackets,
             cap80C = 150_000.0,
             cap80CCD1B = 50_000.0,
+            cap80D = 25_000.0,
+            cap80DSenior = 50_000.0,
             capHomeLoanInterest = 200_000.0,
             npsEmployerCapRate = 0.10   // old regime: 10% of basic
         ),
