@@ -7,6 +7,7 @@ plugins {
 android {
     namespace = "com.privacy.salarycalc"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "com.privacy.salarycalc"
