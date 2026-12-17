@@ -7,12 +7,17 @@
       In particular there is NO android.permission.INTERNET, so the app is
       physically incapable of sending any data off the device. No ads, no
       analytics, no trackers, no network access of any kind.
+
+      Backups are disabled too: allowBackup="false" turns off Auto Backup on
+      Android 11 and lower, and dataExtractionRules excludes every data domain
+      (including SharedPreferences) from both cloud backup and device-to-device
+      transfer on Android 12+, where allowBackup="false" alone is not always
+      enough to stop D2D transfers.
     -->
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"

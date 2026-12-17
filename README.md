@@ -48,10 +48,15 @@ Privacy here isn't a promise — it's enforced by the build:
 - **No analytics / crash / telemetry** libraries.
 - **No accounts, no sign-in.** Your salary/income figures are **never** persisted —
   the *only* value saved on-device is your theme choice (light/dark/system).
+- **Backups disabled.** `android:allowBackup="false"` turns off Auto Backup, and
+  [`data_extraction_rules.xml`](app/src/main/res/xml/data_extraction_rules.xml)
+  excludes every data domain — including the `sharedpref` file that holds the theme
+  choice — from both cloud backup and device-to-device transfer on Android 12+.
 - Dependencies are limited to **AndroidX + Jetpack Compose** only.
 
 You can verify this yourself: check
-[`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml) (no permissions)
+[`app/src/main/AndroidManifest.xml`](app/src/main/AndroidManifest.xml) (no permissions,
+backups off), [`data_extraction_rules.xml`](app/src/main/res/xml/data_extraction_rules.xml)
 and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies).
 
 ---
