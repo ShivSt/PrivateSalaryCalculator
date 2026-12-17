@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.privacy.salarycalc"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.privacy.salarycalc"
@@ -48,7 +48,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
