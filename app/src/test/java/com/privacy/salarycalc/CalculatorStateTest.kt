@@ -33,7 +33,17 @@ class CalculatorStateTest {
             employerNps = "50000",
             income = "1800000",
             salaried = false,
-            dNps2 = "40000"
+            dNps2 = "40000",
+            hraRent = "240000",
+            hraBasic = "600000",
+            hraReceived = "300000",
+            hraMetro = false,
+            c80Ppf = "50000",
+            c80Elss = "20000",
+            c80Life = "15000",
+            c80Tuition = "10000",
+            c80HomePrincipal = "25000",
+            c80Other = "5000"
         )
 
         state.reset()
@@ -59,6 +69,16 @@ class CalculatorStateTest {
         assertEquals(defaults.income, state.income)
         assertEquals(defaults.salaried, state.salaried)
         assertEquals(defaults.dNps2, state.dNps2)
+        assertEquals(defaults.hraRent, state.hraRent)
+        assertEquals(defaults.hraBasic, state.hraBasic)
+        assertEquals(defaults.hraReceived, state.hraReceived)
+        assertEquals(defaults.hraMetro, state.hraMetro)
+        assertEquals(defaults.c80Ppf, state.c80Ppf)
+        assertEquals(defaults.c80Elss, state.c80Elss)
+        assertEquals(defaults.c80Life, state.c80Life)
+        assertEquals(defaults.c80Tuition, state.c80Tuition)
+        assertEquals(defaults.c80HomePrincipal, state.c80HomePrincipal)
+        assertEquals(defaults.c80Other, state.c80Other)
 
         // Spot-check literal defaults as a guard against changing both sides accidentally.
         assertEquals("2400", state.proTax)
@@ -68,5 +88,8 @@ class CalculatorStateTest {
         assertTrue(state.metro)
         assertTrue(state.salaried)
         assertFalse(state.gratuity)
+        assertEquals("", state.hraRent)
+        assertTrue(state.hraMetro)
+        assertEquals("", state.c80Ppf)
     }
 }

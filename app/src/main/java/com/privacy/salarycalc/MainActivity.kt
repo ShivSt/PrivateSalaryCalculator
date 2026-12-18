@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BrightnessAuto
+import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.RestartAlt
@@ -41,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.privacy.salarycalc.settings.SettingsStore
 import com.privacy.salarycalc.ui.screens.AboutScreen
+import com.privacy.salarycalc.ui.screens.CompareScreen
 import com.privacy.salarycalc.ui.screens.SalaryScreen
 import com.privacy.salarycalc.ui.screens.TaxScreen
 import com.privacy.salarycalc.ui.state.rememberCalculatorState
@@ -144,6 +146,7 @@ private fun AppScaffold(
         listOf(
             Tab("Salary", Icons.Filled.AccountBalanceWallet),
             Tab("Income Tax", Icons.AutoMirrored.Filled.ReceiptLong),
+            Tab("Compare", Icons.Filled.CompareArrows),
             Tab("More", Icons.Filled.Shield)
         )
     }
@@ -193,6 +196,7 @@ private fun AppScaffold(
             when (selected) {
                 0 -> SalaryScreen(calculatorState, contentModifier)
                 1 -> TaxScreen(calculatorState, contentModifier)
+                2 -> CompareScreen(contentModifier)
                 else -> AboutScreen(
                     modifier = contentModifier,
                     themeMode = themeMode,

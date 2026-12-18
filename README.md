@@ -46,9 +46,9 @@ Privacy here isn't a promise — it's enforced by the build:
   of sending data off the device.
 - **No ad SDKs** (no AdMob, no Facebook Audience Network, etc.).
 - **No analytics / crash / telemetry** libraries.
-- **No accounts, no sign-in.** Your salary/income figures are **never** persisted —
-  the only values saved on-device are your appearance and privacy preferences (theme,
-  dynamic color, block screenshots).
+- **No accounts, no sign-in.** Your salary/income figures, HRA/80C helper entries and
+  offer-comparison profiles are **never** persisted — the only values saved on-device
+  are your appearance and privacy preferences (theme, dynamic color, block screenshots).
 - **Backups disabled.** `android:allowBackup="false"` turns off Auto Backup, and
   [`data_extraction_rules.xml`](app/src/main/res/xml/data_extraction_rules.xml)
   excludes every data domain — including the `sharedpref` file that holds those
@@ -81,7 +81,9 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
 - **Professional tax** reduces both take-home pay and taxable salary (section 16(iii),
   both regimes) and is shared between the Salary and Income Tax tabs.
 - **Financial year** selector and **New/Old regime** segmented selector.
-- Adaptive stat tiles for live monthly & annual in-hand figures.
+- Adaptive stat tiles for live monthly & annual in-hand figures, plus an
+  **Annual / Monthly** breakdown toggle for the salary structure, PF, professional tax
+  and TDS rows.
 
 **Income Tax tab**
 - Pick the **financial year** (FY 2025-26 / 2026-27) and the **regime** via a
@@ -91,8 +93,23 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
 - Deductions are **regime-aware**: the New regime exposes only employer NPS
   80CCD(2); the Old regime adds 80C, 80D (₹25k, or ₹50k at 60+), NPS 80CCD(1B),
   home-loan interest, HRA exemption and others — all with statutory caps.
+- **HRA exemption calculator** (Old regime): enter rent paid, basic salary, HRA received
+  and metro/non-metro (or fill basic & HRA from the Salary tab split) to see
+  `min(HRA received, 50%/40% of basic, rent − 10% of basic)` and apply it as the HRA
+  exemption with one tap.
+- **80C tracker** (Old regime): itemise PPF, ELSS, life insurance, tuition fees,
+  home-loan principal and other 80C investments alongside employee PF from the Salary
+  tab, see the total against the ₹1.5L cap, and copy it into the 80C field with one tap.
 - Standard deduction, **87A rebate + marginal relief**, surcharge with **marginal
   relief at each threshold** (new regime capped at 25%), 4% cess.
+
+**Compare tab**
+- Two in-memory offer profiles (**Offer A** / **Offer B**) with CTC, basic % of CTC,
+  regime, metro/non-metro and Old-regime deductions.
+- Side-by-side **monthly and annual in-hand** and **income tax**, with the yearly/monthly
+  take-home difference and tax difference (B − A).
+- Profiles live only in memory and the saved-instance-state bundle — never written to
+  disk, preferences or backups.
 
 **Across tabs**
 - Financial year, regime, age group, professional tax and the Old-regime deductions
@@ -122,8 +139,8 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
 Inspired by [Cashew](https://github.com/jameskokoska/Cashew): large rounded cards,
 stat tiles, and a responsive layout that stays edge-to-edge on phones but caps and
 centres its content on tablets / landscape. On wide screens (tablets and landscape,
-≥ 840dp) the Salary and Income Tax tabs switch to a two-pane layout with inputs on one
-side and results on the other. Full light & dark theming and optional Material You
+≥ 840dp) the Salary, Income Tax and Compare tabs switch to a two-pane layout with inputs
+on one side and results on the other. Full light & dark theming and optional Material You
 dynamic color on Android 12+.
 
 ---
