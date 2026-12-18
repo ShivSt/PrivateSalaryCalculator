@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Committed the Gradle 9.9.4 wrapper (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`) and
   switched the CI, release workflow and docs to `./gradlew`, so local and CI builds use
   the same Gradle version without a separate Gradle install (#39).
+- GitHub dependency submission workflow on pushes to `main` using
+  `gradle/actions/dependency-submission@v6`, keeping the dependency graph and Dependabot
+  vulnerability alerts up to date (#36).
 
 ### Changed
 - Rate percentages use explicit `en-IN` locale formatting instead of the device locale
@@ -68,6 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Moved user-facing UI, chooser, tooltip and summary strings into
   `app/src/main/res/values/strings.xml` via `stringResource` and `context.getString`, ready
   for future translations (#65).
+- The About screen now reads the app version from `BuildConfig.VERSION_NAME` (formatted
+  into the `about_version` string resource) instead of a hardcoded version string, so it
+  always matches `versionName` (#10).
 
 ### Removed
 - Unused formatting helpers `formatPlain` and `formatInrShort` (#17).

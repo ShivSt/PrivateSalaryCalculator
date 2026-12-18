@@ -4,7 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards the repository conventions added for issues #42 and #43. */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -48,5 +48,59 @@ class ProjectConventionsTest {
         assertTrue(docs.contains("app/build.gradle.kts"))
         assertTrue(docs.contains("git tag"))
         assertTrue(docs.contains("same commit"))
+    }
+
+    @Test
+    fun aboutScreen_readsVersionFromBuildConfig() {
+        val gradle = repoFile("app/build.gradle.kts").readText()
+        assertTrue(
+            "app/build.gradle.kts should enable buildConfig",
+            Regex("""buildConfig\s*=\s*true""").containsMatchIn(gradle)
+        )
+
+        val aboutScreen = repoFile(
+            "app/src/main/java/com/privacy/salarycalc/ui/screens/AboutScreen.kt"
+        ).readText()
+        assertTrue(
+            "AboutScreen should display BuildConfig.VERSION_NAME",
+            aboutScreen.contains("BuildConfig.VERSION_NAME")
+        )
+        assertTrue(
+            "AboutScreen should import BuildConfig",
+            aboutScreen.contains("import com.privacy.salarycalc.BuildConfig")
+        )
+
+        val strings = repoFile("app/src/main/res/values/strings.xml").readText()
+        val versionLine = strings.lines().firstOrNull { it.contains("name=\"about_version\"") }
+        assertTrue("missing about_version string", versionLine != null)
+        assertTrue(
+            "about_version should format the version name instead of hardcoding it",
+            versionLine?.contains("%1\$s") == true
+        )
+        assertTrue(
+            "about_version should not hardcode a version number",
+            versionLine?.contains("1.1.0") != true
+        )
+    }
+
+    @Test
+    fun dependencySubmissionWorkflow_runsOnMainAndDocumentsForkLimitation() {
+        val file = repoFile(".github/workflows/dependency-submission.yml")
+        assertTrue("missing dependency submission workflow", file.exists())
+        val workflow = file.readText()
+        assertTrue(
+            "workflow should use the Gradle dependency submission action",
+            workflow.contains("gradle/actions/dependency-submission@v6")
+        )
+        assertTrue(
+            "workflow should request contents: write",
+            workflow.contains("contents: write")
+        )
+        assertTrue("workflow should run on push", workflow.contains("push:"))
+        assertTrue("workflow should target main", workflow.contains("main"))
+        assertTrue(
+            "workflow should document the fork-PR limitation",
+            workflow.contains("fork", ignoreCase = true)
+        )
     }
 }

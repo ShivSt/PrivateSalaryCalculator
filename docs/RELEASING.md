@@ -13,7 +13,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 3. Bump the app version in [`app/build.gradle.kts`](../app/build.gradle.kts):
    - `versionCode`: increment by 1 for every release (never reuse or decrease it).
    - `versionName`: set the new semantic version (for example `1.2.0`).
-   - Keep the version label shown on the More tab (`AboutScreen.kt`, "Version …") in sync.
+   - The About screen reads this value from `BuildConfig.VERSION_NAME`, so no separate UI
+     change is needed.
 4. Commit the changelog and the version bump in a single commit, for example:
 
    ```bash

@@ -191,6 +191,10 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 - **Dependency updates:** Dependabot checks Gradle dependencies and GitHub Actions
   weekly (`.github/dependabot.yml`), grouping routine AndroidX/Compose/toolchain
   and action bumps into single PRs.
+- **Dependency graph:** `.github/workflows/dependency-submission.yml` submits the Gradle
+  dependency graph on pushes to `main` so Dependabot alerts include transitive
+  dependencies. It does not run on pull requests: PRs from forks receive a read-only
+  `GITHUB_TOKEN`, so the required `contents: write` permission is unavailable.
 - **Formatting:** [`.editorconfig`](.editorconfig) captures the existing style
   (4 spaces, official Kotlin code style).
 

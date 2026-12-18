@@ -295,7 +295,7 @@
     <string name="about_disclaimer_title">Disclaimer</string>
     <string name="about_disclaimer_body">This is an estimator to help you understand your salary and taxes. Actual figures depend on your employer\'s structure and your full tax situation. It is not financial or tax advice. For filing, consult a qualified professional or the Income Tax Department\'s official utility.</string>
     <string name="about_about_title">About</string>
-    <string name="about_version">Version 1.1.0</string>
+    <string name="about_version">Version %1$s</string>
     <string name="about_tax_data">Tax data: FY 2025-26 and FY 2026-27</string>
 
     <!-- Plain-text summary used by Copy / Share -->
