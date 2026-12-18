@@ -256,6 +256,7 @@ fun ResultRow(
                 .fillMaxWidth()
                 .padding(vertical = 4.dp)
         ) {
+            val rowMaxWidth = maxWidth
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top
@@ -275,7 +276,7 @@ fun ResultRow(
                     fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
                     color = resolvedValueColor,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.widthIn(max = maxWidth * 0.55f)
+                    modifier = Modifier.widthIn(max = rowMaxWidth * 0.55f)
                 )
             }
         }
