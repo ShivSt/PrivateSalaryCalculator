@@ -26,7 +26,8 @@ import com.privacy.salarycalc.model.FinancialYear
 import com.privacy.salarycalc.model.Regime
 import com.privacy.salarycalc.model.TaxDeductions
 import com.privacy.salarycalc.model.TaxResult
-import com.privacy.salarycalc.ui.components.AdaptiveScreen
+import com.privacy.salarycalc.ui.buildTaxSummary
+import com.privacy.salarycalc.ui.components.AdaptiveTwoPane
 import com.privacy.salarycalc.ui.components.AmountField
 import com.privacy.salarycalc.ui.components.CardShape
 import com.privacy.salarycalc.ui.components.ChipChooser
@@ -36,6 +37,7 @@ import com.privacy.salarycalc.ui.components.LabeledSwitch
 import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
+import com.privacy.salarycalc.ui.components.SummaryActions
 import com.privacy.salarycalc.ui.formatDecimal
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.CalculatorState
@@ -88,158 +90,166 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         )
     }
     val hasIncome = gross > 0
+    val summary = remember(selectedRes) { buildTaxSummary(selectedRes) }
 
-    AdaptiveScreen(modifier = modifier) {
-        SectionCard(title = "Financial year & regime") {
-            DropdownSelector(
-                label = "Financial year",
-                options = FinancialYear.entries,
-                selected = state.fy,
-                onSelected = { state.fy = it },
-                optionLabel = { "FY ${it.label}  (AY ${it.assessmentYear})" }
-            )
-            Spacer(Modifier.height(14.dp))
-            Text(
-                "Tax regime",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(6.dp))
-            SegmentedSelector(
-                options = listOf(Regime.NEW, Regime.OLD),
-                selected = state.regime,
-                onSelected = { state.regime = it },
-                label = { it.label }
-            )
-        }
-
-        SectionCard(title = "Income details") {
-            AmountField(
-                label = "Annual income (gross salary)",
-                value = state.income,
-                onValueChange = { state.income = it },
-                supporting = "Total salary income before deductions"
-            )
-            Spacer(Modifier.height(8.dp))
-            LabeledSwitch(
-                label = "Salaried (standard deduction applies)",
-                checked = state.salaried,
-                onCheckedChange = { state.salaried = it }
-            )
-            AnimatedVisibility(visible = state.salaried) {
-                Column {
-                    Spacer(Modifier.height(8.dp))
-                    AmountField(
-                        label = "Professional tax (annual)",
-                        value = state.proTax,
-                        onValueChange = { state.proTax = it },
-                        supporting = "State-specific, often ₹2,400/year. Deductible from taxable salary."
-                    )
-                }
-            }
-            AnimatedVisibility(visible = state.regime == Regime.OLD) {
-                Column {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "Age group",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    ChipChooser(
-                        options = AgeBand.entries,
-                        selected = state.ageBand,
-                        onSelected = { state.ageBand = it },
-                        label = { it.label }
-                    )
-                }
-            }
-        }
-
-        ExpandableSectionCard(title = "Deductions", initiallyExpanded = true) {
-            AmountField(
-                "Employer NPS 80CCD(2)", state.dNps2, { state.dNps2 = it },
-                supporting = "Employer's NPS contribution — allowed in BOTH regimes"
-            )
-            AnimatedVisibility(visible = state.regime == Regime.OLD) {
-                Column {
-                    Spacer(Modifier.height(10.dp))
-                    AmountField(
-                        label = if (state.pfIn80c) "Section 80C (excluding employee PF)"
-                        else "Section 80C (max ₹1,50,000)",
-                        value = state.d80c,
-                        onValueChange = { state.d80c = it },
-                        supporting = if (state.pfIn80c)
-                            "PPF, ELSS, life insurance, tuition, home-loan principal… Employee PF is added automatically"
-                        else
-                            "Enter your total eligible 80C (including employee PF if you prefer)"
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    LabeledSwitch(
-                        label = "Include employee PF in 80C",
-                        description = if (employeePf > 0)
-                            "Adds ${formatInr(employeePf)} employee PF from the Salary tab CTC; 80C total is capped at ₹1,50,000"
-                        else
-                            "Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at ₹1,50,000",
-                        checked = state.pfIn80c,
-                        onCheckedChange = { state.pfIn80c = it }
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    val cap80DLabel = if (state.ageBand == AgeBand.BELOW_60) "₹25,000" else "₹50,000"
-                    AmountField(
-                        label = "Section 80D (health insurance, max $cap80DLabel)",
-                        value = state.d80d,
-                        onValueChange = { state.d80d = it },
-                        supporting = "For self, spouse and children only. Parents' premiums have a separate cap and aren't included in this estimate."
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    AmountField("NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it })
-                    Spacer(Modifier.height(8.dp))
-                    AmountField("Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it })
-                    Spacer(Modifier.height(8.dp))
-                    AmountField("HRA exemption", state.dHra, { state.dHra = it })
-                    Spacer(Modifier.height(8.dp))
-                    AmountField("Other (80E, 80G, 80TTA...)", state.dOther, { state.dOther = it })
-                }
-            }
-            AnimatedVisibility(visible = state.regime == Regime.NEW) {
-                Text(
-                    "Under the New Regime, most deductions don't apply — only employer " +
-                        "NPS 80CCD(2) above is allowed.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
+    AdaptiveTwoPane(
+        modifier = modifier,
+        inputs = {
+            SectionCard(title = "Financial year & regime") {
+                DropdownSelector(
+                    label = "Financial year",
+                    options = FinancialYear.entries,
+                    selected = state.fy,
+                    onSelected = { state.fy = it },
+                    optionLabel = { "FY ${it.label}  (AY ${it.assessmentYear})" }
                 )
-            }
-        }
-
-        AnimatedVisibility(visible = hasIncome) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                RegimeDetailCard(selectedRes)
-                OtherRegimeLine(selected = selectedRes, other = otherRes)
+                Spacer(Modifier.height(14.dp))
                 Text(
-                    "FY ${state.fy.label} (AY ${state.fy.assessmentYear}). Includes 4% cess, 87A " +
-                        "rebate and surcharge with marginal relief at the ₹50L/₹1Cr/₹2Cr/₹5Cr " +
-                        "thresholds. Estimator only — not tax advice.",
+                    "Tax regime",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
-            }
-        }
-
-        if (!hasIncome) {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    "Enter your annual income to see the tax for the selected regime.",
-                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(Modifier.height(6.dp))
+                SegmentedSelector(
+                    options = listOf(Regime.NEW, Regime.OLD),
+                    selected = state.regime,
+                    onSelected = { state.regime = it },
+                    label = { it.label }
+                )
             }
-        }
 
-        Spacer(Modifier.height(24.dp))
-    }
+            SectionCard(title = "Income details") {
+                AmountField(
+                    label = "Annual income (gross salary)",
+                    value = state.income,
+                    onValueChange = { state.income = it },
+                    supporting = "Total salary income before deductions"
+                )
+                Spacer(Modifier.height(8.dp))
+                LabeledSwitch(
+                    label = "Salaried (standard deduction applies)",
+                    checked = state.salaried,
+                    onCheckedChange = { state.salaried = it }
+                )
+                AnimatedVisibility(visible = state.salaried) {
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        AmountField(
+                            label = "Professional tax (annual)",
+                            value = state.proTax,
+                            onValueChange = { state.proTax = it },
+                            supporting = "State-specific, often ₹2,400/year. Deductible from taxable salary."
+                        )
+                    }
+                }
+                AnimatedVisibility(visible = state.regime == Regime.OLD) {
+                    Column {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Age group",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        ChipChooser(
+                            options = AgeBand.entries,
+                            selected = state.ageBand,
+                            onSelected = { state.ageBand = it },
+                            label = { it.label }
+                        )
+                    }
+                }
+            }
+
+            ExpandableSectionCard(title = "Deductions", initiallyExpanded = true) {
+                AmountField(
+                    "Employer NPS 80CCD(2)", state.dNps2, { state.dNps2 = it },
+                    supporting = "Employer's NPS contribution — allowed in BOTH regimes"
+                )
+                AnimatedVisibility(visible = state.regime == Regime.OLD) {
+                    Column {
+                        Spacer(Modifier.height(10.dp))
+                        AmountField(
+                            label = if (state.pfIn80c) "Section 80C (excluding employee PF)"
+                            else "Section 80C (max ₹1,50,000)",
+                            value = state.d80c,
+                            onValueChange = { state.d80c = it },
+                            supporting = if (state.pfIn80c)
+                                "PPF, ELSS, life insurance, tuition, home-loan principal… Employee PF is added automatically"
+                            else
+                                "Enter your total eligible 80C (including employee PF if you prefer)"
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        LabeledSwitch(
+                            label = "Include employee PF in 80C",
+                            description = if (employeePf > 0)
+                                "Adds ${formatInr(employeePf)} employee PF from the Salary tab CTC; 80C total is capped at ₹1,50,000"
+                            else
+                                "Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at ₹1,50,000",
+                            checked = state.pfIn80c,
+                            onCheckedChange = { state.pfIn80c = it }
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        val cap80DLabel = if (state.ageBand == AgeBand.BELOW_60) "₹25,000" else "₹50,000"
+                        AmountField(
+                            label = "Section 80D (health insurance, max $cap80DLabel)",
+                            value = state.d80d,
+                            onValueChange = { state.d80d = it },
+                            supporting = "For self, spouse and children only. Parents' premiums have a separate cap and aren't included in this estimate."
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        AmountField("NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it })
+                        Spacer(Modifier.height(8.dp))
+                        AmountField("Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it })
+                        Spacer(Modifier.height(8.dp))
+                        AmountField("HRA exemption", state.dHra, { state.dHra = it })
+                        Spacer(Modifier.height(8.dp))
+                        AmountField("Other (80E, 80G, 80TTA...)", state.dOther, { state.dOther = it })
+                    }
+                }
+                AnimatedVisibility(visible = state.regime == Regime.NEW) {
+                    Text(
+                        "Under the New Regime, most deductions don't apply — only employer " +
+                            "NPS 80CCD(2) above is allowed.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+            }
+        },
+        results = {
+            AnimatedVisibility(visible = hasIncome) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    RegimeDetailCard(selectedRes)
+                    OtherRegimeLine(selected = selectedRes, other = otherRes)
+                    SectionCard(title = "Share estimate") {
+                        SummaryActions(summary = summary)
+                    }
+                    Text(
+                        "FY ${state.fy.label} (AY ${state.fy.assessmentYear}). Includes 4% cess, 87A " +
+                            "rebate and surcharge with marginal relief at the ₹50L/₹1Cr/₹2Cr/₹5Cr " +
+                            "thresholds. Estimator only — not tax advice.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            }
+
+            if (!hasIncome) {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        "Enter your annual income to see the tax for the selected regime.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+        }
+    )
 }
 
 @Composable

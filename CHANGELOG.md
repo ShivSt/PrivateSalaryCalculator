@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Two-pane tablet/landscape layout for the Salary and Income Tax tabs: inputs on one side
+  and results on the other at wide widths, while the phone layout is unchanged (#28).
+- "Copy summary" and "Share summary" actions for Salary and Income Tax estimates. Figures
+  leave the app only when the user taps one of these buttons; no network permission is
+  added (#25).
+- "Material You dynamic color" toggle on Android 12+, off by default (#26).
+- Opt-in "Block screenshots" switch that applies or removes `FLAG_SECURE` immediately and
+  persists only that preference (#45).
+- App-switcher previews hide salary and tax figures on Android 13+ via
+  `setRecentsScreenshotEnabled(false)`, with a background-only `FLAG_SECURE` fallback on
+  Android 12 and below (#46).
+- Predictive back support (`android:enableOnBackInvokedCallback="true"`) (#26).
+- Quick CTC preset chips (₹12L, ₹20L, ₹30L, ₹50L) and Indian-grouped amount fields (#19).
+- `.editorconfig` matching the existing Kotlin official style (#43).
+- Release process and changelog conventions in [`docs/RELEASING.md`](docs/RELEASING.md)
+  (#42).
+- Unit tests for calculator edge cases, surcharge marginal-relief boundaries, old-regime
+  deductions, tax-config invariants and formatting (#29, #30, #31, #32).
+
+### Changed
+- Rate percentages use explicit `en-IN` locale formatting instead of the device locale
+  (#17).
+
+### Removed
+- Unused formatting helpers `formatPlain` and `formatInrShort` (#17).
+
+### Fixed
+- Zero CTC now yields zero PF and no negative take-home instead of applying capped PF or
+  professional tax (#29).
+
+## [1.1.0] - 2026-12-17
+
+### Added
+- Initial public release: private, ad-free salary and income-tax calculator for India.
+- Salary breakup from CTC (Basic, HRA, special allowance, employer PF, gratuity, employer
+  NPS 80CCD(2)), monthly and annual take-home, PF cap, metro/non-metro HRA and
+  professional tax.
+- Income Tax tab with FY 2025-26 and FY 2026-27 configs, New vs Old regime comparison,
+  80C/80D/80CCD(1B)/80CCD(2)/home-loan/HRA deductions, 87A rebate and surcharge marginal
+  relief.
+- Shared inputs across tabs, Light/Dark/System theme, adaptive single-column layout, and
+  no permissions or backups.

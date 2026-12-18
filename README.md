@@ -47,11 +47,12 @@ Privacy here isn't a promise — it's enforced by the build:
 - **No ad SDKs** (no AdMob, no Facebook Audience Network, etc.).
 - **No analytics / crash / telemetry** libraries.
 - **No accounts, no sign-in.** Your salary/income figures are **never** persisted —
-  the *only* value saved on-device is your theme choice (light/dark/system).
+  the only values saved on-device are your appearance and privacy preferences (theme,
+  dynamic color, block screenshots).
 - **Backups disabled.** `android:allowBackup="false"` turns off Auto Backup, and
   [`data_extraction_rules.xml`](app/src/main/res/xml/data_extraction_rules.xml)
-  excludes every data domain — including the `sharedpref` file that holds the theme
-  choice — from both cloud backup and device-to-device transfer on Android 12+.
+  excludes every data domain — including the `sharedpref` file that holds those
+  preferences — from both cloud backup and device-to-device transfer on Android 12+.
 - Dependencies are limited to **AndroidX + Jetpack Compose** only.
 
 You can verify this yourself: check
@@ -101,15 +102,29 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   back and forth. This lives in memory and the system's saved-instance state only —
   nothing is written to disk or backups.
 
+- **Copy summary** / **Share summary** buttons on both calculator tabs open the system
+  clipboard or share sheet only when tapped — nothing is shared automatically and no
+  network permission is added.
+
 **More tab**
 - **Appearance**: Light / Dark / System theme (also switchable from the top bar).
+- **Material You dynamic color** toggle on Android 12+ (off by default).
+- **Block screenshots** switch (off by default): applies/removes `FLAG_SECURE`
+  immediately to block screenshots and screen recording, and also blanks the
+  app-switcher preview.
+- **Private app-switcher previews**: on Android 13+ the Recents preview shows the app
+  icon instead of your salary/tax figures while in-app screenshots stay allowed; on
+  Android 12 and below `FLAG_SECURE` is applied only while the app is in the background.
 - Plain-language privacy statement and disclaimer.
 
 ## Adaptive UI
 
 Inspired by [Cashew](https://github.com/jameskokoska/Cashew): large rounded cards,
 stat tiles, and a responsive layout that stays edge-to-edge on phones but caps and
-centres its content on tablets / landscape. Full light & dark theming.
+centres its content on tablets / landscape. On wide screens (tablets and landscape,
+≥ 840dp) the Salary and Income Tax tabs switch to a two-pane layout with inputs on one
+side and results on the other. Full light & dark theming and optional Material You
+dynamic color on Android 12+.
 
 ---
 
@@ -148,7 +163,14 @@ gradle wrapper --gradle-version 9.9.4
 - **Dependency updates:** Dependabot checks Gradle dependencies and GitHub Actions
   weekly (`.github/dependabot.yml`), grouping routine AndroidX/Compose/toolchain
   and action bumps into single PRs.
+- **Formatting:** [`.editorconfig`](.editorconfig) captures the existing style
+  (4 spaces, official Kotlin code style).
 
+### Releasing
+
+See [`docs/RELEASING.md`](docs/RELEASING.md) for the release checklist — bumping
+`versionCode`/`versionName`, updating [`CHANGELOG.md`](CHANGELOG.md) and tagging in the
+same commit.
 
 ---
 
