@@ -20,10 +20,12 @@ class PrivacyConfigTest {
 
     @Test
     fun manifest_hasNoPermissions_andPredictiveBackEnabled() {
-        val manifest = appFile("src/main/AndroidManifest.xml").readText()
+        val raw = appFile("src/main/AndroidManifest.xml").readText()
+        // Ignore comments: the manifest header explains that INTERNET is deliberately absent.
+        val manifest = raw.replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "")
         assertFalse(manifest.contains("<uses-permission"))
-        assertFalse(manifest.contains("android.permission.INTERNET"))
-        assertTrue(manifest.contains("android:enableOnBackInvokedCallback=\"true\""))
+        assertFalse(manifest.contains("android.permission."))
+        assertTrue(raw.contains("android:enableOnBackInvokedCallback=\"true\""))
     }
 
     @Test
