@@ -94,9 +94,11 @@ object CalculatorProjections {
         regime: Regime = state.regime
     ): TaxDeductions = TaxDeductions(
         nps80CCD2 = state.dNps2.toAmount().coerceAtMost(taxEmployerNpsCap(state, regime)),
-        section80C = state.d80c.toAmount()
-            .coerceAtMost(InputLimits.section80CInputCap(employeePf, state.pfIn80c, state.fy)) +
-            if (state.pfIn80c) employeePf else 0.0,
+        section80C = (
+            state.d80c.toAmount()
+                .coerceAtMost(InputLimits.section80CInputCap(employeePf, state.pfIn80c, state.fy)) +
+                if (state.pfIn80c) employeePf else 0.0
+            ).coerceAtMost(InputLimits.section80CCap(state.fy)),
         section80D = state.d80d.toAmount()
             .coerceAtMost(InputLimits.section80DCap(state.ageBand, state.fy)),
         nps80CCD1B = state.dNps1b.toAmount()

@@ -29,9 +29,14 @@ class CappedInputTest {
         assertEquals("100000", reduced.text)
         assertFalse(reduced.clamped)
 
+        // Editing back up is allowed while still at or below the maximum.
         val increasedAgain = capAmountInput("100001", max)
-        assertEquals("100000", increasedAgain.text)
-        assertTrue(increasedAgain.clamped)
+        assertEquals("100001", increasedAgain.text)
+        assertFalse(increasedAgain.clamped)
+
+        val overAfterReduce = capAmountInput("200000", max)
+        assertEquals("150000", overAfterReduce.text)
+        assertTrue(overAfterReduce.clamped)
 
         val hugePaste = capAmountInput("9999999999", max)
         assertEquals("150000", hugePaste.text)
