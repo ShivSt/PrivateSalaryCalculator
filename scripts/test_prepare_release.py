@@ -136,6 +136,21 @@ class PrepareReleaseTest(unittest.TestCase):
             self.assertEqual(gradle.read_text(encoding="utf-8"), original_gradle)
             self.assertEqual(changelog.read_text(encoding="utf-8"), original_changelog)
 
+    def test_manual_bump_allows_empty_unreleased_section(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            gradle, changelog = self.make_files(tmp, unreleased="")
+            result = pr.prepare_release(
+                gradle_file=gradle,
+                changelog_file=changelog,
+                bump="patch",
+                release_date="2026-12-19",
+            )
+            self.assertEqual(result["version"], "1.2.4")
+            self.assertEqual(result["notes"], "")
+            updated_changelog = changelog.read_text(encoding="utf-8")
+            self.assertIn("## [1.2.4] - 2026-12-19", updated_changelog)
+            self.assertIn("## [1.2.3] - 2026-12-18", updated_changelog)
+
     def test_invalid_date_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             gradle, changelog = self.make_files(tmp)

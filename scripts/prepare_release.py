@@ -73,15 +73,18 @@ def update_changelog(text: str, version: str, release_date: str) -> tuple:
     next_section = rv.NEXT_H2_RE.search(text, match.end())
     body_end = next_section.start() if next_section is not None else len(text)
     body = text[match.end():body_end].strip()
-    if not body:
-        raise rv.ReleaseVersionError("CHANGELOG.md [Unreleased] section is empty")
 
     prefix = text[: match.end()].rstrip()
     suffix = text[body_end:].lstrip("\n")
-    new_changelog = f"{prefix}\n\n## [{version}] - {release_date}\n\n{body}\n"
+    # An empty [Unreleased] is allowed only for manual bump levels; automatic
+    # auto-bumps already fail in release_version.bump_from_changelog().
+    if body:
+        new_changelog = f"{prefix}\n\n## [{version}] - {release_date}\n\n{body}\n"
+    else:
+        new_changelog = f"{prefix}\n\n## [{version}] - {release_date}\n"
     if suffix:
         new_changelog += f"\n{suffix}"
-    return new_changelog, f"{body}\n"
+    return new_changelog, f"{body}\n" if body else ""
 
 
 def prepare_release(
