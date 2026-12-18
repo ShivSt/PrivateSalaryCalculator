@@ -3,9 +3,19 @@
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 
+## Branch model
+
+- Ordinary feature and fix PRs target the `beta` integration branch; `main` is
+  release-only.
+- A release is prepared in a `beta` → `main` pull request. Both pushes to either branch
+  and pull requests targeting either branch run Android CI.
+- After a release, merge `main` back into `beta` to keep the branches in sync.
+- The checklist below is the current manual release process.
+
 ## Release checklist
 
-1. Make sure `main` is green in CI (`./gradlew lintDebug assembleDebug testDebugUnitTest`).
+1. Make sure the release PR (or `main` after a manual merge) is green in CI
+   (`./gradlew lintDebug assembleDebug testDebugUnitTest`).
 2. Update [`CHANGELOG.md`](../CHANGELOG.md): move the entries under `## [Unreleased]` into
    a new version heading with today's date (for example `## [1.2.0] - 2026-12-18`), keep
    the Keep a Changelog categories (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`,

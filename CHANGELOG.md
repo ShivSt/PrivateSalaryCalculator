@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   enabled; the workflow stays green with a warning until then (#36).
 
 ### Changed
+- Added a long-lived `beta` integration branch: feature/fix PRs and Dependabot updates
+  target `beta`, `main` is release-only, and Android CI runs on pushes and pull requests
+  for both `beta` and `main` (#68).
 - Rate percentages use explicit `en-IN` locale formatting instead of the device locale
   (#17).
 - All amount fields now enforce their acceptable maximum: statutory caps (80C, 80D,

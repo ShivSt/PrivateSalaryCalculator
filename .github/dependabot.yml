@@ -5,6 +5,8 @@ updates:
   # Gradle: root build.gradle.kts / settings.gradle.kts and app/build.gradle.kts
   - package-ecosystem: "gradle"
     directory: "/"
+    # Routine dependency updates target the beta integration branch; main is release-only.
+    target-branch: beta
     schedule:
       interval: "weekly"
       day: "monday"
@@ -36,6 +38,8 @@ updates:
   # GitHub Actions used by the Android CI and Android Release workflows.
   - package-ecosystem: "github-actions"
     directory: "/"
+    # Routine action updates also target beta; main is release-only.
+    target-branch: beta
     schedule:
       interval: "weekly"
       day: "monday"
