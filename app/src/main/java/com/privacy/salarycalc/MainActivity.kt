@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -101,7 +102,17 @@ private fun AppScaffold(
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
                     actionIconContentColor = MaterialTheme.colorScheme.onPrimary
                 ),
-                actions = { ThemeMenu(themeMode, onThemeChange) }
+                actions = {
+                    if (selected == 0 || selected == 1) {
+                        IconButton(onClick = { calculatorState.reset() }) {
+                            Icon(
+                                imageVector = Icons.Filled.RestartAlt,
+                                contentDescription = "Reset all calculator inputs"
+                            )
+                        }
+                    }
+                    ThemeMenu(themeMode, onThemeChange)
+                }
             )
         },
         bottomBar = {

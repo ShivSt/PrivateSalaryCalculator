@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.privacy.salarycalc.logic.SalaryCalculator
 import com.privacy.salarycalc.model.AgeBand
@@ -63,6 +64,10 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         )
     )
     val result = remember(inputs) { SalaryCalculator.calculate(inputs) }
+    val otherRegime = if (state.regime == Regime.NEW) Regime.OLD else Regime.NEW
+    val otherResult = remember(inputs) {
+        SalaryCalculator.calculate(inputs.copy(regime = otherRegime))
+    }
     val hasCtc = inputs.annualCtc > 0
     val moneyColors = LocalSalaryCalcColors.current
 
@@ -237,6 +242,13 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     )
                 }
 
+                RegimeCheckCard(
+                    selectedRegime = state.regime,
+                    selectedTax = result.tax.totalTax,
+                    otherRegime = otherRegime,
+                    otherTax = otherResult.tax.totalTax
+                )
+
                 SectionCard(title = "Salary structure (annual)") {
                     ResultRow("Cost to Company (CTC)", formatInr(result.annualCtc), emphasize = true)
                     HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
@@ -289,5 +301,60 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         }
 
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+/**
+ * Compares the selected regime's estimated annual tax with the other regime, using the same
+ * salary inputs and the old-regime deductions currently entered.
+ */
+@Composable
+private fun RegimeCheckCard(
+    selectedRegime: Regime,
+    selectedTax: Double,
+    otherRegime: Regime,
+    otherTax: Double
+) {
+    val otherName = if (otherRegime == Regime.NEW) "New regime" else "Old regime"
+    val (headline, detail) = when {
+        otherTax < selectedTax -> {
+            "$otherName would save ${formatInr(selectedTax - otherTax)}/year" to
+                "Switching from ${selectedRegime.label} to ${otherRegime.label} lowers your estimated annual tax."
+        }
+        otherTax > selectedTax -> {
+            "You're on the cheaper regime" to
+                "$otherName would cost ${formatInr(otherTax - selectedTax)}/year more."
+        }
+        else -> {
+            "Both regimes cost the same" to
+                "There's no estimated tax difference with the inputs entered."
+        }
+    }
+    val note = "Old-regime comparison uses the deductions currently entered" +
+        if (selectedRegime == Regime.NEW) ". Switch to Old Regime to add or change them." else "."
+
+    SectionCard(title = "Regime check") {
+        ResultRow("${selectedRegime.label} (selected)", formatInr(selectedTax))
+        ResultRow("${otherRegime.label} (comparison)", formatInr(otherTax))
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = headline,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (otherTax == selectedTax) MaterialTheme.colorScheme.onSurface
+            else LocalSalaryCalcColors.current.positive
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = detail,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = note,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

@@ -77,6 +77,36 @@ class CalculatorState(
     var salaried by mutableStateOf(salaried)
     var dNps2 by mutableStateOf(dNps2)
 
+    /**
+     * Restores every Salary and Income Tax input to its cold-start default. In-memory only:
+     * nothing is written to storage.
+     */
+    fun reset() {
+        // Shared across tabs
+        fy = FinancialYear.latest
+        regime = Regime.NEW
+        ageBand = AgeBand.BELOW_60
+        proTax = "2400"
+        d80c = ""
+        d80d = ""
+        dNps1b = ""
+        dHome = ""
+        dHra = ""
+        dOther = ""
+        pfIn80c = true
+        // Salary tab
+        ctc = ""
+        basicPercent = 50f
+        metro = true
+        pfCapped = false
+        gratuity = false
+        employerNps = ""
+        // Income Tax tab
+        income = ""
+        salaried = true
+        dNps2 = ""
+    }
+
     companion object {
         fun saver(): Saver<CalculatorState, Any> = listSaver<CalculatorState, Any>(
             save = { s ->
