@@ -6,8 +6,11 @@ package com.privacy.salarycalc.model
  * All year-specific numbers live here so that adding a new FY is a single entry in
  * [TaxData.configs] — the calculation code in `TaxCalculator` never hard-codes a rate.
  *
- * FY 2026-27 currently mirrors FY 2025-26 (they are effectively the same as of now).
- * When Budget 2026 changes are confirmed, update the FY_2026_27 block below only.
+ * FY 2026-27 was verified against the Finance Act 2026 (tax year 2026-27, governed by
+ * the Income-tax Act, 2025). Finance Act 2026 left the FY 2025-26 numbers unchanged:
+ * new-regime slabs and rebate are in s.202 / s.156, the standard deduction in s.19(1),
+ * and employer NPS 80CCD(2) in s.124. Update the FY_2026_27 block below if a later
+ * amendment changes any figure.
  */
 
 enum class FinancialYear(val label: String, val assessmentYear: String) {
@@ -69,7 +72,9 @@ data class FyConfig(
     val oldRegime: OldRegimeConfig,
     val cessRate: Double,
     val surchargeBands: List<SurchargeBand>, // ascending by threshold
-    val newRegimeSurchargeCap: Double
+    val newRegimeSurchargeCap: Double,
+    val financeAct: String,                  // e.g. "Finance Act 2026"
+    val taxDataUpdated: String               // month/year the figures were last verified
 )
 
 object TaxData {
@@ -125,11 +130,16 @@ object TaxData {
         ),
         cessRate = 0.04,
         surchargeBands = surchargeBands,
-        newRegimeSurchargeCap = 0.25
+        newRegimeSurchargeCap = 0.25,
+        financeAct = "Finance Act 2025",
+        taxDataUpdated = "December 2026"
     )
 
-    // FY 2026-27 — same structure as 2025-26 for now (see file header).
-    private val fy2026_27 = fy2025_26.copy(year = FinancialYear.FY_2026_27)
+    // FY 2026-27 — verified against Finance Act 2026; no numerical changes from FY 2025-26.
+    private val fy2026_27 = fy2025_26.copy(
+        year = FinancialYear.FY_2026_27,
+        financeAct = "Finance Act 2026"
+    )
 
     val configs: Map<FinancialYear, FyConfig> = mapOf(
         FinancialYear.FY_2025_26 to fy2025_26,
