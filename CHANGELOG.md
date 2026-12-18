@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Compose's `LocalHapticFeedback`, with no new permissions (#63).
 - Material 3 tooltips on icon-only and summary action buttons, including the theme menu
   and reset controls, while preserving accessibility content descriptions (#64).
+- Committed the Gradle 9.9.4 wrapper (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`) and
+  switched the CI, release workflow and docs to `./gradlew`, so local and CI builds use
+  the same Gradle version without a separate Gradle install (#39).
 
 ### Changed
 - Rate percentages use explicit `en-IN` locale formatting instead of the device locale

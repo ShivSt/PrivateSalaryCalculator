@@ -28,14 +28,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Gradle 9.9.4
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '9.9.4'   # quotes required so YAML keeps it as a string
-          validate-wrappers: false
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
       - name: Lint, build debug APK and run unit tests
-        run: gradle lintDebug assembleDebug testDebugUnitTest
+        run: ./gradlew lintDebug assembleDebug testDebugUnitTest
