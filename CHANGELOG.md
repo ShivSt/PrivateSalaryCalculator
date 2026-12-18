@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
 ### Added
 - HRA exemption calculator on the Income Tax tab (Old regime): rent paid, basic salary,
   HRA received and metro/non-metro with the min-of-three formula, a fill-from-Salary-tab
