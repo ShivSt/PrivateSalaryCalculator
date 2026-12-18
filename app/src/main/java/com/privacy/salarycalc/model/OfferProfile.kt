@@ -17,6 +17,15 @@ data class OfferProfile(
         basicPercentOfCtc = basicPercentOfCtc,
         metro = metro,
         regime = regime,
-        deductions = deductions
+        // Old-regime-only deductions are stripped so stale hidden values can never
+        // affect a New-regime comparison. Employer NPS 80CCD(2) still applies.
+        deductions = if (regime == Regime.OLD) deductions else deductions.copy(
+            section80C = 0.0,
+            section80D = 0.0,
+            nps80CCD1B = 0.0,
+            homeLoanInterest = 0.0,
+            hraExemption = 0.0,
+            otherDeductions = 0.0
+        )
     )
 }

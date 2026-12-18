@@ -23,7 +23,7 @@ import com.privacy.salarycalc.model.Regime
  * cold start) resets everything to defaults.
  *
  * Tab-specific fields: Salary tab owns [ctc], [basicPercent], [metro], [pfCapped], [gratuity]
- * and [employerNps]; Income Tax tab owns [income], [salaried] and [dNps2]; the Old-regime
+ * and [employerNps]; Income Tax tab owns [income], [salaried], [dNps2] and [taxBasic]; the Old-regime
  * helper cards own the HRA calculator fields ([hraRent], [hraBasic], [hraReceived],
  * [hraMetro]) and the itemised 80C tracker fields ([c80Ppf], [c80Elss], [c80Life],
  * [c80Tuition], [c80HomePrincipal], [c80Other]).
@@ -53,6 +53,7 @@ class CalculatorState(
     income: String = "",
     salaried: Boolean = true,
     dNps2: String = "",
+    taxBasic: String = "",
     // HRA exemption calculator (Old regime helper)
     hraRent: String = "",
     hraBasic: String = "",
@@ -91,6 +92,7 @@ class CalculatorState(
     var income by mutableStateOf(income)
     var salaried by mutableStateOf(salaried)
     var dNps2 by mutableStateOf(dNps2)
+    var taxBasic by mutableStateOf(taxBasic)
 
     // HRA exemption calculator (Old regime helper)
     var hraRent by mutableStateOf(hraRent)
@@ -134,6 +136,7 @@ class CalculatorState(
         income = ""
         salaried = true
         dNps2 = ""
+        taxBasic = ""
         // HRA exemption calculator (Old regime helper)
         hraRent = ""
         hraBasic = ""
@@ -157,7 +160,8 @@ class CalculatorState(
                     s.ctc, s.basicPercent, s.metro, s.pfCapped, s.gratuity, s.employerNps,
                     s.income, s.salaried, s.dNps2,
                     s.hraRent, s.hraBasic, s.hraReceived, s.hraMetro,
-                    s.c80Ppf, s.c80Elss, s.c80Life, s.c80Tuition, s.c80HomePrincipal, s.c80Other
+                    s.c80Ppf, s.c80Elss, s.c80Life, s.c80Tuition, s.c80HomePrincipal, s.c80Other,
+                    s.taxBasic
                 )
             },
             restore = { v ->
@@ -191,7 +195,8 @@ class CalculatorState(
                     c80Life = v.getOrNull(26) as? String ?: "",
                     c80Tuition = v.getOrNull(27) as? String ?: "",
                     c80HomePrincipal = v.getOrNull(28) as? String ?: "",
-                    c80Other = v.getOrNull(29) as? String ?: ""
+                    c80Other = v.getOrNull(29) as? String ?: "",
+                    taxBasic = v.getOrNull(30) as? String ?: ""
                 )
             }
         )

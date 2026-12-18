@@ -1,6 +1,8 @@
 package com.privacy.salarycalc.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,8 +24,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.logic.InputLimits
 import com.privacy.salarycalc.logic.OfferComparer
 import com.privacy.salarycalc.logic.OfferComparison
+import com.privacy.salarycalc.logic.SalaryCalculator
+import com.privacy.salarycalc.model.AgeBand
+import com.privacy.salarycalc.model.FinancialYear
 import com.privacy.salarycalc.model.Regime
 import com.privacy.salarycalc.ui.components.AdaptiveTwoPane
 import com.privacy.salarycalc.ui.components.AmountField
@@ -36,6 +42,7 @@ import com.privacy.salarycalc.ui.components.StatTile
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.OfferProfileState
 import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
+import com.privacy.salarycalc.ui.toAmount
 
 /**
  * Side-by-side job-offer comparison (issue #23). Two in-memory profiles (CTC, basic %,
@@ -99,12 +106,32 @@ fun CompareScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun OfferEditorCard(title: String, state: OfferProfileState) {
+    val fy = FinancialYear.latest
+    val ctc = state.ctc.toAmount()
+    val basic = ctc * (state.basicPercent / 100.0)
+    val employeePf = SalaryCalculator.employeePf(
+        annualCtc = ctc,
+        basicPercentOfCtc = state.basicPercent / 100.0,
+        pfCappedAt15k = false
+    )
+    val salaryHra = basic * if (state.metro) 0.50 else 0.40
+    val max80C = InputLimits.section80CInputCap(
+        employeePf = employeePf,
+        includeEmployeePf = true,
+        financialYear = fy
+    )
+    val max80D = InputLimits.section80DCap(AgeBand.BELOW_60, fy)
+    val max80CCD1B = InputLimits.section80CCD1BCap(fy)
+    val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
+    val maxHra = if (salaryHra > 0.0) salaryHra else InputLimits.MAX_ANNUAL_AMOUNT
+
     SectionCard(title = title) {
         AmountField(
             label = "Annual CTC (Cost to Company)",
             value = state.ctc,
             onValueChange = { state.ctc = it },
-            supporting = "Total annual package for this offer"
+            supporting = "Total annual package for this offer",
+            maxValue = InputLimits.MAX_ANNUAL_AMOUNT
         )
         Spacer(Modifier.height(10.dp))
         Text(
@@ -138,25 +165,65 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
         )
         ExpandableSectionCard(
             title = "Deductions",
-            subtitle = "Used only under the Old Regime · tap to open"
+            subtitle = if (state.regime == Regime.OLD) {
+                "Old-regime deductions · tap to open"
+            } else {
+                "New Regime · Old-regime deductions don't apply"
+            }
         ) {
-            AmountField(
-                label = "Section 80C (excluding employee PF)",
-                value = state.d80c,
-                onValueChange = { state.d80c = it },
-                supporting = "PPF, ELSS, life insurance… Employee PF is added automatically " +
-                    "in the Old Regime"
-            )
-            Spacer(Modifier.height(8.dp))
-            AmountField("Section 80D (max ₹25,000)", state.d80d, { state.d80d = it })
-            Spacer(Modifier.height(8.dp))
-            AmountField("NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it })
-            Spacer(Modifier.height(8.dp))
-            AmountField("Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it })
-            Spacer(Modifier.height(8.dp))
-            AmountField("HRA exemption", state.dHra, { state.dHra = it })
-            Spacer(Modifier.height(8.dp))
-            AmountField("Other deductions (80E, 80G, 80TTA...)", state.dOther, { state.dOther = it })
+            AnimatedVisibility(visible = state.regime == Regime.OLD) {
+                Column {
+                    AmountField(
+                        label = "Section 80C (excluding employee PF)",
+                        value = state.d80c,
+                        onValueChange = { state.d80c = it },
+                        supporting = "PPF, ELSS, life insurance… Employee PF " +
+                            "${formatInr(employeePf)} is added automatically; 80C total is " +
+                            "capped at ₹1,50,000 (max entry ${formatInr(max80C)})",
+                        maxValue = max80C
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "Section 80D (max ₹25,000)", state.d80d, { state.d80d = it },
+                        maxValue = max80D
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it },
+                        maxValue = max80CCD1B
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it },
+                        maxValue = maxHomeLoan
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "HRA exemption", state.dHra, { state.dHra = it },
+                        supporting = if (salaryHra > 0.0)
+                            "Cannot exceed HRA received (${formatInr(salaryHra)})"
+                        else
+                            "Capped at actual HRA received once you enter CTC",
+                        maxValue = maxHra
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "Other deductions (80E, 80G, 80TTA...)", state.dOther,
+                        { state.dOther = it },
+                        maxValue = InputLimits.MAX_ANNUAL_AMOUNT
+                    )
+                }
+            }
+            AnimatedVisibility(visible = state.regime == Regime.NEW) {
+                Text(
+                    "No itemised deductions under the New Regime — only the standard " +
+                        "deduction is applied automatically. Old-regime fields (80C, 80D, " +
+                        "NPS 80CCD(1B), home-loan interest, HRA exemption) are hidden and " +
+                        "not used in the calculation. Switch to Old Regime to enter them.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

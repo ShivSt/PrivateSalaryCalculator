@@ -83,7 +83,8 @@ object SalaryCalculator {
             ageBand = inputs.ageBand,
             deductions = taxDeductions,
             salaried = true,
-            professionalTax = professionalTax
+            professionalTax = professionalTax,
+            basicSalary = basic
         )
 
         val totalDeductions = employeePf + professionalTax + tax.totalTax

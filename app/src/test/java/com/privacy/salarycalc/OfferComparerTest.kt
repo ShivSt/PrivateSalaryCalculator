@@ -2,11 +2,17 @@ package com.privacy.salarycalc
 
 import com.privacy.salarycalc.logic.OfferComparer
 import com.privacy.salarycalc.logic.SalaryCalculator
+import com.privacy.salarycalc.model.AgeBand
+import com.privacy.salarycalc.model.FinancialYear
 import com.privacy.salarycalc.model.OfferProfile
 import com.privacy.salarycalc.model.Regime
 import com.privacy.salarycalc.model.TaxDeductions
+import com.privacy.salarycalc.ui.state.CalculatorProjections
+import com.privacy.salarycalc.ui.state.CalculatorState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class OfferComparerTest {
 
@@ -51,5 +57,133 @@ class OfferComparerTest {
         assertEquals(0.0, comparison.annualInHandDifference, eps)
         assertEquals(0.0, comparison.monthlyInHandDifference, eps)
         assertEquals(0.0, comparison.annualTaxDifference, eps)
+    }
+
+    @Test
+    fun compare_matchesSalaryTabForIdenticalInputs_acrossIncomeMatrixAndRegimes() {
+        val matrix = listOf(
+            150_000.0, 250_000.0, 500_000.0, 800_000.0, 1_250_000.0, 1_500_000.0,
+            1_800_000.0, 2_000_000.0, 2_500_000.0, 3_000_000.0, 3_500_000.0,
+            4_000_000.0, 5_000_000.0, 6_000_000.0, 7_000_000.0, 8_000_000.0,
+            10_000_000.0
+        )
+        for (ctc in matrix) {
+            for (regime in Regime.entries) {
+                for (metro in listOf(true, false)) {
+                    val label = "ctc=$ctc regime=$regime metro=$metro"
+                    // Deductions fit inside every per-field cap for the whole matrix and
+                    // match the Compare tab's fixed assumptions (FY latest, age below 60,
+                    // pro tax ₹2,400, no PF cap/gratuity/employer NPS, PF included in 80C).
+                    val profile = OfferProfile(
+                        annualCtc = ctc,
+                        basicPercentOfCtc = 0.50,
+                        regime = regime,
+                        metro = metro,
+                        deductions = TaxDeductions(
+                            section80C = 50_000.0,
+                            section80D = 25_000.0,
+                            nps80CCD1B = 50_000.0,
+                            homeLoanInterest = 200_000.0,
+                            hraExemption = 20_000.0,
+                            otherDeductions = 10_000.0
+                        )
+                    )
+                    val compared = OfferComparer.evaluate(profile).result
+                    val state = CalculatorState(
+                        fy = FinancialYear.latest,
+                        regime = regime,
+                        ageBand = AgeBand.BELOW_60,
+                        proTax = "2400",
+                        d80c = "50000",
+                        d80d = "25000",
+                        dNps1b = "50000",
+                        dHome = "200000",
+                        dHra = "20000",
+                        dOther = "10000",
+                        pfIn80c = true,
+                        ctc = ctc.toLong().toString(),
+                        basicPercent = 50f,
+                        metro = metro,
+                        pfCapped = false,
+                        gratuity = false,
+                        employerNps = ""
+                    )
+                    val salaryTab = SalaryCalculator.calculate(
+                        CalculatorProjections.salaryInputs(state)
+                    )
+
+                    assertEquals("$label incomeTax", salaryTab.incomeTax, compared.incomeTax, eps)
+                    assertEquals("$label annualInHand", salaryTab.annualInHand, compared.annualInHand, eps)
+                    assertEquals("$label monthlyInHand", salaryTab.monthlyInHand, compared.monthlyInHand, eps)
+                    assertEquals("$label totalDeductions", salaryTab.totalDeductions, compared.totalDeductions, eps)
+                    assertEquals("$label taxableIncome", salaryTab.tax.taxableIncome, compared.tax.taxableIncome, eps)
+                    assertEquals("$label totalTax", salaryTab.tax.totalTax, compared.tax.totalTax, eps)
+                    assertEquals(
+                        "$label section80CApplied",
+                        salaryTab.tax.section80CApplied,
+                        compared.tax.section80CApplied,
+                        eps
+                    )
+                    assertEquals("$label nps", 0.0, compared.nps80CCD2Applied, eps)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun compare_newRegimeIgnoresOldRegimeDeductions() {
+        val oldOnly = TaxDeductions(
+            section80C = 100_000.0,
+            section80D = 25_000.0,
+            nps80CCD1B = 50_000.0,
+            homeLoanInterest = 200_000.0,
+            hraExemption = 100_000.0,
+            otherDeductions = 10_000.0
+        )
+        val newClean = OfferComparer.evaluate(
+            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.NEW)
+        ).result
+        val newStale = OfferComparer.evaluate(
+            OfferProfile(
+                annualCtc = 2_000_000.0,
+                regime = Regime.NEW,
+                deductions = oldOnly
+            )
+        ).result
+        assertEquals(newClean.incomeTax, newStale.incomeTax, eps)
+        assertEquals(newClean.annualInHand, newStale.annualInHand, eps)
+        assertEquals(0.0, newStale.tax.section80CApplied, eps)
+
+        val oldNoDeductions = OfferComparer.evaluate(
+            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.OLD)
+        ).result
+        val oldWithDeductions = OfferComparer.evaluate(
+            OfferProfile(
+                annualCtc = 2_000_000.0,
+                regime = Regime.OLD,
+                deductions = oldOnly
+            )
+        ).result
+        assertTrue(oldWithDeductions.incomeTax < oldNoDeductions.incomeTax)
+        assertEquals(150_000.0, oldWithDeductions.tax.section80CApplied, eps)
+    }
+
+    @Test
+    fun compareScreen_keepsDeductionsCardVisible_hidingOldOnlyFieldsOnNewRegime() {
+        val candidates = listOf(
+            File("../app/src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt"),
+            File("app/src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt")
+        )
+        val file = candidates.firstOrNull { it.exists() }
+            ?: error("CompareScreen.kt not found")
+        val src = file.readText()
+        assertTrue(src.contains("ExpandableSectionCard("))
+        assertTrue(src.contains("title = \"Deductions\""))
+        // Old-regime amount fields are gated inside the card rather than the whole card
+        // being hidden on the New Regime.
+        assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.OLD)"))
+        assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.NEW)"))
+        assertTrue(src.contains("No itemised deductions under the New Regime"))
+        assertTrue(src.contains("Old-regime deductions · tap to open"))
     }
 }
