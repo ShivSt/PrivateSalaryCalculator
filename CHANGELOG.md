@@ -50,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   enabled; the workflow stays green with a warning until then (#36).
 
 ### Changed
+- Defined the release version bump policy (#69): automatic `beta` → `main` releases bump
+  minor for `Added`/`Changed`/`Deprecated`/`Removed`, patch for only `Fixed`/`Security`,
+  and never major unless the release PR contains `Release-As: X.Y.Z`; no labels are used
+  and `versionCode` increments by exactly 1 per release. The policy is documented in
+  `docs/RELEASING.md` and implemented in `scripts/release_version.py` with unit tests run
+  by Android CI.
 - Added a long-lived `beta` integration branch: feature/fix PRs and Dependabot updates
   target `beta`, `main` is release-only, and Android CI runs on pushes and pull requests
   for both `beta` and `main` (#68).

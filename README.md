@@ -212,9 +212,11 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 ### Releasing
 
-See [`docs/RELEASING.md`](docs/RELEASING.md) for the release checklist — releasing via
-a `beta` → `main` pull request, bumping `versionCode`/`versionName`, updating
-[`CHANGELOG.md`](CHANGELOG.md) and tagging in the same commit.
+See [`docs/RELEASING.md`](docs/RELEASING.md) for the release checklist and version
+bump policy — releasing via a `beta` → `main` pull request, bumping
+`versionCode`/`versionName` (minor/patch derived from `CHANGELOG.md` headings, major only
+via explicit `Release-As` or a manual release), updating [`CHANGELOG.md`](CHANGELOG.md)
+and tagging in the same commit.
 
 ---
 
