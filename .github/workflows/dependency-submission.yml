@@ -1,6 +1,8 @@
 name: Dependency Submission
 
 # Submits the Gradle dependency graph to GitHub for Dependabot vulnerability alerts.
+# Requires the repository's Dependency graph setting (Settings -> Code security and
+# analysis) to be enabled; until then the action warns and the job stays green.
 # Runs on pushes to main only: pull requests from public forks receive a read-only
 # GITHUB_TOKEN, so the required `contents: write` permission is unavailable there.
 on:
@@ -30,3 +32,6 @@ jobs:
 
       - name: Generate and submit dependency graph
         uses: gradle/actions/dependency-submission@v6
+        with:
+          # Keep pushes green until the repository's Dependency graph setting is enabled.
+          dependency-graph-continue-on-failure: true

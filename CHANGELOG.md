@@ -46,7 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the same Gradle version without a separate Gradle install (#39).
 - GitHub dependency submission workflow on pushes to `main` using
   `gradle/actions/dependency-submission@v6`, keeping the dependency graph and Dependabot
-  vulnerability alerts up to date (#36).
+  vulnerability alerts up to date once the repository's Dependency graph setting is
+  enabled; the workflow stays green with a warning until then (#36).
 
 ### Changed
 - Rate percentages use explicit `en-IN` locale formatting instead of the device locale
