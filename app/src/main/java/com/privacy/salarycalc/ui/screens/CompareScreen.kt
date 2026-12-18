@@ -22,8 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.R
 import com.privacy.salarycalc.logic.InputLimits
 import com.privacy.salarycalc.logic.OfferComparer
 import com.privacy.salarycalc.logic.OfferComparison
@@ -39,6 +41,9 @@ import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
 import com.privacy.salarycalc.ui.components.StatTile
+import com.privacy.salarycalc.ui.components.WithTooltip
+import com.privacy.salarycalc.ui.components.rememberHapticClick
+import com.privacy.salarycalc.ui.displayLabel
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.OfferProfileState
 import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
@@ -57,44 +62,47 @@ fun CompareScreen(modifier: Modifier = Modifier) {
     val profileB = offerB.toOfferProfile()
     val hasBothOffers = profileA.annualCtc > 0 && profileB.annualCtc > 0
     val comparison = remember(profileA, profileB) { OfferComparer.compare(profileA, profileB) }
+    val hapticReset = rememberHapticClick {
+        offerA.reset()
+        offerB.reset()
+    }
+    val resetTooltip = stringResource(R.string.tooltip_reset_offers)
 
     AdaptiveTwoPane(
         modifier = modifier,
         inputs = {
-            OfferEditorCard(title = "Offer A", state = offerA)
-            OfferEditorCard(title = "Offer B", state = offerB)
+            OfferEditorCard(title = stringResource(R.string.compare_offer_a), state = offerA)
+            OfferEditorCard(title = stringResource(R.string.compare_offer_b), state = offerB)
         },
         results = {
             if (hasBothOffers) {
                 ComparisonCard(comparison)
             } else {
-                SectionCard(title = "Side-by-side comparison") {
+                SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
                     Text(
-                        "Enter an annual CTC for both Offer A and Offer B to compare their " +
-                            "monthly and annual in-hand pay and income tax.",
+                        stringResource(R.string.compare_empty_prompt),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             Spacer(Modifier.height(14.dp))
-            OutlinedButton(
-                onClick = {
-                    offerA.reset()
-                    offerB.reset()
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.RestartAlt,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Reset both offers")
+            WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = hapticReset,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.RestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.compare_reset_button))
+                }
             }
             Text(
-                "Both offers stay in memory only — nothing is saved to disk or backups.",
+                stringResource(R.string.compare_memory_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
@@ -127,15 +135,15 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
 
     SectionCard(title = title) {
         AmountField(
-            label = "Annual CTC (Cost to Company)",
+            label = stringResource(R.string.salary_ctc_label),
             value = state.ctc,
             onValueChange = { state.ctc = it },
-            supporting = "Total annual package for this offer",
+            supporting = stringResource(R.string.compare_ctc_supporting),
             maxValue = InputLimits.MAX_ANNUAL_AMOUNT
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            "Basic salary: ${state.basicPercent.toInt()}% of CTC",
+            stringResource(R.string.salary_basic_percent, state.basicPercent.toInt()),
             style = MaterialTheme.typography.bodyLarge
         )
         Slider(
@@ -146,7 +154,7 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            "Tax regime",
+            stringResource(R.string.label_tax_regime),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -155,60 +163,74 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
             options = listOf(Regime.NEW, Regime.OLD),
             selected = state.regime,
             onSelected = { state.regime = it },
-            label = { it.label }
+            label = { it.displayLabel() }
         )
         LabeledSwitch(
-            label = "Metro city",
-            description = "HRA is 50% of basic (metro) vs 40% (non-metro)",
+            label = stringResource(R.string.label_metro_city),
+            description = stringResource(R.string.desc_metro_hra),
             checked = state.metro,
             onCheckedChange = { state.metro = it }
         )
         ExpandableSectionCard(
-            title = "Deductions",
-            subtitle = if (state.regime == Regime.OLD) {
-                "Old-regime deductions · tap to open"
-            } else {
-                "New Regime · Old-regime deductions don't apply"
-            }
+            title = stringResource(R.string.deductions_title),
+            subtitle = stringResource(
+                if (state.regime == Regime.OLD) R.string.compare_deductions_subtitle_old
+                else R.string.compare_deductions_subtitle_new
+            )
         ) {
             AnimatedVisibility(visible = state.regime == Regime.OLD) {
                 Column {
                     AmountField(
-                        label = "Section 80C (excluding employee PF)",
+                        label = stringResource(R.string.label_80c_excluding_pf),
                         value = state.d80c,
                         onValueChange = { state.d80c = it },
-                        supporting = "PPF, ELSS, life insurance… Employee PF " +
-                            "${formatInr(employeePf)} is added automatically; 80C total is " +
-                            "capped at ₹1,50,000 (max entry ${formatInr(max80C)})",
+                        supporting = stringResource(
+                            R.string.compare_80c_supporting,
+                            formatInr(employeePf),
+                            formatInr(max80C)
+                        ),
                         maxValue = max80C
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        "Section 80D (max ₹25,000)", state.d80d, { state.d80d = it },
+                        stringResource(R.string.compare_80d_label),
+                        state.d80d,
+                        { state.d80d = it },
                         maxValue = max80D
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        "NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it },
+                        stringResource(R.string.label_nps_80ccd1b),
+                        state.dNps1b,
+                        { state.dNps1b = it },
                         maxValue = max80CCD1B
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        "Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it },
+                        stringResource(R.string.label_home_loan_interest),
+                        state.dHome,
+                        { state.dHome = it },
                         maxValue = maxHomeLoan
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        "HRA exemption", state.dHra, { state.dHra = it },
-                        supporting = if (salaryHra > 0.0)
-                            "Cannot exceed HRA received (${formatInr(salaryHra)})"
-                        else
-                            "Capped at actual HRA received once you enter CTC",
+                        stringResource(R.string.label_hra_exemption),
+                        state.dHra,
+                        { state.dHra = it },
+                        supporting = if (salaryHra > 0.0) {
+                            stringResource(
+                                R.string.supporting_hra_with_hra,
+                                formatInr(salaryHra)
+                            )
+                        } else {
+                            stringResource(R.string.supporting_hra_unknown_salary)
+                        },
                         maxValue = maxHra
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        "Other deductions (80E, 80G, 80TTA...)", state.dOther,
+                        stringResource(R.string.label_other_deductions_salary),
+                        state.dOther,
                         { state.dOther = it },
                         maxValue = InputLimits.MAX_ANNUAL_AMOUNT
                     )
@@ -216,10 +238,7 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
             }
             AnimatedVisibility(visible = state.regime == Regime.NEW) {
                 Text(
-                    "No itemised deductions under the New Regime — only the standard " +
-                        "deduction is applied automatically. Old-regime fields (80C, 80D, " +
-                        "NPS 80CCD(1B), home-loan interest, HRA exemption) are hidden and " +
-                        "not used in the calculation. Switch to Old Regime to enter them.",
+                    stringResource(R.string.compare_new_regime_note),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -236,26 +255,32 @@ private fun ComparisonCard(comparison: OfferComparison) {
     val diffMonthly = comparison.monthlyInHandDifference
     val diffTax = comparison.annualTaxDifference
     val verdict = when {
-        diffAnnual > 0 -> "Offer B leaves ${formatInr(diffAnnual)} more per year " +
-            "(${formatInr(diffMonthly)}/month) in hand than Offer A."
-        diffAnnual < 0 -> "Offer A leaves ${formatInr(-diffAnnual)} more per year " +
-            "(${formatInr(-diffMonthly)}/month) in hand than Offer B."
-        else -> "Both offers give the same estimated take-home."
+        diffAnnual > 0 -> stringResource(
+            R.string.compare_verdict_b_more,
+            formatInr(diffAnnual),
+            formatInr(diffMonthly)
+        )
+        diffAnnual < 0 -> stringResource(
+            R.string.compare_verdict_a_more,
+            formatInr(-diffAnnual),
+            formatInr(-diffMonthly)
+        )
+        else -> stringResource(R.string.compare_verdict_same)
     }
     val diffColor = when {
         diffAnnual > 0 -> LocalSalaryCalcColors.current.positive
         diffAnnual < 0 -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurface
     }
-    SectionCard(title = "Side-by-side comparison") {
+    SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
-                label = "OFFER A MONTHLY",
+                label = stringResource(R.string.compare_tile_a_monthly),
                 value = formatInr(a.monthlyInHand),
                 modifier = Modifier.weight(1f)
             )
             StatTile(
-                label = "OFFER B MONTHLY",
+                label = stringResource(R.string.compare_tile_b_monthly),
                 value = formatInr(b.monthlyInHand),
                 modifier = Modifier.weight(1f)
             )
@@ -268,28 +293,58 @@ private fun ComparisonCard(comparison: OfferComparison) {
             color = diffColor
         )
         Spacer(Modifier.height(12.dp))
-        HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-        ResultRow("Offer A — annual in-hand", formatInr(a.annualInHand))
-        ResultRow("Offer B — annual in-hand", formatInr(b.annualInHand))
-        ResultRow("Offer A — income tax (annual)", formatInr(a.incomeTax))
-        ResultRow("Offer B — income tax (annual)", formatInr(b.incomeTax))
-        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-        ResultRow("Monthly in-hand difference (B - A)", signedInr(diffMonthly), emphasize = true)
-        ResultRow("Annual in-hand difference (B - A)", signedInr(diffAnnual), emphasize = true, valueColor = diffColor)
-        ResultRow("Annual tax difference (B - A)", signedInr(diffTax), emphasize = true)
+        HorizontalDivider(
+            Modifier.padding(vertical = 4.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_a_annual),
+            formatInr(a.annualInHand)
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_b_annual),
+            formatInr(b.annualInHand)
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_a_tax),
+            formatInr(a.incomeTax)
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_b_tax),
+            formatInr(b.incomeTax)
+        )
+        HorizontalDivider(
+            Modifier.padding(vertical = 8.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_monthly_diff),
+            signedInr(diffMonthly),
+            emphasize = true
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_annual_diff),
+            signedInr(diffAnnual),
+            emphasize = true,
+            valueColor = diffColor
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_tax_diff),
+            signedInr(diffTax),
+            emphasize = true
+        )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Uses the same financial year, PF settings and ₹2,400/year professional tax as " +
-                "the main calculator; Old-regime deductions apply only when that offer is on " +
-                "the Old Regime. Estimates only — not tax advice.",
+            stringResource(R.string.compare_note),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
+@Composable
 private fun signedInr(value: Double): String = when {
-    value > 0 -> "+ " + formatInr(value)
-    value < 0 -> "- " + formatInr(-value)
+    value > 0 -> stringResource(R.string.value_positive, formatInr(value))
+    value < 0 -> stringResource(R.string.value_negative, formatInr(-value))
     else -> formatInr(0.0)
 }

@@ -1,3 +1,323 @@
 <resources>
     <string name="app_name">Salary Calculator</string>
+    <string name="currency_symbol">₹</string>
+
+    <!-- Navigation and theme -->
+    <string name="tab_salary">Salary</string>
+    <string name="tab_tax">Income Tax</string>
+    <string name="tab_compare">Compare</string>
+    <string name="tab_more">More</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="tooltip_reset_inputs">Reset all calculator inputs</string>
+    <string name="tooltip_change_theme">Change theme</string>
+
+    <!-- Shared labels and values -->
+    <string name="label_financial_year">Financial year</string>
+    <string name="label_tax_regime">Tax regime</string>
+    <string name="label_age_group">Age group</string>
+    <string name="regime_new">New Regime</string>
+    <string name="regime_old">Old Regime</string>
+    <string name="regime_new_lower">New regime</string>
+    <string name="regime_old_lower">Old regime</string>
+    <string name="age_below_60">Below 60</string>
+    <string name="age_60_80">60 to 80</string>
+    <string name="age_80_plus">Above 80</string>
+    <string name="fy_option">FY %1$s (AY %2$s)</string>
+    <string name="fy_option_short">FY %1$s</string>
+    <string name="deductions_title">Deductions</string>
+    <string name="label_metro_city">Metro city</string>
+    <string name="desc_metro_hra" formatted="false">HRA is 50% of basic (metro) vs 40% (non-metro)</string>
+    <string name="professional_tax_annual_label">Professional tax (annual)</string>
+    <string name="professional_tax_supporting">State-specific, often ₹2,400/year (max ₹2,500). Deductible from taxable salary.</string>
+    <string name="label_80c_excluding_pf">Section 80C (excluding employee PF)</string>
+    <string name="label_80c_max">Section 80C (max ₹1,50,000)</string>
+    <string name="supporting_80c_with_pf">PPF, ELSS, life insurance, tuition, home-loan principal. Employee PF %1$s is added automatically; 80C total is capped at ₹1,50,000 (max entry %2$s)</string>
+    <string name="supporting_80c_plain">Enter your total eligible 80C (max ₹1,50,000)</string>
+    <string name="label_pf_in_80c">Include employee PF in 80C</string>
+    <string name="desc_pf_in_80c_salary">Adds %1$s employee PF; 80C total is capped at ₹1,50,000</string>
+    <string name="desc_pf_in_80c_tax_with_pf">Adds %1$s employee PF from the Salary tab CTC; 80C total is capped at ₹1,50,000</string>
+    <string name="desc_pf_in_80c_tax_no_pf">Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at ₹1,50,000</string>
+    <string name="label_80d">Section 80D (health insurance, max %1$s)</string>
+    <string name="supporting_80d">For self, spouse and children only. Parents\' premiums have a separate cap and aren\'t included in this estimate.</string>
+    <string name="label_nps_80ccd1b">NPS 80CCD(1B) (max ₹50,000)</string>
+    <string name="label_home_loan_interest">Home loan interest (max ₹2,00,000)</string>
+    <string name="label_hra_exemption">HRA exemption</string>
+    <string name="supporting_hra_with_hra">Cannot exceed HRA received (%1$s)</string>
+    <string name="supporting_hra_unknown_salary">Capped at actual HRA received once you enter CTC</string>
+    <string name="supporting_hra_unknown_tax">Capped at actual HRA received once the Salary tab CTC is entered</string>
+    <string name="label_other_deductions_salary">Other deductions (80E, 80G, 80TTA...)</string>
+    <string name="label_other_deductions_tax">Other (80E, 80G, 80TTA...)</string>
+
+    <!-- Common components -->
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <string name="action_expand">Expand</string>
+    <string name="action_collapse">Collapse</string>
+    <string name="amount_error_invalid">Enter a valid amount</string>
+    <string name="amount_error_max">Maximum %1$s — value capped</string>
+    <string name="value_negative">- %1$s</string>
+    <string name="value_positive">+ %1$s</string>
+
+    <!-- Copy and share actions -->
+    <string name="summary_copied_button">Copied to clipboard</string>
+    <string name="summary_copy_button">Copy summary</string>
+    <string name="summary_share_button">Share summary</string>
+    <string name="summary_copied_note">Copied. Your figures leave the app only because you chose to copy them.</string>
+    <string name="summary_privacy_note">Nothing is shared automatically — your figures leave the app only when you choose Copy or Share.</string>
+    <string name="summary_clip_label">Salary estimate</string>
+    <string name="summary_share_chooser_title">Share salary estimate</string>
+    <string name="tooltip_copy_summary">Copy summary to clipboard</string>
+    <string name="tooltip_share_summary">Share summary</string>
+
+    <!-- Salary tab -->
+    <string name="your_ctc_title">Your CTC</string>
+    <string name="salary_ctc_label">Annual CTC (Cost to Company)</string>
+    <string name="salary_ctc_supporting">Enter your total annual package</string>
+    <string name="salary_quick_presets">Quick CTC presets</string>
+    <string name="salary_preset_12l">₹12L</string>
+    <string name="salary_preset_20l">₹20L</string>
+    <string name="salary_preset_30l">₹30L</string>
+    <string name="salary_preset_50l">₹50L</string>
+    <string name="salary_assumptions_title">Assumptions</string>
+    <string name="salary_assumptions_subtitle">Basic %1$d%%, %2$s · tap to adjust</string>
+    <string name="salary_metro">metro</string>
+    <string name="salary_non_metro">non-metro</string>
+    <string name="salary_basic_percent">Basic salary: %1$d%% of CTC</string>
+    <string name="salary_pf_cap_label">Cap PF at ₹15,000 basic</string>
+    <string name="salary_pf_cap_desc" formatted="false">Statutory minimum ₹1,800/month instead of 12% of full basic</string>
+    <string name="salary_gratuity_label">Include gratuity in CTC</string>
+    <string name="salary_gratuity_desc" formatted="false">4.81% of basic</string>
+    <string name="salary_employer_nps_label">Employer NPS 80CCD(2) (annual)</string>
+    <string name="salary_employer_nps_supporting">Opt-in employer NPS — part of CTC, tax-free up to %1$d%% of basic (max %2$s)</string>
+    <string name="salary_new_regime_note">Under the New Regime, only employer NPS 80CCD(2) is deductible.</string>
+    <string name="salary_structure_clamped_title">This salary split doesn\'t fit</string>
+    <string name="salary_structure_clamped_body" formatted="false">Basic salary plus HRA is more than the cash salary left after employer PF, gratuity and employer NPS. Lower the basic % or reduce gratuity / employer NPS to see a valid breakdown.</string>
+    <string name="salary_tile_monthly_take_home">MONTHLY TAKE-HOME</string>
+    <string name="salary_tile_annual_in_hand">ANNUAL IN-HAND</string>
+    <string name="period_annual">annual</string>
+    <string name="period_monthly">monthly</string>
+    <string name="salary_breakdown_annual">Annual breakdown</string>
+    <string name="salary_breakdown_monthly">Monthly breakdown</string>
+    <string name="salary_structure_title">Salary structure (%1$s)</string>
+    <string name="salary_ctc_row">Cost to Company (CTC)</string>
+    <string name="salary_basic_row">Basic salary</string>
+    <string name="salary_hra_row">HRA</string>
+    <string name="salary_special_allowance_row">Special allowance</string>
+    <string name="salary_employer_pf_row">Employer PF</string>
+    <string name="salary_gratuity_row">Gratuity</string>
+    <string name="salary_employer_nps_row">Employer NPS 80CCD(2)</string>
+    <string name="salary_gross_row">Gross salary</string>
+    <string name="salary_deductions_period_title">Deductions (%1$s)</string>
+    <string name="salary_employee_pf_row">Employee PF</string>
+    <string name="salary_pro_tax_row">Professional tax</string>
+    <string name="salary_tds_row">Income tax (TDS)</string>
+    <string name="salary_total_deductions_row">Total deductions</string>
+    <string name="salary_tax_deductions_period_title">Tax deductions (%1$s)</string>
+    <string name="salary_nps_applied_row">Employer NPS 80CCD(2) applied</string>
+    <string name="salary_nps_above_cap_row">Employer NPS above cap (taxable)</string>
+    <string name="salary_80c_applied_row">Section 80C applied (capped)</string>
+    <string name="salary_pf_counted_row">Employee PF counted toward 80C</string>
+    <string name="salary_take_home_title">Take-home</string>
+    <string name="salary_annual_in_hand_row">Annual in-hand</string>
+    <string name="salary_monthly_in_hand_row">Monthly in-hand</string>
+    <string name="salary_take_home_note_base">Income tax under the %1$s for FY %2$s. Effective tax rate on gross: %3$s%%.</string>
+    <string name="salary_take_home_note_nps_applied">Employer NPS deduction applied: %1$s.</string>
+    <string name="salary_take_home_note_nps_excess">%1$s above the cap is taxable.</string>
+    <string name="salary_take_home_note_pf80c">Employee PF of %1$s is counted toward 80C; 80C deduction applied: %2$s (capped at %3$s).</string>
+    <string name="salary_take_home_note_80c">Section 80C deduction applied: %1$s (capped at %2$s).</string>
+    <string name="salary_share_estimate_title">Share estimate</string>
+    <string name="salary_empty_prompt">Enter your annual CTC to see the full breakdown.</string>
+    <string name="salary_regime_check_title">Regime check</string>
+    <string name="salary_regime_selected">%1$s (selected)</string>
+    <string name="salary_regime_comparison">%1$s (comparison)</string>
+    <string name="salary_regime_save">%1$s would save %2$s/year</string>
+    <string name="salary_regime_switch_detail">Switching from %1$s to %2$s lowers your estimated annual tax.</string>
+    <string name="salary_regime_cheaper">You\'re on the cheaper regime</string>
+    <string name="salary_regime_cost_more">%1$s would cost %2$s/year more.</string>
+    <string name="salary_regime_same">Both regimes cost the same</string>
+    <string name="salary_regime_same_detail">There\'s no estimated tax difference with the inputs entered.</string>
+    <string name="salary_regime_note_old">Old-regime comparison uses the deductions currently entered.</string>
+    <string name="salary_regime_note_new">Old-regime comparison uses the deductions currently entered. Switch to Old Regime to add or change them.</string>
+
+    <!-- Income Tax tab -->
+    <string name="tax_fy_regime_title">Financial year &amp; regime</string>
+    <string name="tax_income_details_title">Income details</string>
+    <string name="tax_income_label">Annual income (gross salary)</string>
+    <string name="tax_income_supporting">Total salary income before deductions</string>
+    <string name="tax_salaried_label">Salaried (standard deduction applies)</string>
+    <string name="tax_basic_label">Basic salary (for 80CCD(2) cap)</string>
+    <string name="tax_basic_supporting_with_salary">Used to cap employer NPS at 14%% (New) / 10%% (Old) of basic. Leave blank to use the Salary tab basic (%1$s).</string>
+    <string name="tax_basic_supporting_no_salary" formatted="false">Enter basic salary to cap employer NPS at 14% (New) / 10% (Old) of basic.</string>
+    <string name="tax_use_basic_button">Use basic from Salary tab (%1$s)</string>
+    <string name="tax_employer_nps_label">Employer NPS 80CCD(2)</string>
+    <string name="tax_employer_nps_supporting_known">Employer\'s NPS contribution — allowed in BOTH regimes. Max %1$s (%2$d%% of basic).</string>
+    <string name="tax_employer_nps_supporting_unknown">Employer\'s NPS contribution — allowed in BOTH regimes. Enter basic salary above to set the %1$d%% cap.</string>
+    <string name="tax_new_regime_note">Under the New Regime, most deductions don\'t apply — only employer NPS 80CCD(2) above is allowed.</string>
+    <string name="tax_footer_note">FY %1$s (AY %2$s). Includes 4%% cess, 87A rebate and surcharge with marginal relief at the ₹50L/₹1Cr/₹2Cr/₹5Cr thresholds. Estimator only — not tax advice.</string>
+    <string name="tax_empty_prompt">Enter your annual income to see the tax for the selected regime.</string>
+    <string name="tax_detail_title">%1$s — detailed</string>
+    <string name="row_gross_income">Gross income</string>
+    <string name="row_nps_applied">Employer NPS 80CCD(2) applied</string>
+    <string name="row_80c_applied">Section 80C applied (capped)</string>
+    <string name="row_total_deductions">Total deductions</string>
+    <string name="row_taxable_income">Taxable income</string>
+    <string name="row_tax_before_rebate">Tax before rebate</string>
+    <string name="row_rebate_87a">Rebate u/s 87A</string>
+    <string name="row_surcharge">Surcharge</string>
+    <string name="row_cess">Health &amp; education cess</string>
+    <string name="row_total_tax_annual">Total tax (annual)</string>
+    <string name="row_per_month">Per month</string>
+    <string name="tax_effective_rate">Effective rate: %1$s%%</string>
+    <string name="tax_other_more">%1$s more than your selected regime</string>
+    <string name="tax_other_less">%1$s less — it would save you money</string>
+    <string name="tax_other_same">the same as your selected regime</string>
+    <string name="tax_other_heading">%1$s: %2$s / year</string>
+    <string name="tax_other_body">That\'s %1$s. Switch the selector above to see its full breakup.</string>
+
+    <!-- HRA calculator -->
+    <string name="hra_card_title">HRA exemption calculator</string>
+    <string name="hra_card_subtitle_estimated">Estimated exemption %1$s · tap to adjust</string>
+    <string name="hra_card_subtitle_open">Work out your exempt HRA · tap to open</string>
+    <string name="hra_card_intro" formatted="false">Annual amounts. Exemption is the lowest of actual HRA received, 50% (metro) or 40% (non-metro) of basic, and rent paid minus 10% of basic.</string>
+    <string name="label_rent_paid">Rent paid (annual)</string>
+    <string name="label_basic_salary_annual">Basic salary (annual)</string>
+    <string name="supporting_basic_da">Basic + dearness allowance, if any</string>
+    <string name="label_hra_received_annual">HRA received (annual)</string>
+    <string name="supporting_hra_component">The HRA component in your salary</string>
+    <string name="button_fill_hra_from_salary">Fill basic &amp; HRA from Salary tab</string>
+    <string name="hra_result_actual">Actual HRA received</string>
+    <string name="hra_result_50_metro" formatted="false">50% of basic (metro)</string>
+    <string name="hra_result_40_nonmetro" formatted="false">40% of basic (non-metro)</string>
+    <string name="hra_result_rent_minus_10" formatted="false">Rent paid - 10% of basic</string>
+    <string name="hra_result_exempt_lowest">Exempt HRA (lowest of the three)</string>
+    <string name="button_use_hra_as_exemption">Use %1$s as HRA exemption</string>
+    <string name="hra_update_note">This updates the HRA exemption field under Deductions above.</string>
+
+    <!-- 80C tracker -->
+    <string name="tracker_title">80C tracker</string>
+    <string name="tracker_subtitle_progress">%1$s of %2$s · tap to adjust</string>
+    <string name="tracker_subtitle_empty">Track PPF, ELSS, EPF and more · tap to open</string>
+    <string name="tracker_intro">Add up your 80C investments and see how much of the %1$s cap you\'ve used. Employee PF comes from the Salary tab CTC.</string>
+    <string name="tracker_employee_pf_row">Employee PF from Salary tab</string>
+    <string name="tracker_employee_pf_excluded">%1$s (excluded — turn on Include employee PF in 80C)</string>
+    <string name="label_ppf_annual">PPF (annual)</string>
+    <string name="label_elss_annual">ELSS (annual)</string>
+    <string name="label_life_insurance_annual">Life insurance premium (annual)</string>
+    <string name="label_tuition_fees_annual">Tuition fees (annual)</string>
+    <string name="label_home_loan_principal_annual">Home loan principal (annual)</string>
+    <string name="supporting_home_loan_principal">Principal repaid; interest is claimed separately under 24(b)</string>
+    <string name="label_other_80c">Other 80C (NSC, SCSS, Sukanya Samriddhi...)</string>
+    <string name="tracker_total_row">Total 80C investments</string>
+    <string name="tracker_remaining_room">Remaining room in cap</string>
+    <string name="tracker_over_cap">Over the cap by</string>
+    <string name="tracker_eligible_capped">Eligible (capped)</string>
+    <string name="tracker_percent_used">%1$s%% of the %2$s cap used</string>
+    <string name="button_use_total_as_80c">Use total as 80C</string>
+    <string name="tracker_use_total_note_pf">Employee PF is added automatically, so Use total as 80C puts your other 80C items (up to the remaining cap) into the Section 80C field above.</string>
+    <string name="tracker_use_total_note_plain">Puts the tracker total (up to the ₹1,50,000 cap) into the Section 80C field above.</string>
+
+    <!-- Compare tab -->
+    <string name="compare_offer_a">Offer A</string>
+    <string name="compare_offer_b">Offer B</string>
+    <string name="compare_side_by_side_title">Side-by-side comparison</string>
+    <string name="compare_empty_prompt">Enter an annual CTC for both Offer A and Offer B to compare their monthly and annual in-hand pay and income tax.</string>
+    <string name="compare_reset_button">Reset both offers</string>
+    <string name="tooltip_reset_offers">Clear both offers and restore defaults</string>
+    <string name="compare_memory_note">Both offers stay in memory only — nothing is saved to disk or backups.</string>
+    <string name="compare_ctc_supporting">Total annual package for this offer</string>
+    <string name="compare_deductions_subtitle_old">Old-regime deductions · tap to open</string>
+    <string name="compare_deductions_subtitle_new">New Regime · Old-regime deductions don\'t apply</string>
+    <string name="compare_80c_supporting">PPF, ELSS, life insurance… Employee PF %1$s is added automatically; 80C total is capped at ₹1,50,000 (max entry %2$s)</string>
+    <string name="compare_80d_label">Section 80D (max ₹25,000)</string>
+    <string name="compare_new_regime_note">No itemised deductions under the New Regime — only the standard deduction is applied automatically. Old-regime fields (80C, 80D, NPS 80CCD(1B), home-loan interest, HRA exemption) are hidden and not used in the calculation. Switch to Old Regime to enter them.</string>
+    <string name="compare_tile_a_monthly">OFFER A MONTHLY</string>
+    <string name="compare_tile_b_monthly">OFFER B MONTHLY</string>
+    <string name="compare_verdict_b_more">Offer B leaves %1$s more per year (%2$s/month) in hand than Offer A.</string>
+    <string name="compare_verdict_a_more">Offer A leaves %1$s more per year (%2$s/month) in hand than Offer B.</string>
+    <string name="compare_verdict_same">Both offers give the same estimated take-home.</string>
+    <string name="compare_row_a_annual">Offer A — annual in-hand</string>
+    <string name="compare_row_b_annual">Offer B — annual in-hand</string>
+    <string name="compare_row_a_tax">Offer A — income tax (annual)</string>
+    <string name="compare_row_b_tax">Offer B — income tax (annual)</string>
+    <string name="compare_row_monthly_diff">Monthly in-hand difference (B - A)</string>
+    <string name="compare_row_annual_diff">Annual in-hand difference (B - A)</string>
+    <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
+    <string name="compare_note" formatted="false">Uses the same financial year, PF settings and ₹2,400/year professional tax as the main calculator; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
+
+    <!-- More / About tab -->
+    <string name="about_appearance_title">Appearance</string>
+    <string name="about_theme">Theme</string>
+    <string name="about_dynamic_color">Material You dynamic color</string>
+    <string name="about_dynamic_color_desc">Use wallpaper-based colors (Android 12+). Off by default.</string>
+    <string name="about_block_screenshots">Block screenshots</string>
+    <string name="about_block_screenshots_desc">Blocks screenshots and screen recording of this app. Off by default.</string>
+    <string name="about_screenshot_note">When Block screenshots is on, the app-switcher preview is blanked as well. When it is off, in-app screenshots stay allowed; on Android 13+ the app-switcher preview still hides your salary figures.</string>
+    <string name="tax_reference_title">Tax rates &amp; deductions</string>
+    <string name="tax_reference_subtitle">View slabs, rebates and deduction limits</string>
+    <string name="tax_ref_sub_income_slabs">Income tax slabs</string>
+    <string name="tax_ref_sub_deductions">Deductions &amp; limits</string>
+    <string name="tax_ref_standard_deduction">Standard deduction</string>
+    <string name="tax_ref_rebate_limit">Rebate u/s 87A up to (taxable)</string>
+    <string name="tax_ref_employer_nps_cap">Employer NPS 80CCD(2) cap</string>
+    <string name="tax_ref_employer_nps_cap_value">%1$s of basic</string>
+    <string name="tax_ref_80c_max">Section 80C max</string>
+    <string name="tax_ref_80d_max">Section 80D max</string>
+    <string name="tax_ref_80d_max_value">%1$s (below 60) / %2$s (60+)</string>
+    <string name="tax_ref_nps_1b_max">NPS 80CCD(1B) max</string>
+    <string name="tax_ref_home_loan_max">Home loan interest max</string>
+    <string name="tax_ref_basic_exemption">Basic exemption: %1$s (below 60), %2$s (60-80), %3$s (80+).</string>
+    <string name="tax_ref_cess">Health &amp; education cess</string>
+    <string name="tax_ref_surcharge">Surcharge: 10%% above ₹50L, 15%% above ₹1Cr, 25%% above ₹2Cr, %1$s above ₹5Cr, with marginal relief at each threshold.</string>
+    <string name="tax_ref_surcharge_new_cap" formatted="false">25% (capped)</string>
+    <string name="tax_ref_surcharge_old" formatted="false">37%</string>
+    <string name="tax_ref_updated">Tax data updated: %1$s · %2$s</string>
+    <string name="tax_ref_range_above">Above %1$s</string>
+    <string name="tax_ref_range_upto">Up to %1$s</string>
+    <string name="tax_ref_range_between">%1$s – %2$s</string>
+    <string name="tax_ref_percent">%1$s%%</string>
+    <string name="about_privacy_title">Privacy first</string>
+    <string name="about_privacy_intro">This app is built for complete privacy. There is nothing to trust — it is enforced by the app\'s design:</string>
+    <string name="privacy_point_no_internet">No internet permission — the app literally cannot send data anywhere</string>
+    <string name="privacy_point_no_ads">No ads and no ad SDKs</string>
+    <string name="privacy_point_no_analytics">No analytics, telemetry or crash trackers</string>
+    <string name="privacy_point_no_accounts">No accounts and no sign-in</string>
+    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance and privacy preferences (theme, dynamic color, block screenshots) are</string>
+    <string name="privacy_point_memory_only">Offer-comparison profiles and HRA/80C helper entries stay in memory only, like the main calculator</string>
+    <string name="privacy_point_copy_share">Copy and Share happen only when you tap those buttons — nothing is sent automatically</string>
+    <string name="privacy_point_previews">App-switcher previews hide your figures; screenshots stay allowed unless you turn on Block screenshots</string>
+    <string name="privacy_point_no_backups">Backups are disabled — nothing is uploaded or transferred to another device</string>
+    <string name="privacy_point_on_device">All calculations run entirely on your device</string>
+    <string name="privacy_point_deps">Open, auditable dependencies (AndroidX + Jetpack Compose only)</string>
+    <string name="about_features_title">What it does</string>
+    <string name="about_features_body">• Break your CTC into Basic, HRA, allowances, PF, gratuity and employer NPS\n• Switch the breakdown between annual and monthly figures\n• Estimate monthly and annual take-home pay\n• Compare the New vs Old tax regime\n• Choose the financial year (FY 2025-26, 2026-27)\n• Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA\n• Work out your HRA exemption and track your 80C investments\n• Compare two job offers side by side (kept in memory only)</string>
+    <string name="about_disclaimer_title">Disclaimer</string>
+    <string name="about_disclaimer_body">This is an estimator to help you understand your salary and taxes. Actual figures depend on your employer\'s structure and your full tax situation. It is not financial or tax advice. For filing, consult a qualified professional or the Income Tax Department\'s official utility.</string>
+    <string name="about_about_title">About</string>
+    <string name="about_version">Version 1.1.0</string>
+    <string name="about_tax_data">Tax data: FY 2025-26 and FY 2026-27</string>
+
+    <!-- Plain-text summary used by Copy / Share -->
+    <string name="summary_salary_title">Salary estimate — FY %1$s (%2$s)</string>
+    <string name="summary_tax_title">Income tax estimate — FY %1$s (%2$s)</string>
+    <string name="summary_annual_ctc">Annual CTC: %1$s</string>
+    <string name="summary_gross_salary">Gross salary: %1$s</string>
+    <string name="summary_employee_pf">Employee PF: %1$s</string>
+    <string name="summary_professional_tax">Professional tax: %1$s</string>
+    <string name="summary_income_tax_tds">Income tax (TDS): %1$s</string>
+    <string name="summary_annual_in_hand">Annual in-hand: %1$s</string>
+    <string name="summary_monthly_in_hand">Monthly in-hand: %1$s</string>
+    <string name="summary_effective_tax_rate_gross">Effective tax rate on gross: %1$s%%</string>
+    <string name="summary_gross_income">Gross income: %1$s</string>
+    <string name="summary_total_deductions">Total deductions: %1$s</string>
+    <string name="summary_taxable_income">Taxable income: %1$s</string>
+    <string name="summary_tax_before_rebate">Tax before rebate: %1$s</string>
+    <string name="summary_rebate_87a">Rebate u/s 87A: %1$s</string>
+    <string name="summary_surcharge">Surcharge: %1$s</string>
+    <string name="summary_cess">Health &amp; education cess: %1$s</string>
+    <string name="summary_total_tax_annual">Total tax (annual): %1$s</string>
+    <string name="summary_per_month">Per month: %1$s</string>
+    <string name="summary_effective_rate_gross">Effective rate on gross: %1$s%%</string>
+    <string name="summary_disclaimer">Estimate only — not tax advice.</string>
 </resources>
