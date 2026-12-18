@@ -38,6 +38,7 @@ android {
     // Built-in Kotlin defaults jvmTarget to targetCompatibility (17).
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {

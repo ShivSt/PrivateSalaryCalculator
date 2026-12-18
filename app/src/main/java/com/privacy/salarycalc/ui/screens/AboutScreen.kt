@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.BuildConfig
 import com.privacy.salarycalc.R
 import com.privacy.salarycalc.model.FinancialYear
 import com.privacy.salarycalc.model.FyConfig
@@ -126,7 +127,7 @@ fun AboutScreen(
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                stringResource(R.string.about_version),
+                stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
