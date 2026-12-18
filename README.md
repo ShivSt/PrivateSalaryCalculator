@@ -114,9 +114,10 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
 
 **Compare tab**
 - Two in-memory offer profiles (**Offer A** / **Offer B**) with CTC, basic % of CTC,
-  regime and metro/non-metro. The deductions card appears only for an offer on the Old
-  Regime; New-regime offers show an explanatory note, and any hidden Old-regime entries
-  are preserved in memory but never passed to the calculation.
+  regime and metro/non-metro. The deductions card stays visible for both regimes like
+  the Salary tab: on New Regime the Old-regime fields are hidden behind an explanatory
+  note, and any hidden entries are preserved in memory but never passed to the
+  calculation.
 - Side-by-side **monthly and annual in-hand** and **income tax**, with the yearly/monthly
   take-home difference and tax difference (B − A).
 - Profiles live only in memory and the saved-instance-state bundle — never written to

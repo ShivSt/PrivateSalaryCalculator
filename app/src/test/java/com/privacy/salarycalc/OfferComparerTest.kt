@@ -169,7 +169,7 @@ class OfferComparerTest {
     }
 
     @Test
-    fun compareScreen_showsDeductionCardOnlyForOldRegime_withNewRegimeNote() {
+    fun compareScreen_keepsDeductionsCardVisible_hidingOldOnlyFieldsOnNewRegime() {
         val candidates = listOf(
             File("../app/src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt"),
             File("app/src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt")
@@ -177,7 +177,12 @@ class OfferComparerTest {
         val file = candidates.firstOrNull { it.exists() }
             ?: error("CompareScreen.kt not found")
         val src = file.readText()
-        assertTrue(src.contains("if (state.regime == Regime.OLD)"))
+        assertTrue(src.contains("ExpandableSectionCard("))
+        assertTrue(src.contains("title = \"Deductions\""))
+        // Old-regime amount fields are gated inside the card rather than the whole card
+        // being hidden on the New Regime.
+        assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.OLD)"))
+        assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.NEW)"))
         assertTrue(src.contains("No itemised deductions under the New Regime"))
         assertTrue(src.contains("Old-regime deductions · tap to open"))
     }

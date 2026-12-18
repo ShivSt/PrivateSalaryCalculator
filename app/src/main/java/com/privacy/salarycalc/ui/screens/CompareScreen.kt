@@ -1,6 +1,8 @@
 package com.privacy.salarycalc.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -161,60 +163,67 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
             checked = state.metro,
             onCheckedChange = { state.metro = it }
         )
-        if (state.regime == Regime.OLD) {
-            ExpandableSectionCard(
-                title = "Deductions",
-                subtitle = "Old-regime deductions · tap to open"
-            ) {
-                AmountField(
-                    label = "Section 80C (excluding employee PF)",
-                    value = state.d80c,
-                    onValueChange = { state.d80c = it },
-                    supporting = "PPF, ELSS, life insurance… Employee PF " +
-                        "${formatInr(employeePf)} is added automatically; 80C total is " +
-                        "capped at ₹1,50,000 (max entry ${formatInr(max80C)})",
-                    maxValue = max80C
-                )
-                Spacer(Modifier.height(8.dp))
-                AmountField(
-                    "Section 80D (max ₹25,000)", state.d80d, { state.d80d = it },
-                    maxValue = max80D
-                )
-                Spacer(Modifier.height(8.dp))
-                AmountField(
-                    "NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it },
-                    maxValue = max80CCD1B
-                )
-                Spacer(Modifier.height(8.dp))
-                AmountField(
-                    "Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it },
-                    maxValue = maxHomeLoan
-                )
-                Spacer(Modifier.height(8.dp))
-                AmountField(
-                    "HRA exemption", state.dHra, { state.dHra = it },
-                    supporting = if (salaryHra > 0.0)
-                        "Cannot exceed HRA received (${formatInr(salaryHra)})"
-                    else
-                        "Capped at actual HRA received once you enter CTC",
-                    maxValue = maxHra
-                )
-                Spacer(Modifier.height(8.dp))
-                AmountField(
-                    "Other deductions (80E, 80G, 80TTA...)", state.dOther,
-                    { state.dOther = it },
-                    maxValue = InputLimits.MAX_ANNUAL_AMOUNT
+        ExpandableSectionCard(
+            title = "Deductions",
+            subtitle = if (state.regime == Regime.OLD) {
+                "Old-regime deductions · tap to open"
+            } else {
+                "New Regime · Old-regime deductions don't apply"
+            }
+        ) {
+            AnimatedVisibility(visible = state.regime == Regime.OLD) {
+                Column {
+                    AmountField(
+                        label = "Section 80C (excluding employee PF)",
+                        value = state.d80c,
+                        onValueChange = { state.d80c = it },
+                        supporting = "PPF, ELSS, life insurance… Employee PF " +
+                            "${formatInr(employeePf)} is added automatically; 80C total is " +
+                            "capped at ₹1,50,000 (max entry ${formatInr(max80C)})",
+                        maxValue = max80C
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "Section 80D (max ₹25,000)", state.d80d, { state.d80d = it },
+                        maxValue = max80D
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it },
+                        maxValue = max80CCD1B
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it },
+                        maxValue = maxHomeLoan
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "HRA exemption", state.dHra, { state.dHra = it },
+                        supporting = if (salaryHra > 0.0)
+                            "Cannot exceed HRA received (${formatInr(salaryHra)})"
+                        else
+                            "Capped at actual HRA received once you enter CTC",
+                        maxValue = maxHra
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    AmountField(
+                        "Other deductions (80E, 80G, 80TTA...)", state.dOther,
+                        { state.dOther = it },
+                        maxValue = InputLimits.MAX_ANNUAL_AMOUNT
+                    )
+                }
+            }
+            AnimatedVisibility(visible = state.regime == Regime.NEW) {
+                Text(
+                    "No itemised deductions under the New Regime — only the standard " +
+                        "deduction is applied automatically. Old-regime fields (80C, 80D, " +
+                        "NPS 80CCD(1B), home-loan interest, HRA exemption) are hidden and " +
+                        "not used in the calculation. Switch to Old Regime to enter them.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        } else {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "No itemised deductions under the New Regime — the standard deduction is " +
-                    "applied automatically. Switch to Old Regime to enter 80C, 80D, NPS " +
-                    "80CCD(1B), home-loan interest or HRA exemption.",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

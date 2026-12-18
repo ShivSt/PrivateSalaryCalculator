@@ -51,9 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Employee PF is always deducted in full from take-home even above ₹1.5L; only the
   combined 80C eligibility (employee PF + manual 80C) is capped at ₹1.5L, and the UI
   reports the applied/capped 80C clearly.
-- Compare tab deductions are regime-aware: the Old-regime deduction card is hidden on
-  New Regime behind an explanatory note, hidden entries stay in memory only, and stale
-  Old-regime values are never passed to New-regime calculations.
+- Compare tab deductions are regime-aware: the deductions card stays visible for both
+  regimes, Old-only fields are hidden on New Regime behind an explanatory note, hidden
+  entries stay in memory only, and stale Old-regime values are never passed to
+  New-regime calculations.
 - Added unit tests for caps, employer-NPS/80C/PF limits, robust salary/tax cross-tab
   parity across the full income matrix (both regimes, Tax tab with and without salaried
   deductions) and Compare-vs-Salary parity.
