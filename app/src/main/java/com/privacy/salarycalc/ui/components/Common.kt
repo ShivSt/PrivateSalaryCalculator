@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.R
 import com.privacy.salarycalc.ui.amountToInputText
 import com.privacy.salarycalc.ui.capAmountInput
 import com.privacy.salarycalc.ui.formatAmountInput
@@ -195,6 +197,12 @@ fun ExpandableSectionCard(
     content: ColumnScopeContent
 ) {
     var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
+    val expandedState = stringResource(R.string.state_expanded)
+    val collapsedState = stringResource(R.string.state_collapsed)
+    val expandLabel = stringResource(R.string.action_expand)
+    val collapseLabel = stringResource(R.string.action_collapse)
+    val hapticToggle = rememberHapticClick { expanded = !expanded }
+    val toggleLabel = if (expanded) collapseLabel else expandLabel
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = CardShape,
@@ -205,11 +213,14 @@ fun ExpandableSectionCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { stateDescription = if (expanded) "Expanded" else "Collapsed" }
+                    .semantics {
+                        stateDescription = if (expanded) expandedState else collapsedState
+                    }
                     .clickable(
                         role = Role.Button,
-                        onClickLabel = if (expanded) "Collapse" else "Expand"
-                    ) { expanded = !expanded },
+                        onClickLabel = toggleLabel,
+                        onClick = hapticToggle
+                    ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -229,7 +240,7 @@ fun ExpandableSectionCard(
                 }
                 Icon(
                     imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = toggleLabel,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -360,7 +371,7 @@ fun AmountField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    prefix: String = "₹",
+    prefix: String? = null,
     supporting: String? = null,
     maxValue: Double? = null
 ) {
@@ -368,6 +379,18 @@ fun AmountField(
     var maxWarning by rememberSaveable { mutableStateOf(false) }
     val parsed = value.toAmountOrNull()
     val externallyOverMax = maxValue != null && parsed != null && parsed > maxValue
+    val resolvedPrefix = prefix ?: stringResource(R.string.currency_symbol)
+    val invalidAmountMessage = stringResource(R.string.amount_error_invalid)
+    val maxAmountMessage = if (maxValue != null) {
+        stringResource(R.string.amount_error_max, formatInr(maxValue))
+    } else {
+        ""
+    }
+    val supportingMessage = when {
+        malformed -> invalidAmountMessage
+        maxWarning && maxValue != null -> maxAmountMessage
+        else -> supporting
+    }
 
     // If another input (basic %, regime, age, PF toggle…) lowers the cap below the
     // stored value, clamp the state and surface the warning immediately.
@@ -386,18 +409,15 @@ fun AmountField(
             onValueChange(capped.text)
         },
         label = { Text(label) },
-        prefix = { Text(prefix) },
+        prefix = { Text(resolvedPrefix) },
         singleLine = true,
         isError = malformed || maxWarning,
         shape = TileShape,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        supportingText = when {
-            malformed -> { { Text("Enter a valid amount") } }
-            maxWarning && maxValue != null -> {
-                { Text("Maximum ${formatInr(maxValue)} — value capped") }
-            }
-            supporting != null -> { { Text(supporting) } }
-            else -> null
+        supportingText = if (supportingMessage != null) {
+            { Text(supportingMessage) }
+        } else {
+            null
         },
         modifier = modifier.fillMaxWidth()
     )
@@ -429,6 +449,6 @@ fun LabeledSwitch(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = rememberHapticChange(onCheckedChange))
     }
 }

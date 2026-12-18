@@ -21,8 +21,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.R
 import com.privacy.salarycalc.logic.InputLimits
 import com.privacy.salarycalc.logic.SalaryCalculator
 import com.privacy.salarycalc.model.AgeBand
@@ -40,6 +43,7 @@ import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
 import com.privacy.salarycalc.ui.components.StatTile
 import com.privacy.salarycalc.ui.components.SummaryActions
+import com.privacy.salarycalc.ui.displayLabel
 import com.privacy.salarycalc.ui.formatDecimal
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.CalculatorProjections
@@ -48,11 +52,11 @@ import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
 import com.privacy.salarycalc.ui.toAmount
 import com.privacy.salarycalc.ui.toAmountOrNull
 
-private val ctcPresets = listOf(
-    "₹12L" to 1_200_000.0,
-    "₹20L" to 2_000_000.0,
-    "₹30L" to 3_000_000.0,
-    "₹50L" to 5_000_000.0
+private val ctcPresets: List<Pair<Int, Double>> = listOf(
+    R.string.salary_preset_12l to 1_200_000.0,
+    R.string.salary_preset_20l to 2_000_000.0,
+    R.string.salary_preset_30l to 3_000_000.0,
+    R.string.salary_preset_50l to 5_000_000.0
 )
 
 @Composable
@@ -71,27 +75,36 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     val maxHraExemption = CalculatorProjections.hraExemptionInputCap(state)
     val maxAmount = InputLimits.MAX_ANNUAL_AMOUNT
     val hasCtc = inputs.annualCtc > 0
-    val summary = remember(inputs, result) { buildSalarySummary(inputs, result) }
+    val context = LocalContext.current
+    val summary = remember(context, inputs, result) {
+        buildSalarySummary(context, inputs, result)
+    }
     val moneyColors = LocalSalaryCalcColors.current
     // Issue #24: switch the structure/deductions cards between annual and monthly figures.
     var monthlyView by rememberSaveable { mutableStateOf(false) }
     val periodDivisor = if (monthlyView) 12.0 else 1.0
-    val periodLabel = if (monthlyView) "monthly" else "annual"
+    val periodLabel = stringResource(
+        if (monthlyView) R.string.period_monthly else R.string.period_annual
+    )
+    val metroLabel = stringResource(
+        if (state.metro) R.string.salary_metro else R.string.salary_non_metro
+    )
+    val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
 
     AdaptiveTwoPane(
         modifier = modifier,
         inputs = {
-            SectionCard(title = "Your CTC") {
+            SectionCard(title = stringResource(R.string.your_ctc_title)) {
                 AmountField(
-                    label = "Annual CTC (Cost to Company)",
+                    label = stringResource(R.string.salary_ctc_label),
                     value = state.ctc,
                     onValueChange = { state.ctc = it },
-                    supporting = "Enter your total annual package",
+                    supporting = stringResource(R.string.salary_ctc_supporting),
                     maxValue = maxAmount
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Quick CTC presets",
+                    stringResource(R.string.salary_quick_presets),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -102,19 +115,19 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         state.ctc.toAmountOrNull() == amount
                     },
                     onSelected = { (_, amount) -> state.ctc = amount.toLong().toString() },
-                    label = { it.first }
+                    label = { stringResource(it.first) }
                 )
                 Spacer(Modifier.height(14.dp))
                 DropdownSelector(
-                    label = "Financial year",
+                    label = stringResource(R.string.label_financial_year),
                     options = FinancialYear.entries,
                     selected = state.fy,
                     onSelected = { state.fy = it },
-                    optionLabel = { "FY ${it.label}" }
+                    optionLabel = { stringResource(R.string.fy_option_short, it.label) }
                 )
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    "Tax regime",
+                    stringResource(R.string.label_tax_regime),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -123,13 +136,13 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     options = listOf(Regime.NEW, Regime.OLD),
                     selected = state.regime,
                     onSelected = { state.regime = it },
-                    label = { it.label }
+                    label = { it.displayLabel() }
                 )
                 AnimatedVisibility(visible = state.regime == Regime.OLD) {
                     Column {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Age group",
+                            stringResource(R.string.label_age_group),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -138,18 +151,22 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             options = AgeBand.entries,
                             selected = state.ageBand,
                             onSelected = { state.ageBand = it },
-                            label = { it.label }
+                            label = { it.displayLabel() }
                         )
                     }
                 }
             }
 
             ExpandableSectionCard(
-                title = "Assumptions",
-                subtitle = "Basic ${state.basicPercent.toInt()}%, ${if (state.metro) "metro" else "non-metro"} · tap to adjust"
+                title = stringResource(R.string.salary_assumptions_title),
+                subtitle = stringResource(
+                    R.string.salary_assumptions_subtitle,
+                    state.basicPercent.toInt(),
+                    metroLabel
+                )
             ) {
                 Text(
-                    "Basic salary: ${state.basicPercent.toInt()}% of CTC",
+                    stringResource(R.string.salary_basic_percent, state.basicPercent.toInt()),
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Slider(
@@ -159,104 +176,128 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     steps = 5
                 )
                 LabeledSwitch(
-                    label = "Metro city",
-                    description = "HRA is 50% of basic (metro) vs 40% (non-metro)",
+                    label = stringResource(R.string.label_metro_city),
+                    description = stringResource(R.string.desc_metro_hra),
                     checked = state.metro,
                     onCheckedChange = { state.metro = it }
                 )
                 LabeledSwitch(
-                    label = "Cap PF at ₹15,000 basic",
-                    description = "Statutory minimum ₹1,800/month instead of 12% of full basic",
+                    label = stringResource(R.string.salary_pf_cap_label),
+                    description = stringResource(R.string.salary_pf_cap_desc),
                     checked = state.pfCapped,
                     onCheckedChange = { state.pfCapped = it }
                 )
                 LabeledSwitch(
-                    label = "Include gratuity in CTC",
-                    description = "4.81% of basic",
+                    label = stringResource(R.string.salary_gratuity_label),
+                    description = stringResource(R.string.salary_gratuity_desc),
                     checked = state.gratuity,
                     onCheckedChange = { state.gratuity = it }
                 )
                 Spacer(Modifier.height(8.dp))
                 AmountField(
-                    label = "Professional tax (annual)",
+                    label = stringResource(R.string.professional_tax_annual_label),
                     value = state.proTax,
                     onValueChange = { state.proTax = it },
-                    supporting = "State-specific, often ₹2,400/year (max ₹2,500). Deductible from taxable salary.",
+                    supporting = stringResource(R.string.professional_tax_supporting),
                     maxValue = InputLimits.PROFESSIONAL_TAX_MAX
                 )
             }
 
-            ExpandableSectionCard(title = "Deductions", initiallyExpanded = true) {
+            ExpandableSectionCard(
+                title = stringResource(R.string.deductions_title),
+                initiallyExpanded = true
+            ) {
                 AmountField(
-                    label = "Employer NPS 80CCD(2) (annual)",
+                    label = stringResource(R.string.salary_employer_nps_label),
                     value = state.employerNps,
                     onValueChange = { state.employerNps = it },
-                    supporting = "Opt-in employer NPS — part of CTC, tax-free up to " +
-                        (if (state.regime == Regime.NEW) "14%" else "10%") +
-                        " of basic (max ${formatInr(maxEmployerNps)})",
+                    supporting = stringResource(
+                        R.string.salary_employer_nps_supporting,
+                        employerNpsRatePercent,
+                        formatInr(maxEmployerNps)
+                    ),
                     maxValue = maxEmployerNps
                 )
                 AnimatedVisibility(visible = state.regime == Regime.OLD) {
                     Column {
                         Spacer(Modifier.height(10.dp))
                         AmountField(
-                            label = if (state.pfIn80c) "Section 80C (excluding employee PF)"
-                            else "Section 80C (max ₹1,50,000)",
+                            label = stringResource(
+                                if (state.pfIn80c) R.string.label_80c_excluding_pf
+                                else R.string.label_80c_max
+                            ),
                             value = state.d80c,
                             onValueChange = { state.d80c = it },
-                            supporting = if (state.pfIn80c)
-                                "PPF, ELSS, life insurance, tuition, home-loan principal. " +
-                                    "Employee PF ${formatInr(result.employeePf)} is added automatically; " +
-                                    "80C total is capped at ₹1,50,000 (max entry ${formatInr(max80C)})"
-                            else
-                                "Enter your total eligible 80C (max ₹1,50,000)",
+                            supporting = if (state.pfIn80c) {
+                                stringResource(
+                                    R.string.supporting_80c_with_pf,
+                                    formatInr(result.employeePf),
+                                    formatInr(max80C)
+                                )
+                            } else {
+                                stringResource(R.string.supporting_80c_plain)
+                            },
                             maxValue = max80C
                         )
                         Spacer(Modifier.height(4.dp))
                         LabeledSwitch(
-                            label = "Include employee PF in 80C",
-                            description = "Adds ${formatInr(result.employeePf)} employee PF; 80C total is capped at ₹1,50,000",
+                            label = stringResource(R.string.label_pf_in_80c),
+                            description = stringResource(
+                                R.string.desc_pf_in_80c_salary,
+                                formatInr(result.employeePf)
+                            ),
                             checked = state.pfIn80c,
                             onCheckedChange = { state.pfIn80c = it }
                         )
                         Spacer(Modifier.height(8.dp))
-                        val cap80DLabel = if (state.ageBand == AgeBand.BELOW_60) "₹25,000" else "₹50,000"
                         AmountField(
-                            label = "Section 80D (health insurance, max $cap80DLabel)",
+                            label = stringResource(R.string.label_80d, formatInr(max80D)),
                             value = state.d80d,
                             onValueChange = { state.d80d = it },
-                            supporting = "For self, spouse and children only. Parents' premiums have a separate cap and aren't included in this estimate.",
+                            supporting = stringResource(R.string.supporting_80d),
                             maxValue = max80D
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            "NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it },
+                            stringResource(R.string.label_nps_80ccd1b),
+                            state.dNps1b,
+                            { state.dNps1b = it },
                             maxValue = max80CCD1B
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            "Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it },
+                            stringResource(R.string.label_home_loan_interest),
+                            state.dHome,
+                            { state.dHome = it },
                             maxValue = maxHomeLoan
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            "HRA exemption", state.dHra, { state.dHra = it },
-                            supporting = if (result.hra > 0.0)
-                                "Cannot exceed HRA received (${formatInr(result.hra)})"
-                            else
-                                "Capped at actual HRA received once you enter CTC",
+                            stringResource(R.string.label_hra_exemption),
+                            state.dHra,
+                            { state.dHra = it },
+                            supporting = if (result.hra > 0.0) {
+                                stringResource(
+                                    R.string.supporting_hra_with_hra,
+                                    formatInr(result.hra)
+                                )
+                            } else {
+                                stringResource(R.string.supporting_hra_unknown_salary)
+                            },
                             maxValue = maxHraExemption
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            "Other deductions (80E, 80G, 80TTA...)", state.dOther, { state.dOther = it },
+                            stringResource(R.string.label_other_deductions_salary),
+                            state.dOther,
+                            { state.dOther = it },
                             maxValue = maxAmount
                         )
                     }
                 }
                 AnimatedVisibility(visible = state.regime == Regime.NEW) {
                     Text(
-                        "Under the New Regime, only employer NPS 80CCD(2) is deductible.",
+                        stringResource(R.string.salary_new_regime_note),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp)
@@ -269,23 +310,21 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                 if (result.structureClamped) {
                     // Basic + HRA don't fit in the cash gross: block the breakdown instead of
                     // showing an invalid structure with a negative special allowance.
-                    SectionCard(title = "This salary split doesn't fit") {
+                    SectionCard(title = stringResource(R.string.salary_structure_clamped_title)) {
                         Text(
-                            "Basic salary plus HRA is more than the cash salary left after " +
-                                "employer PF, gratuity and employer NPS. Lower the basic % or " +
-                                "reduce gratuity / employer NPS to see a valid breakdown.",
+                            stringResource(R.string.salary_structure_clamped_body),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         StatTile(
-                            label = "MONTHLY TAKE-HOME",
+                            label = stringResource(R.string.salary_tile_monthly_take_home),
                             value = formatInr(result.monthlyInHand),
                             modifier = Modifier.weight(1f)
                         )
                         StatTile(
-                            label = "ANNUAL IN-HAND",
+                            label = stringResource(R.string.salary_tile_annual_in_hand),
                             value = formatInr(result.annualInHand),
                             modifier = Modifier.weight(1f)
                         )
@@ -302,56 +341,145 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         options = listOf(false, true),
                         selected = monthlyView,
                         onSelected = { monthlyView = it },
-                        label = { if (it) "Monthly breakdown" else "Annual breakdown" }
+                        label = {
+                            stringResource(
+                                if (it) R.string.salary_breakdown_monthly
+                                else R.string.salary_breakdown_annual
+                            )
+                        }
                     )
 
-                    SectionCard(title = "Salary structure ($periodLabel)") {
-                        ResultRow("Cost to Company (CTC)", formatInr(result.annualCtc / periodDivisor), emphasize = true)
-                        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                        ResultRow("Basic salary", formatInr(result.basic / periodDivisor))
-                        ResultRow("HRA", formatInr(result.hra / periodDivisor))
-                        ResultRow("Special allowance", formatInr(result.specialAllowance / periodDivisor))
-                        ResultRow("Employer PF", formatInr(result.employerPf / periodDivisor))
-                        ResultRow("Gratuity", formatInr(result.gratuity / periodDivisor))
-                        if (result.employerNps > 0) ResultRow("Employer NPS 80CCD(2)", formatInr(result.employerNps / periodDivisor))
-                        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                        ResultRow("Gross salary", formatInr(result.grossSalary / periodDivisor), emphasize = true, valueColor = moneyColors.positive)
+                    SectionCard(
+                        title = stringResource(R.string.salary_structure_title, periodLabel)
+                    ) {
+                        ResultRow(
+                            stringResource(R.string.salary_ctc_row),
+                            formatInr(result.annualCtc / periodDivisor),
+                            emphasize = true
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_basic_row),
+                            formatInr(result.basic / periodDivisor)
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_hra_row),
+                            formatInr(result.hra / periodDivisor)
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_special_allowance_row),
+                            formatInr(result.specialAllowance / periodDivisor)
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_employer_pf_row),
+                            formatInr(result.employerPf / periodDivisor)
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_gratuity_row),
+                            formatInr(result.gratuity / periodDivisor)
+                        )
+                        if (result.employerNps > 0) {
+                            ResultRow(
+                                stringResource(R.string.salary_employer_nps_row),
+                                formatInr(result.employerNps / periodDivisor)
+                            )
+                        }
+                        HorizontalDivider(
+                            Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_gross_row),
+                            formatInr(result.grossSalary / periodDivisor),
+                            emphasize = true,
+                            valueColor = moneyColors.positive
+                        )
                     }
 
-                    SectionCard(title = "Deductions ($periodLabel)") {
-                        ResultRow("Employee PF", "- " + formatInr(result.employeePf / periodDivisor), valueColor = moneyColors.deduction)
-                        ResultRow("Professional tax", "- " + formatInr(result.professionalTax / periodDivisor), valueColor = moneyColors.deduction)
-                        ResultRow("Income tax (TDS)", "- " + formatInr(result.incomeTax / periodDivisor), valueColor = MaterialTheme.colorScheme.error)
-                        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                        ResultRow("Total deductions", "- " + formatInr(result.totalDeductions / periodDivisor), emphasize = true, valueColor = moneyColors.deduction)
+                    SectionCard(
+                        title = stringResource(
+                            R.string.salary_deductions_period_title,
+                            periodLabel
+                        )
+                    ) {
+                        ResultRow(
+                            stringResource(R.string.salary_employee_pf_row),
+                            stringResource(
+                                R.string.value_negative,
+                                formatInr(result.employeePf / periodDivisor)
+                            ),
+                            valueColor = moneyColors.deduction
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_pro_tax_row),
+                            stringResource(
+                                R.string.value_negative,
+                                formatInr(result.professionalTax / periodDivisor)
+                            ),
+                            valueColor = moneyColors.deduction
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_tds_row),
+                            stringResource(
+                                R.string.value_negative,
+                                formatInr(result.incomeTax / periodDivisor)
+                            ),
+                            valueColor = MaterialTheme.colorScheme.error
+                        )
+                        HorizontalDivider(
+                            Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_total_deductions_row),
+                            stringResource(
+                                R.string.value_negative,
+                                formatInr(result.totalDeductions / periodDivisor)
+                            ),
+                            emphasize = true,
+                            valueColor = moneyColors.deduction
+                        )
                     }
 
                     if (state.regime == Regime.OLD || result.employerNps > 0.0) {
-                        SectionCard(title = "Tax deductions ($periodLabel)") {
+                        SectionCard(
+                            title = stringResource(
+                                R.string.salary_tax_deductions_period_title,
+                                periodLabel
+                            )
+                        ) {
                             if (result.employerNps > 0.0) {
                                 ResultRow(
-                                    "Employer NPS 80CCD(2) applied",
+                                    stringResource(R.string.salary_nps_applied_row),
                                     formatInr(result.nps80CCD2Applied / periodDivisor)
                                 )
                                 if (result.employerNps > result.nps80CCD2Applied) {
                                     ResultRow(
-                                        "Employer NPS above cap (taxable)",
-                                        formatInr((result.employerNps - result.nps80CCD2Applied) / periodDivisor),
+                                        stringResource(R.string.salary_nps_above_cap_row),
+                                        formatInr(
+                                            (result.employerNps - result.nps80CCD2Applied) /
+                                                periodDivisor
+                                        ),
                                         valueColor = MaterialTheme.colorScheme.error
                                     )
                                 }
                             }
                             if (state.regime == Regime.OLD) {
                                 ResultRow(
-                                    "Section 80C applied (capped)",
+                                    stringResource(R.string.salary_80c_applied_row),
                                     formatInr(result.tax.section80CApplied / periodDivisor)
                                 )
                                 if (state.pfIn80c && result.employeePf > 0.0) {
                                     ResultRow(
-                                        "Employee PF counted toward 80C",
+                                        stringResource(R.string.salary_pf_counted_row),
                                         formatInr(
-                                            minOf(result.employeePf, InputLimits.section80CCap(state.fy)) /
-                                                periodDivisor
+                                            minOf(
+                                                result.employeePf,
+                                                InputLimits.section80CCap(state.fy)
+                                            ) / periodDivisor
                                         )
                                     )
                                 }
@@ -359,51 +487,85 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         }
                     }
 
-                    SectionCard(title = "Take-home") {
-                        ResultRow("Annual in-hand", formatInr(result.annualInHand), emphasize = true, valueColor = moneyColors.positive)
-                        ResultRow("Monthly in-hand", formatInr(result.monthlyInHand), emphasize = true, valueColor = moneyColors.positive)
+                    SectionCard(title = stringResource(R.string.salary_take_home_title)) {
+                        ResultRow(
+                            stringResource(R.string.salary_annual_in_hand_row),
+                            formatInr(result.annualInHand),
+                            emphasize = true,
+                            valueColor = moneyColors.positive
+                        )
+                        ResultRow(
+                            stringResource(R.string.salary_monthly_in_hand_row),
+                            formatInr(result.monthlyInHand),
+                            emphasize = true,
+                            valueColor = moneyColors.positive
+                        )
                         Spacer(Modifier.height(8.dp))
+                        val noteParts = mutableListOf<String>()
+                        noteParts.add(
+                            stringResource(
+                                R.string.salary_take_home_note_base,
+                                state.regime.displayLabel(),
+                                state.fy.label,
+                                formatDecimal(result.tax.effectiveRate)
+                            )
+                        )
+                        if (result.employerNps > 0.0) {
+                            noteParts.add(
+                                stringResource(
+                                    R.string.salary_take_home_note_nps_applied,
+                                    formatInr(result.nps80CCD2Applied)
+                                )
+                            )
+                            val excess = result.employerNps - result.nps80CCD2Applied
+                            if (excess > 0.0) {
+                                noteParts.add(
+                                    stringResource(
+                                        R.string.salary_take_home_note_nps_excess,
+                                        formatInr(excess)
+                                    )
+                                )
+                            }
+                        }
+                        if (state.regime == Regime.OLD) {
+                            val cap80C = InputLimits.section80CCap(state.fy)
+                            if (state.pfIn80c && result.employeePf > 0.0) {
+                                noteParts.add(
+                                    stringResource(
+                                        R.string.salary_take_home_note_pf80c,
+                                        formatInr(result.employeePf),
+                                        formatInr(result.tax.section80CApplied),
+                                        formatInr(cap80C)
+                                    )
+                                )
+                            } else if (result.tax.section80CApplied > 0.0) {
+                                noteParts.add(
+                                    stringResource(
+                                        R.string.salary_take_home_note_80c,
+                                        formatInr(result.tax.section80CApplied),
+                                        formatInr(cap80C)
+                                    )
+                                )
+                            }
+                        }
                         Text(
-                            buildString {
-                                append("Income tax under the ${state.regime.label} for FY ${state.fy.label}. ")
-                                append("Effective tax rate on gross: ${formatDecimal(result.tax.effectiveRate)}%.")
-                                if (result.employerNps > 0.0) {
-                                    append(" Employer NPS deduction applied: ${formatInr(result.nps80CCD2Applied)}.")
-                                    val excess = result.employerNps - result.nps80CCD2Applied
-                                    if (excess > 0.0) {
-                                        append(" ${formatInr(excess)} above the cap is taxable.")
-                                    }
-                                }
-                                if (state.regime == Regime.OLD) {
-                                    val cap80C = InputLimits.section80CCap(state.fy)
-                                    if (state.pfIn80c && result.employeePf > 0.0) {
-                                        append(
-                                            " Employee PF of ${formatInr(result.employeePf)} is counted toward " +
-                                                "80C; 80C deduction applied: ${formatInr(result.tax.section80CApplied)} " +
-                                                "(capped at ${formatInr(cap80C)})."
-                                        )
-                                    } else if (result.tax.section80CApplied > 0.0) {
-                                        append(
-                                            " Section 80C deduction applied: " +
-                                                "${formatInr(result.tax.section80CApplied)} " +
-                                                "(capped at ${formatInr(cap80C)})."
-                                        )
-                                    }
-                                }
-                            },
+                            noteParts.joinToString(" "),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    SectionCard(title = "Share estimate") {
+                    SectionCard(title = stringResource(R.string.salary_share_estimate_title)) {
                         SummaryActions(summary = summary)
                     }
                 }
             } else {
-                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.fillMaxWidth().padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
-                        "Enter your annual CTC to see the full breakdown.",
+                        stringResource(R.string.salary_empty_prompt),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -426,27 +588,54 @@ private fun RegimeCheckCard(
     otherRegime: Regime,
     otherTax: Double
 ) {
-    val otherName = if (otherRegime == Regime.NEW) "New regime" else "Old regime"
-    val (headline, detail) = when {
+    val selectedName = selectedRegime.displayLabel()
+    val otherDisplayName = otherRegime.displayLabel()
+    val otherName = stringResource(
+        if (otherRegime == Regime.NEW) R.string.regime_new_lower
+        else R.string.regime_old_lower
+    )
+    val headline: String
+    val detail: String
+    when {
         otherTax < selectedTax -> {
-            "$otherName would save ${formatInr(selectedTax - otherTax)}/year" to
-                "Switching from ${selectedRegime.label} to ${otherRegime.label} lowers your estimated annual tax."
+            headline = stringResource(
+                R.string.salary_regime_save,
+                otherName,
+                formatInr(selectedTax - otherTax)
+            )
+            detail = stringResource(
+                R.string.salary_regime_switch_detail,
+                selectedName,
+                otherDisplayName
+            )
         }
         otherTax > selectedTax -> {
-            "You're on the cheaper regime" to
-                "$otherName would cost ${formatInr(otherTax - selectedTax)}/year more."
+            headline = stringResource(R.string.salary_regime_cheaper)
+            detail = stringResource(
+                R.string.salary_regime_cost_more,
+                otherName,
+                formatInr(otherTax - selectedTax)
+            )
         }
         else -> {
-            "Both regimes cost the same" to
-                "There's no estimated tax difference with the inputs entered."
+            headline = stringResource(R.string.salary_regime_same)
+            detail = stringResource(R.string.salary_regime_same_detail)
         }
     }
-    val note = "Old-regime comparison uses the deductions currently entered" +
-        if (selectedRegime == Regime.NEW) ". Switch to Old Regime to add or change them." else "."
+    val note = stringResource(
+        if (selectedRegime == Regime.NEW) R.string.salary_regime_note_new
+        else R.string.salary_regime_note_old
+    )
 
-    SectionCard(title = "Regime check") {
-        ResultRow("${selectedRegime.label} (selected)", formatInr(selectedTax))
-        ResultRow("${otherRegime.label} (comparison)", formatInr(otherTax))
+    SectionCard(title = stringResource(R.string.salary_regime_check_title)) {
+        ResultRow(
+            stringResource(R.string.salary_regime_selected, selectedName),
+            formatInr(selectedTax)
+        )
+        ResultRow(
+            stringResource(R.string.salary_regime_comparison, otherDisplayName),
+            formatInr(otherTax)
+        )
         Spacer(Modifier.height(6.dp))
         Text(
             text = headline,

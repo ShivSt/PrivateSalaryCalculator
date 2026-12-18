@@ -34,7 +34,7 @@ fun <T> ChipChooser(
     options: List<T>,
     selected: T?,
     onSelected: (T) -> Unit,
-    label: (T) -> String,
+    label: @Composable (T) -> String,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -42,9 +42,10 @@ fun <T> ChipChooser(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { option ->
+            val hapticSelect = rememberHapticClick { onSelected(option) }
             FilterChip(
                 selected = option == selected,
-                onClick = { onSelected(option) },
+                onClick = hapticSelect,
                 label = { Text(label(option)) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -67,14 +68,15 @@ fun <T> SegmentedSelector(
     options: List<T>,
     selected: T,
     onSelected: (T) -> Unit,
-    label: (T) -> String,
+    label: @Composable (T) -> String,
     modifier: Modifier = Modifier
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
+            val hapticSelect = rememberHapticClick { onSelected(option) }
             SegmentedButton(
                 selected = option == selected,
-                onClick = { onSelected(option) },
+                onClick = hapticSelect,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = MaterialTheme.colorScheme.primary,
@@ -95,13 +97,14 @@ fun <T> DropdownSelector(
     options: List<T>,
     selected: T,
     onSelected: (T) -> Unit,
-    optionLabel: (T) -> String,
+    optionLabel: @Composable (T) -> String,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val hapticExpandedChange = rememberHapticChange { value: Boolean -> expanded = value }
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { expanded = it },
+        onExpandedChange = hapticExpandedChange,
         modifier = modifier
     ) {
         OutlinedTextField(
@@ -117,12 +120,13 @@ fun <T> DropdownSelector(
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
+                val hapticSelect = rememberHapticClick {
+                    onSelected(option)
+                    expanded = false
+                }
                 DropdownMenuItem(
                     text = { Text(optionLabel(option)) },
-                    onClick = {
-                        onSelected(option)
-                        expanded = false
-                    }
+                    onClick = hapticSelect
                 )
             }
         }

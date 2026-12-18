@@ -28,7 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.R
 
 /**
  * User-initiated copy/share controls for an estimate. Nothing leaves the app until one of
@@ -42,43 +44,54 @@ fun SummaryActions(
 ) {
     val context = LocalContext.current
     var copied by remember(summary) { mutableStateOf(false) }
+    val copyLabel = stringResource(
+        if (copied) R.string.summary_copied_button else R.string.summary_copy_button
+    )
+    val shareLabel = stringResource(R.string.summary_share_button)
+    val privacyNote = stringResource(
+        if (copied) R.string.summary_copied_note else R.string.summary_privacy_note
+    )
+    val copyTooltip = stringResource(R.string.tooltip_copy_summary)
+    val shareTooltip = stringResource(R.string.tooltip_share_summary)
+    val hapticCopy = rememberHapticClick {
+        copySummary(context, summary)
+        copied = true
+    }
+    val hapticShare = rememberHapticClick { shareSummary(context, summary) }
+
     Column(modifier = modifier.fillMaxWidth()) {
-        OutlinedButton(
-            onClick = {
-                copySummary(context, summary)
-                copied = true
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(
-                imageVector = Icons.Filled.ContentCopy,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(if (copied) "Copied to clipboard" else "Copy summary")
+        WithTooltip(tooltip = copyTooltip, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = hapticCopy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ContentCopy,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(copyLabel)
+            }
         }
         Spacer(Modifier.height(8.dp))
-        Button(
-            onClick = { shareSummary(context, summary) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Share,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text("Share summary")
+        WithTooltip(tooltip = shareTooltip, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = hapticShare,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Share,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(shareLabel)
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            text = if (copied) {
-                "Copied. Your figures leave the app only because you chose to copy them."
-            } else {
-                "Nothing is shared automatically — your figures leave the app only when " +
-                    "you choose Copy or Share."
-            },
+            text = privacyNote,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -88,7 +101,7 @@ fun SummaryActions(
 private fun copySummary(context: Context, text: String) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         ?: return
-    val clip = ClipData.newPlainText("Salary estimate", text)
+    val clip = ClipData.newPlainText(context.getString(R.string.summary_clip_label), text)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         // Keep salary figures out of the Android 13+ clipboard preview.
         clip.description.extras = PersistableBundle().apply {
@@ -101,8 +114,10 @@ private fun copySummary(context: Context, text: String) {
 private fun shareSummary(context: Context, text: String) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "Salary estimate")
+        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.summary_clip_label))
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(send, "Share salary estimate"))
+    context.startActivity(
+        Intent.createChooser(send, context.getString(R.string.summary_share_chooser_title))
+    )
 }

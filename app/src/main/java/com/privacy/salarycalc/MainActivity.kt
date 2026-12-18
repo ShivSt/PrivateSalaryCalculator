@@ -6,6 +6,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -21,7 +22,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -40,7 +40,11 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import com.privacy.salarycalc.settings.SettingsStore
+import com.privacy.salarycalc.ui.components.TooltipIconButton
+import com.privacy.salarycalc.ui.components.rememberHapticClick
+import com.privacy.salarycalc.ui.displayLabel
 import com.privacy.salarycalc.ui.screens.AboutScreen
 import com.privacy.salarycalc.ui.screens.CompareScreen
 import com.privacy.salarycalc.ui.screens.SalaryScreen
@@ -130,7 +134,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Tab(val title: String, val icon: ImageVector)
+private data class Tab(@StringRes val titleRes: Int, val icon: ImageVector)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,10 +148,10 @@ private fun AppScaffold(
 ) {
     val tabs = remember {
         listOf(
-            Tab("Salary", Icons.Filled.AccountBalanceWallet),
-            Tab("Income Tax", Icons.AutoMirrored.Filled.ReceiptLong),
-            Tab("Compare", Icons.Filled.CompareArrows),
-            Tab("More", Icons.Filled.Shield)
+            Tab(R.string.tab_salary, Icons.Filled.AccountBalanceWallet),
+            Tab(R.string.tab_tax, Icons.AutoMirrored.Filled.ReceiptLong),
+            Tab(R.string.tab_compare, Icons.Filled.CompareArrows),
+            Tab(R.string.tab_more, Icons.Filled.Shield)
         )
     }
     var selected by rememberSaveable { mutableIntStateOf(0) }
@@ -155,11 +159,12 @@ private fun AppScaffold(
     val calculatorState = rememberCalculatorState()
     // Keeps each tab's rememberSaveable UI state (scroll position, expanded cards) per tab.
     val tabStateHolder = rememberSaveableStateHolder()
+    val resetLabel = stringResource(R.string.tooltip_reset_inputs)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(tabs[selected].title) },
+                title = { Text(stringResource(tabs[selected].titleRes)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -167,12 +172,12 @@ private fun AppScaffold(
                 ),
                 actions = {
                     if (selected == 0 || selected == 1) {
-                        IconButton(onClick = { calculatorState.reset() }) {
-                            Icon(
-                                imageVector = Icons.Filled.RestartAlt,
-                                contentDescription = "Reset all calculator inputs"
-                            )
-                        }
+                        TooltipIconButton(
+                            tooltip = resetLabel,
+                            icon = Icons.Filled.RestartAlt,
+                            contentDescription = resetLabel,
+                            onClick = { calculatorState.reset() }
+                        )
                     }
                     ThemeMenu(themeMode, onThemeChange)
                 }
@@ -181,11 +186,13 @@ private fun AppScaffold(
         bottomBar = {
             NavigationBar {
                 tabs.forEachIndexed { index, tab ->
+                    val hapticSelect = rememberHapticClick { selected = index }
+                    val title = stringResource(tab.titleRes)
                     NavigationBarItem(
                         selected = selected == index,
-                        onClick = { selected = index },
-                        icon = { Icon(tab.icon, contentDescription = tab.title) },
-                        label = { Text(tab.title) }
+                        onClick = hapticSelect,
+                        icon = { Icon(tab.icon, contentDescription = title) },
+                        label = { Text(title) }
                     )
                 }
             }
@@ -219,17 +226,22 @@ private fun ThemeMenu(themeMode: ThemeMode, onThemeChange: (ThemeMode) -> Unit) 
         ThemeMode.LIGHT -> Icons.Filled.LightMode
         ThemeMode.DARK -> Icons.Filled.DarkMode
     }
-    IconButton(onClick = { expanded = true }) {
-        Icon(icon, contentDescription = "Change theme")
-    }
+    val themeLabel = stringResource(R.string.tooltip_change_theme)
+    TooltipIconButton(
+        tooltip = themeLabel,
+        icon = icon,
+        contentDescription = themeLabel,
+        onClick = { expanded = true }
+    )
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         ThemeMode.entries.forEach { mode ->
+            val hapticSelect = rememberHapticClick {
+                onThemeChange(mode)
+                expanded = false
+            }
             DropdownMenuItem(
-                text = { Text(mode.label) },
-                onClick = {
-                    onThemeChange(mode)
-                    expanded = false
-                }
+                text = { Text(mode.displayLabel()) },
+                onClick = hapticSelect
             )
         }
     }

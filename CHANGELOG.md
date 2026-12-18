@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#42).
 - Unit tests for calculator edge cases, surcharge marginal-relief boundaries, old-regime
   deductions, tax-config invariants and formatting (#29, #30, #31, #32).
+- Haptic feedback on buttons, tabs, switches, expandable cards and option choosers via
+  Compose's `LocalHapticFeedback`, with no new permissions (#63).
+- Material 3 tooltips on icon-only and summary action buttons, including the theme menu
+  and reset controls, while preserving accessibility content descriptions (#64).
 
 ### Changed
 - Rate percentages use explicit `en-IN` locale formatting instead of the device locale
@@ -58,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added unit tests for caps, employer-NPS/80C/PF limits, robust salary/tax cross-tab
   parity across the full income matrix (both regimes, Tax tab with and without salaried
   deductions) and Compare-vs-Salary parity.
+- Moved user-facing UI, chooser, tooltip and summary strings into
+  `app/src/main/res/values/strings.xml` via `stringResource` and `context.getString`, ready
+  for future translations (#65).
 
 ### Removed
 - Unused formatting helpers `formatPlain` and `formatInrShort` (#17).

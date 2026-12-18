@@ -170,20 +170,36 @@ class OfferComparerTest {
 
     @Test
     fun compareScreen_keepsDeductionsCardVisible_hidingOldOnlyFieldsOnNewRegime() {
-        val candidates = listOf(
+        val file = listOf(
             File("../app/src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt"),
-            File("app/src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt")
-        )
-        val file = candidates.firstOrNull { it.exists() }
-            ?: error("CompareScreen.kt not found")
+            File("app/src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt"),
+            File("src/main/java/com/privacy/salarycalc/ui/screens/CompareScreen.kt")
+        ).firstOrNull { it.exists() } ?: error("CompareScreen.kt not found")
         val src = file.readText()
         assertTrue(src.contains("ExpandableSectionCard("))
-        assertTrue(src.contains("title = \"Deductions\""))
+        assertTrue(src.contains("R.string.deductions_title"))
         // Old-regime amount fields are gated inside the card rather than the whole card
         // being hidden on the New Regime.
         assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.OLD)"))
         assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.NEW)"))
-        assertTrue(src.contains("No itemised deductions under the New Regime"))
-        assertTrue(src.contains("Old-regime deductions · tap to open"))
+        assertTrue(src.contains("R.string.compare_new_regime_note"))
+        assertTrue(src.contains("R.string.compare_deductions_subtitle_old"))
+
+        val resources = listOf(
+            File("../app/src/main/res/values/strings.xml"),
+            File("app/src/main/res/values/strings.xml"),
+            File("src/main/res/values/strings.xml")
+        ).firstOrNull { it.exists() } ?: error("strings.xml not found")
+        val strings = resources.readText()
+        assertTrue(
+            strings.contains(
+                "name=\"compare_new_regime_note\">No itemised deductions under the New Regime"
+            )
+        )
+        assertTrue(
+            strings.contains(
+                "name=\"compare_deductions_subtitle_old\">Old-regime deductions · tap to open"
+            )
+        )
     }
 }
