@@ -12,6 +12,49 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - After a release, merge `main` back into `beta` to keep the branches in sync.
 - The checklist below is the current manual release process.
 
+## Version bump policy
+
+The bump rule is implemented in [`scripts/release_version.py`](../scripts/release_version.py)
+and shared by the automatic (`beta` → `main`) and manual release paths. No GitHub labels
+are required to merge or release.
+
+`app/build.gradle.kts` is the single source of truth for the version:
+
+- `versionName` is a plain `MAJOR.MINOR.PATCH` version with no `v` prefix; the git tag is
+  `vX.Y.Z`.
+- `versionCode` increases by exactly 1 on every release and never changes on ordinary
+  `beta` pushes.
+- The About screen reads `versionName` through `BuildConfig.VERSION_NAME`.
+
+### Automatic release (`beta` → `main`)
+
+1. **Explicit override:** if the release PR body contains a line `Release-As: X.Y.Z`, that
+   exact version is used. It must be greater than the current `versionName`; the `v`
+   prefix is not allowed.
+2. **Otherwise derive the bump from `## [Unreleased]` in `CHANGELOG.md`:**
+   - `### Added`, `### Changed`, `### Deprecated` or `### Removed` → **minor** bump.
+   - only `### Fixed` and/or `### Security` → **patch** bump.
+   - when several headings are present, the highest bump wins (minor over patch).
+3. `### Removed` never triggers a major bump automatically. For a breaking removal, add
+   `Release-As: X.Y.Z` to the release PR or use the manual release path.
+4. If `## [Unreleased]` has no recognized heading, the automatic bump fails instead of
+   guessing.
+
+Examples: `1.1.0` → `1.2.0` (minor), `1.2.0` → `1.2.1` (patch), `1.2.1` → `2.0.0`
+(explicit `Release-As` or manual major).
+
+The bump can be reproduced from `CHANGELOG.md` alone:
+
+```bash
+python3 scripts/release_version.py --bump auto
+```
+
+### Manual release
+
+Manual releases can choose a `patch`, `minor` or `major` bump, or an explicit `X.Y.Z`
+version. Major bumps are only produced by the manual release path or an explicit
+`Release-As` in the release PR.
+
 ## Release checklist
 
 1. Make sure the release PR (or `main` after a manual merge) is green in CI
@@ -20,7 +63,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
    a new version heading with today's date (for example `## [1.2.0] - 2026-12-18`), keep
    the Keep a Changelog categories (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`,
    `Security`), and leave a fresh `## [Unreleased]` section at the top.
-3. Bump the app version in [`app/build.gradle.kts`](../app/build.gradle.kts):
+3. Bump the app version in [`app/build.gradle.kts`](../app/build.gradle.kts) using the
+   version bump policy above:
    - `versionCode`: increment by 1 for every release (never reuse or decrease it).
    - `versionName`: set the new semantic version (for example `1.2.0`).
    - The About screen reads this value from `BuildConfig.VERSION_NAME`, so no separate UI

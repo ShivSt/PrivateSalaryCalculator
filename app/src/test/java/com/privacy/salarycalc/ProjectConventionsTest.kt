@@ -4,7 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68, #69). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -100,6 +100,31 @@ class ProjectConventionsTest {
         assertTrue(
             "workflow should keep the Gradle wrapper lint/build/test job",
             workflow.contains("./gradlew lintDebug assembleDebug testDebugUnitTest")
+        )
+    }
+
+    @Test
+    fun releaseBumpPolicy_isDocumentedAndImplemented() {
+        val docs = repoFile("docs/RELEASING.md").readText()
+        assertTrue(docs.contains("## Version bump policy"))
+        assertTrue(docs.contains("Release-As: X.Y.Z"))
+        assertTrue(docs.contains("### Added"))
+        assertTrue(docs.contains("### Fixed"))
+        assertTrue(docs.contains("No GitHub labels"))
+        assertTrue(docs.contains("never changes on ordinary"))
+        assertTrue(docs.contains("scripts/release_version.py"))
+
+        val script = repoFile("scripts/release_version.py")
+        assertTrue("missing scripts/release_version.py", script.exists())
+        val scriptText = script.readText()
+        assertTrue(scriptText.contains("Release-As"))
+        assertTrue(scriptText.contains("MINOR_HEADINGS"))
+        assertTrue(scriptText.contains("PATCH_HEADINGS"))
+
+        val workflow = repoFile(".github/workflows/android.yml").readText()
+        assertTrue(
+            "Android CI should run the release version bump tests",
+            workflow.contains("python3 -m unittest discover -s scripts")
         )
     }
 
