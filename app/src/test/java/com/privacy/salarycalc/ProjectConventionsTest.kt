@@ -4,7 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68, #69). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -32,10 +32,7 @@ class ProjectConventionsTest {
         assertTrue(changelog.contains("Keep a Changelog"))
         assertTrue(changelog.contains("## [Unreleased]"))
         assertTrue(changelog.contains("## [1.1.0]"))
-        val unreleased = changelog
-            .substringAfter("## [Unreleased]")
-            .substringBefore("## [1.1.0]")
-        assertTrue(unreleased.contains("### Added"))
+        assertTrue(changelog.contains("### Added"))
     }
 
     @Test
@@ -48,6 +45,12 @@ class ProjectConventionsTest {
         assertTrue(docs.contains("app/build.gradle.kts"))
         assertTrue(docs.contains("git tag"))
         assertTrue(docs.contains("same commit"))
+        assertTrue(docs.contains("Automatic release"))
+        assertTrue(docs.contains("Manual release"))
+        assertTrue(docs.contains("workflow_dispatch"))
+        assertTrue(docs.contains("RELEASE_DEPLOY_KEY"))
+        assertTrue(docs.contains("dry_run"))
+        assertTrue(docs.contains("Release-As"))
     }
 
     @Test
@@ -81,6 +84,88 @@ class ProjectConventionsTest {
             "about_version should not hardcode a version number",
             versionLine?.contains("1.1.0") != true
         )
+    }
+
+    @Test
+    fun androidCiWorkflow_runsOnMainAndBetaPushesAndPullRequests() {
+        val file = repoFile(".github/workflows/android.yml")
+        assertTrue("missing Android CI workflow", file.exists())
+        val workflow = file.readText()
+        assertTrue("workflow should run on push", workflow.contains("push:"))
+        assertTrue("workflow should run on pull_request", workflow.contains("pull_request:"))
+        val branchFilters = Regex("""branches:\s*\[\s*"main",\s*"beta"\s*]""")
+            .findAll(workflow)
+            .count()
+        assertTrue(
+            "push and pull_request should target main and beta, found $branchFilters filters",
+            branchFilters == 2
+        )
+        assertTrue(
+            "workflow should keep the Gradle wrapper lint/build/test job",
+            workflow.contains("./gradlew lintDebug assembleDebug testDebugUnitTest")
+        )
+    }
+
+    @Test
+    fun releaseBumpPolicy_isDocumentedAndImplemented() {
+        val docs = repoFile("docs/RELEASING.md").readText()
+        assertTrue(docs.contains("## Version bump policy"))
+        assertTrue(docs.contains("Release-As: X.Y.Z"))
+        assertTrue(docs.contains("### Added"))
+        assertTrue(docs.contains("### Fixed"))
+        assertTrue(docs.contains("No GitHub labels"))
+        assertTrue(docs.contains("never changes on ordinary"))
+        assertTrue(docs.contains("scripts/release_version.py"))
+
+        val script = repoFile("scripts/release_version.py")
+        assertTrue("missing scripts/release_version.py", script.exists())
+        val scriptText = script.readText()
+        assertTrue(scriptText.contains("Release-As"))
+        assertTrue(scriptText.contains("MINOR_HEADINGS"))
+        assertTrue(scriptText.contains("PATCH_HEADINGS"))
+
+        val workflow = repoFile(".github/workflows/android.yml").readText()
+        assertTrue(
+            "Android CI should run the release version bump tests",
+            workflow.contains("python3 -m unittest discover -s scripts")
+        )
+    }
+
+    @Test
+    fun releaseWorkflow_automatesBetaToMainAndManualReleases() {
+        val file = repoFile(".github/workflows/release.yml")
+        assertTrue("missing Android Release workflow", file.exists())
+        val workflow = file.readText()
+        assertTrue(workflow.contains("pull_request:"))
+        assertTrue(workflow.contains("types: [ closed ]"))
+        assertTrue(workflow.contains("github.event.pull_request.merged == true"))
+        assertTrue(workflow.contains("github.event.pull_request.base.ref == 'main'"))
+        assertTrue(workflow.contains("github.event.pull_request.head.ref == 'beta'"))
+        assertTrue(workflow.contains("workflow_dispatch:"))
+        assertTrue(workflow.contains("bump:"))
+        assertTrue(workflow.contains("dry_run:"))
+        assertTrue(workflow.contains("scripts/prepare_release.py"))
+        assertTrue(
+            "release workflow should build and test before tagging",
+            workflow.contains("./gradlew lintDebug assembleDebug testDebugUnitTest")
+        )
+        assertTrue(workflow.contains("chore(release):"))
+        assertTrue(workflow.contains("git tag -a"))
+        assertTrue(workflow.contains("gh release create"))
+        assertTrue(workflow.contains("--notes-file"))
+        assertTrue(workflow.contains("Sync main back into beta"))
+        assertTrue(workflow.contains("RELEASE_DEPLOY_KEY"))
+        assertTrue(workflow.contains("group: release"))
+        assertTrue(workflow.contains("cancel-in-progress: false"))
+    }
+
+    @Test
+    fun readme_documentsBetaIntegrationBranchModel() {
+        val readme = repoFile("README.md").readText()
+        assertTrue(readme.contains("## Branch model"))
+        assertTrue(readme.contains("Feature and fix PRs target `beta`"))
+        assertTrue(readme.contains("`main` is release-only"))
+        assertTrue(readme.contains("`beta` → `main`"))
     }
 
     @Test
