@@ -1,0 +1,134 @@
+package app.shiv.salarycalc.ui.components
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+/** Generic single-choice chip row (used for the age band). */
+@Composable
+fun <T> ChipChooser(
+    options: List<T>,
+    selected: T?,
+    onSelected: (T) -> Unit,
+    label: @Composable (T) -> String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        options.forEach { option ->
+            val hapticSelect = rememberHapticClick { onSelected(option) }
+            FilterChip(
+                selected = option == selected,
+                onClick = hapticSelect,
+                label = { Text(label(option)) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = option == selected
+                ),
+                modifier = Modifier.padding(vertical = 2.dp)
+            )
+        }
+    }
+}
+
+/** Radio-style segmented selector — ideal for a small, mutually-exclusive choice. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> SegmentedSelector(
+    options: List<T>,
+    selected: T,
+    onSelected: (T) -> Unit,
+    label: @Composable (T) -> String,
+    modifier: Modifier = Modifier
+) {
+    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, option ->
+            val hapticSelect = rememberHapticClick { onSelected(option) }
+            SegmentedButton(
+                selected = option == selected,
+                onClick = hapticSelect,
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primary,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                    activeBorderColor = MaterialTheme.colorScheme.primary
+                ),
+                label = { Text(label(option)) }
+            )
+        }
+    }
+}
+
+/** Exposed dropdown selector — scales well as more options (e.g. financial years) are added. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> DropdownSelector(
+    label: String,
+    options: List<T>,
+    selected: T,
+    onSelected: (T) -> Unit,
+    optionLabel: @Composable (T) -> String,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val hapticExpandedChange = rememberHapticChange { value: Boolean -> expanded = value }
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = hapticExpandedChange,
+        modifier = modifier
+    ) {
+        OutlinedTextField(
+            value = optionLabel(selected),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = TileShape,
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                .fillMaxWidth()
+        )
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { option ->
+                val hapticSelect = rememberHapticClick {
+                    onSelected(option)
+                    expanded = false
+                }
+                DropdownMenuItem(
+                    text = { Text(optionLabel(option)) },
+                    onClick = hapticSelect
+                )
+            }
+        }
+    }
+}

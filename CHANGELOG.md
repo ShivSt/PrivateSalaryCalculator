@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Renamed the Android namespace and application ID from `com.privacy.salarycalc` to
+  `app.shiv.salarycalc`, and moved sources to `src/main/kotlin` and `src/test/kotlin`
+  (#81). Existing installs of v1.2.0 and earlier are not upgraded in place and saved
+  appearance/privacy preferences reset; no salary, tax or offer data is persisted.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

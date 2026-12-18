@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "com.privacy.salarycalc"
+    namespace = "app.shiv.salarycalc"
     compileSdk = 37
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "com.privacy.salarycalc"
+        applicationId = "app.shiv.salarycalc"
         minSdk = 24
         targetSdk = 35
         versionCode = 3
