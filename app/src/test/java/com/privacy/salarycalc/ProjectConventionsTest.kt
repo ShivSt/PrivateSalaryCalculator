@@ -32,10 +32,7 @@ class ProjectConventionsTest {
         assertTrue(changelog.contains("Keep a Changelog"))
         assertTrue(changelog.contains("## [Unreleased]"))
         assertTrue(changelog.contains("## [1.1.0]"))
-        val unreleased = changelog
-            .substringAfter("## [Unreleased]")
-            .substringBefore("## [1.1.0]")
-        assertTrue(unreleased.contains("### Added"))
+        assertTrue(changelog.contains("### Added"))
     }
 
     @Test
@@ -48,6 +45,12 @@ class ProjectConventionsTest {
         assertTrue(docs.contains("app/build.gradle.kts"))
         assertTrue(docs.contains("git tag"))
         assertTrue(docs.contains("same commit"))
+        assertTrue(docs.contains("Automatic release"))
+        assertTrue(docs.contains("Manual release"))
+        assertTrue(docs.contains("workflow_dispatch"))
+        assertTrue(docs.contains("RELEASE_DEPLOY_KEY"))
+        assertTrue(docs.contains("dry_run"))
+        assertTrue(docs.contains("Release-As"))
     }
 
     @Test
@@ -126,6 +129,34 @@ class ProjectConventionsTest {
             "Android CI should run the release version bump tests",
             workflow.contains("python3 -m unittest discover -s scripts")
         )
+    }
+
+    @Test
+    fun releaseWorkflow_automatesBetaToMainAndManualReleases() {
+        val file = repoFile(".github/workflows/release.yml")
+        assertTrue("missing Android Release workflow", file.exists())
+        val workflow = file.readText()
+        assertTrue(workflow.contains("pull_request:"))
+        assertTrue(workflow.contains("types: [ closed ]"))
+        assertTrue(workflow.contains("github.event.pull_request.merged == true"))
+        assertTrue(workflow.contains("github.event.pull_request.base.ref == 'main'"))
+        assertTrue(workflow.contains("github.event.pull_request.head.ref == 'beta'"))
+        assertTrue(workflow.contains("workflow_dispatch:"))
+        assertTrue(workflow.contains("bump:"))
+        assertTrue(workflow.contains("dry_run:"))
+        assertTrue(workflow.contains("scripts/prepare_release.py"))
+        assertTrue(
+            "release workflow should build and test before tagging",
+            workflow.contains("./gradlew lintDebug assembleDebug testDebugUnitTest")
+        )
+        assertTrue(workflow.contains("chore(release):"))
+        assertTrue(workflow.contains("git tag -a"))
+        assertTrue(workflow.contains("gh release create"))
+        assertTrue(workflow.contains("--notes-file"))
+        assertTrue(workflow.contains("Sync main back into beta"))
+        assertTrue(workflow.contains("RELEASE_DEPLOY_KEY"))
+        assertTrue(workflow.contains("group: release"))
+        assertTrue(workflow.contains("cancel-in-progress: false"))
     }
 
     @Test

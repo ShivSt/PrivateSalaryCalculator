@@ -50,6 +50,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   enabled; the workflow stays green with a warning until then (#36).
 
 ### Changed
+- Automated releases (#70): merging a `beta` → `main` pull request now computes the next
+  version from the release policy, increments `versionCode`, moves the `[Unreleased]`
+  changelog entries to a dated section, builds and tests the result, commits
+  `chore(release): vX.Y.Z`, tags that same commit, publishes the GitHub Release with the
+  debug APK and changelog notes, and syncs `main` back into `beta`.
+- Added the manual **Android Release** dispatch from `main` (#71) with
+  `patch`/`minor`/`major`/explicit-version input and an optional dry run that prepares,
+  builds and uploads the APK without tagging or publishing. Both release paths share the
+  version and changelog scripts, and `docs/RELEASING.md` documents the workflows and
+  deploy-key setup.
 - Defined the release version bump policy (#69): automatic `beta` → `main` releases bump
   minor for `Added`/`Changed`/`Deprecated`/`Removed`, patch for only `Fixed`/`Security`,
   and never major unless the release PR contains `Release-As: X.Y.Z`; no labels are used
