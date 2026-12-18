@@ -212,11 +212,12 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 ### Releasing
 
-See [`docs/RELEASING.md`](docs/RELEASING.md) for the release checklist and version
-bump policy — releasing via a `beta` → `main` pull request, bumping
-`versionCode`/`versionName` (minor/patch derived from `CHANGELOG.md` headings, major only
-via explicit `Release-As` or a manual release), updating [`CHANGELOG.md`](CHANGELOG.md)
-and tagging in the same commit.
+See [`docs/RELEASING.md`](docs/RELEASING.md) for the full release process and version
+bump policy. Releases are automated: merging a `beta` → `main` pull request (or running
+**Android Release** manually from `main`) computes the next version from the
+`CHANGELOG.md` headings (minor/patch only, unless the PR contains `Release-As: X.Y.Z` or
+a manual major is chosen), increments `versionCode`, moves the changelog entries, builds
+and tests, then commits, tags and publishes the APK and GitHub Release in one run.
 
 ---
 
