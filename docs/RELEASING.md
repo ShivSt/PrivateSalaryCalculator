@@ -17,8 +17,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 The bump rule is implemented in [`scripts/release_version.py`](../scripts/release_version.py)
 and shared by the automatic (`beta` → `main`) and manual release paths. Release changes
-are applied by [`scripts/prepare_release.py`](../scripts/prepare_release.py). No GitHub
-labels are required to merge or release.
+are applied by [`scripts/prepare_release.py`](../scripts/prepare_release.py). No GitHub labels are required to merge or release.
 
 `app/build.gradle.kts` is the single source of truth for the version:
 
