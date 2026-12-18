@@ -1,5 +1,6 @@
 package com.privacy.salarycalc.ui.screens
 
+import android.os.Build
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import com.privacy.salarycalc.model.TaxData
 import com.privacy.salarycalc.ui.components.AdaptiveScreen
 import com.privacy.salarycalc.ui.components.DropdownSelector
 import com.privacy.salarycalc.ui.components.ExpandableSectionCard
+import com.privacy.salarycalc.ui.components.LabeledSwitch
 import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
@@ -41,7 +43,11 @@ import com.privacy.salarycalc.ui.theme.ThemeMode
 fun AboutScreen(
     modifier: Modifier = Modifier,
     themeMode: ThemeMode,
-    onThemeChange: (ThemeMode) -> Unit
+    onThemeChange: (ThemeMode) -> Unit,
+    dynamicColor: Boolean = false,
+    onDynamicColorChange: (Boolean) -> Unit = {},
+    blockScreenshots: Boolean = false,
+    onBlockScreenshotsChange: (Boolean) -> Unit = {}
 ) {
     AdaptiveScreen(modifier = modifier) {
         SectionCard(title = "Appearance") {
@@ -52,6 +58,28 @@ fun AboutScreen(
                 selected = themeMode,
                 onSelected = onThemeChange,
                 label = { it.label }
+            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                LabeledSwitch(
+                    label = "Material You dynamic color",
+                    description = "Use wallpaper-based colors (Android 12+). Off by default.",
+                    checked = dynamicColor,
+                    onCheckedChange = onDynamicColorChange
+                )
+            }
+            LabeledSwitch(
+                label = "Block screenshots",
+                description = "Blocks screenshots and screen recording of this app. Off by default.",
+                checked = blockScreenshots,
+                onCheckedChange = onBlockScreenshotsChange
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "When Block screenshots is on, the app-switcher preview is blanked as well. " +
+                    "When it is off, in-app screenshots stay allowed; on Android 13+ the " +
+                    "app-switcher preview still hides your salary figures.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -68,7 +96,12 @@ fun AboutScreen(
             PrivacyPoint("No ads and no ad SDKs")
             PrivacyPoint("No analytics, telemetry or crash trackers")
             PrivacyPoint("No accounts and no sign-in")
-            PrivacyPoint("Your salary and income figures are never saved — only your theme choice is")
+            PrivacyPoint(
+                "Your salary and income figures are never saved — only appearance and " +
+                    "privacy preferences (theme, dynamic color, block screenshots) are"
+            )
+            PrivacyPoint("Copy and Share happen only when you tap those buttons — nothing is sent automatically")
+            PrivacyPoint("App-switcher previews hide your figures; screenshots stay allowed unless you turn on Block screenshots")
             PrivacyPoint("Backups are disabled — nothing is uploaded or transferred to another device")
             PrivacyPoint("All calculations run entirely on your device")
             PrivacyPoint("Open, auditable dependencies (AndroidX + Jetpack Compose only)")

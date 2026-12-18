@@ -1,6 +1,8 @@
 package com.privacy.salarycalc
 
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -46,28 +48,82 @@ import com.privacy.salarycalc.ui.theme.SalaryCalcTheme
 import com.privacy.salarycalc.ui.theme.ThemeMode
 
 class MainActivity : ComponentActivity() {
+
+    private var blockScreenshots = false
+    private var inBackground = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = SettingsStore(this)
+        blockScreenshots = store.blockScreenshots
+
+        // Android 13+: keep salary/tax figures out of the app-switcher preview without
+        // blocking deliberate in-app screenshots (issue #46).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        }
+        applyScreenshotFlags()
+
         setContent {
             var themeMode by remember { mutableStateOf(store.themeMode) }
+            var dynamicColor by remember { mutableStateOf(store.dynamicColor) }
+            var blockCapture by remember { mutableStateOf(store.blockScreenshots) }
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            SalaryCalcTheme(darkTheme = darkTheme) {
+            SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     AppScaffold(
                         themeMode = themeMode,
                         onThemeChange = {
                             themeMode = it
                             store.themeMode = it
+                        },
+                        dynamicColor = dynamicColor,
+                        onDynamicColorChange = {
+                            dynamicColor = it
+                            store.dynamicColor = it
+                        },
+                        blockScreenshots = blockCapture,
+                        onBlockScreenshotsChange = { enabled ->
+                            blockCapture = enabled
+                            blockScreenshots = enabled
+                            store.blockScreenshots = enabled
+                            applyScreenshotFlags()
                         }
                     )
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        inBackground = false
+        applyScreenshotFlags()
+    }
+
+    override fun onPause() {
+        // Android 12 and below have no "hide in Recents only" API, so fall back to
+        // FLAG_SECURE while the app is in the background. It is cleared in onResume
+        // unless the user opted into Block screenshots.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            inBackground = true
+            applyScreenshotFlags()
+        }
+        super.onPause()
+    }
+
+    private fun applyScreenshotFlags() {
+        val secure = blockScreenshots ||
+            (inBackground && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+        if (secure) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
 }
@@ -78,7 +134,11 @@ private data class Tab(val title: String, val icon: ImageVector)
 @Composable
 private fun AppScaffold(
     themeMode: ThemeMode,
-    onThemeChange: (ThemeMode) -> Unit
+    onThemeChange: (ThemeMode) -> Unit,
+    dynamicColor: Boolean,
+    onDynamicColorChange: (Boolean) -> Unit,
+    blockScreenshots: Boolean,
+    onBlockScreenshotsChange: (Boolean) -> Unit
 ) {
     val tabs = remember {
         listOf(
@@ -133,7 +193,15 @@ private fun AppScaffold(
             when (selected) {
                 0 -> SalaryScreen(calculatorState, contentModifier)
                 1 -> TaxScreen(calculatorState, contentModifier)
-                else -> AboutScreen(contentModifier, themeMode, onThemeChange)
+                else -> AboutScreen(
+                    modifier = contentModifier,
+                    themeMode = themeMode,
+                    onThemeChange = onThemeChange,
+                    dynamicColor = dynamicColor,
+                    onDynamicColorChange = onDynamicColorChange,
+                    blockScreenshots = blockScreenshots,
+                    onBlockScreenshotsChange = onBlockScreenshotsChange
+                )
             }
         }
     }

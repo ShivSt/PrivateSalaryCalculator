@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.privacy.salarycalc.ui.formatAmountInput
 import com.privacy.salarycalc.ui.isMalformedAmount
@@ -85,6 +86,71 @@ fun AdaptiveScreen(
 }
 
 typealias ColumnScopeContent = @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+
+/**
+ * Responsive calculator scaffold. Phones keep the single scrolling column; at wide
+ * widths (tablets and landscape, >= [TWO_PANE_MIN_WIDTH_DP]) inputs and results are shown
+ * side by side, each pane scrolling independently.
+ */
+@Composable
+fun AdaptiveTwoPane(
+    modifier: Modifier = Modifier,
+    maxContentWidth: Dp = 1200.dp,
+    inputs: ColumnScopeContent,
+    results: ColumnScopeContent
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        if (!isTwoPaneLayout(maxWidth.value)) {
+            val sidePadding = if (maxWidth >= 640.dp) 24.dp else 16.dp
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Column(
+                    modifier = Modifier
+                        .widthIn(max = 640.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = sidePadding, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    inputs()
+                    results()
+                }
+            }
+        } else {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Row(
+                    modifier = Modifier
+                        .widthIn(max = maxContentWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        content = inputs
+                    )
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        content = results
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun SectionCard(
