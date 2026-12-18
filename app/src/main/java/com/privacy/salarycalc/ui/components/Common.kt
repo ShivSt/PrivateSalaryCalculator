@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.ui.formatAmountInput
 import com.privacy.salarycalc.ui.isMalformedAmount
 import com.privacy.salarycalc.ui.sanitizeAmountInput
 
@@ -294,7 +295,7 @@ fun AmountField(
 ) {
     val malformed = value.isMalformedAmount()
     OutlinedTextField(
-        value = value,
+        value = formatAmountInput(value),
         onValueChange = { new -> onValueChange(sanitizeAmountInput(new)) },
         label = { Text(label) },
         prefix = { Text(prefix) },

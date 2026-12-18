@@ -33,6 +33,9 @@ object SalaryCalculator {
      */
     fun employeePf(annualCtc: Double, basicPercentOfCtc: Double, pfCappedAt15k: Boolean): Double {
         val ctc = max(0.0, annualCtc)
+        // A zero (or negative) CTC has no salary to contribute PF from, even when the
+        // statutory ₹15k basic cap is selected.
+        if (ctc <= 0.0) return 0.0
         return if (pfCappedAt15k) PF_ON_15K else ctc * basicPercentOfCtc * PF_RATE
     }
 
@@ -70,7 +73,8 @@ object SalaryCalculator {
         )
 
         // Professional tax is deductible from salary income u/s 16(iii) in both regimes.
-        val professionalTax = max(0.0, inputs.professionalTaxAnnual)
+        // With no CTC there is no salary, so it must not create a negative take-home.
+        val professionalTax = if (ctc <= 0.0) 0.0 else max(0.0, inputs.professionalTaxAnnual)
 
         val tax = TaxCalculator.calculate(
             grossIncome = grossForTax,

@@ -2,7 +2,6 @@ package com.privacy.salarycalc.ui
 
 import java.text.NumberFormat
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.roundToLong
 
 private val INDIA = Locale.Builder().setLanguage("en").setRegion("IN").build()
@@ -12,38 +11,22 @@ private val currencyFormat: NumberFormat = NumberFormat.getCurrencyInstance(INDI
     minimumFractionDigits = 0
 }
 
-private val plainFormat: NumberFormat = NumberFormat.getNumberInstance(INDIA).apply {
-    maximumFractionDigits = 0
-}
-
 /** e.g. 1234567 -> "₹12,34,567" */
 fun formatInr(value: Double): String = currencyFormat.format(value.roundToLong())
 
-/** e.g. 1234567 -> "12,34,567" (no symbol) */
-fun formatPlain(value: Double): String = plainFormat.format(value.roundToLong())
-
-/** Compact Indian short form, e.g. 1250000 -> "₹12.5 L", 25000000 -> "₹2.5 Cr". */
-fun formatInrShort(value: Double): String {
-    val v = abs(value)
-    val sign = if (value < 0) "-" else ""
-    return when {
-        v >= 1_00_00_000 -> "$sign₹${trim(v / 1_00_00_000)} Cr"
-        v >= 1_00_000 -> "$sign₹${trim(v / 1_00_000)} L"
-        v >= 1_000 -> "$sign₹${trim(v / 1_000)} K"
-        else -> formatInr(value)
-    }
-}
-
-private fun trim(v: Double): String {
-    val r = (v * 10).roundToLong() / 10.0
-    return if (r % 1.0 == 0.0) r.toLong().toString() else r.toString()
-}
+/**
+ * Locale-stable decimal formatting using an explicit en-IN locale, so rates always use a
+ * dot on every device, e.g. formatDecimal(12.5, 2) -> "12.50".
+ */
+fun formatDecimal(value: Double, decimals: Int = 1): String =
+    String.format(INDIA, "%.${decimals}f", value)
 
 /** Maximum number of digits allowed before / after the decimal point in amount fields. */
 const val MAX_AMOUNT_INTEGER_DIGITS = 10
 const val MAX_AMOUNT_DECIMALS = 2
 
 private val AMOUNT_PATTERN = Regex("""^(?:\d+(?:\.\d*)?|\.\d+)$""")
+private val PLAIN_AMOUNT_PATTERN = Regex("""^\d*(?:\.\d*)?$""")
 
 /**
  * Cleans raw keyboard/paste input for amount fields: digits and at most one decimal point,
@@ -76,6 +59,33 @@ fun sanitizeAmountInput(raw: String): String {
         }
     }
     return out.toString()
+}
+
+/**
+ * Formats amount text with Indian digit grouping for display, e.g. "1234567.5" ->
+ * "12,34,567.5". Only plain digits with an optional decimal point are grouped; anything
+ * else is returned unchanged so malformed input stays visible with its error state.
+ */
+fun formatAmountInput(raw: String): String {
+    if (raw.isEmpty() || !PLAIN_AMOUNT_PATTERN.matches(raw)) return raw
+    val dot = raw.indexOf('.')
+    val integerPart = if (dot >= 0) raw.substring(0, dot) else raw
+    val fractionPart = if (dot >= 0) raw.substring(dot) else ""
+    return groupIndian(integerPart) + fractionPart
+}
+
+private fun groupIndian(digits: String): String {
+    if (digits.length <= 3) return digits
+    val lastThree = digits.takeLast(3)
+    val rest = digits.dropLast(3)
+    val groups = ArrayList<String>()
+    var end = rest.length
+    while (end > 0) {
+        val start = maxOf(0, end - 2)
+        groups.add(rest.substring(start, end))
+        end = start
+    }
+    return groups.asReversed().joinToString(",") + "," + lastThree
 }
 
 /** Parses digits/decimal text, returning null for blank or malformed values. */

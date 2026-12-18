@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun <T> ChipChooser(
     options: List<T>,
-    selected: T,
+    selected: T?,
     onSelected: (T) -> Unit,
     label: (T) -> String,
     modifier: Modifier = Modifier

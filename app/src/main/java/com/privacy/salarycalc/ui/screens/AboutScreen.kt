@@ -32,6 +32,7 @@ import com.privacy.salarycalc.ui.components.ExpandableSectionCard
 import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
+import com.privacy.salarycalc.ui.formatDecimal
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
 import com.privacy.salarycalc.ui.theme.ThemeMode
@@ -234,7 +235,7 @@ private fun rangeLabel(from: Double, to: Double?): String = when {
 
 private fun pct(rate: Double): String {
     val v = rate * 100.0
-    return if (v % 1.0 == 0.0) "${v.toInt()}%" else "%.1f%%".format(v)
+    return if (v % 1.0 == 0.0) "${v.toInt()}%" else "${formatDecimal(v)}%"
 }
 
 @Composable
