@@ -157,6 +157,16 @@ dynamic color on Android 12+.
 
 ---
 
+## Branch model
+
+- **Feature and fix PRs target `beta`** — the long-lived integration branch.
+- **`main` is release-only** — it only receives release PRs from `beta` (`beta` → `main`).
+- **After a release**, merge `main` back into `beta` so the branches stay in sync.
+- Android CI runs on pushes to `beta` and `main`, and on pull requests targeting either
+  branch. Dependabot version updates also target `beta`.
+
+---
+
 ## Building the app
 
 There is **no compiler bundled in this repo** — you build it with the standard
@@ -189,8 +199,8 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 - **JDK:** 17
 - **Kotlin:** 2.5.0 (via AGP 9 built-in Kotlin), **AGP:** 9.5.3, **Gradle:** 9.9.4
 - **Dependency updates:** Dependabot checks Gradle dependencies and GitHub Actions
-  weekly (`.github/dependabot.yml`), grouping routine AndroidX/Compose/toolchain
-  and action bumps into single PRs.
+  weekly (`.github/dependabot.yml`), groups routine AndroidX/Compose/toolchain and
+  action bumps into single PRs, and targets the `beta` integration branch.
 - **Dependency graph:** `.github/workflows/dependency-submission.yml` submits the Gradle
   dependency graph on pushes to `main` so Dependabot alerts include transitive
   dependencies. It requires **Dependency graph** to be enabled in the repository's
@@ -202,9 +212,9 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 ### Releasing
 
-See [`docs/RELEASING.md`](docs/RELEASING.md) for the release checklist — bumping
-`versionCode`/`versionName`, updating [`CHANGELOG.md`](CHANGELOG.md) and tagging in the
-same commit.
+See [`docs/RELEASING.md`](docs/RELEASING.md) for the release checklist — releasing via
+a `beta` → `main` pull request, bumping `versionCode`/`versionName`, updating
+[`CHANGELOG.md`](CHANGELOG.md) and tagging in the same commit.
 
 ---
 

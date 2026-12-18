@@ -6,8 +6,8 @@ import java.io.File
 
 /**
  * Guards the Dependabot setup for the Gradle project and GitHub Actions workflows
- * (issue #35). CI runs unit tests with the module directory (app/) as the working
- * directory, so the repository root is one level up.
+ * (issues #35, #68). CI runs unit tests with the module directory (app/) as the
+ * working directory, so the repository root is one level up.
  */
 class DependabotConfigTest {
 
@@ -39,6 +39,10 @@ class DependabotConfigTest {
                 block.contains("open-pull-requests-limit: 5")
             )
             assertTrue("$ecosystem should group updates", block.contains("groups:"))
+            assertTrue(
+                "$ecosystem should target the beta integration branch",
+                block.contains("target-branch: beta")
+            )
         }
     }
 

@@ -4,7 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -81,6 +81,35 @@ class ProjectConventionsTest {
             "about_version should not hardcode a version number",
             versionLine?.contains("1.1.0") != true
         )
+    }
+
+    @Test
+    fun androidCiWorkflow_runsOnMainAndBetaPushesAndPullRequests() {
+        val file = repoFile(".github/workflows/android.yml")
+        assertTrue("missing Android CI workflow", file.exists())
+        val workflow = file.readText()
+        assertTrue("workflow should run on push", workflow.contains("push:"))
+        assertTrue("workflow should run on pull_request", workflow.contains("pull_request:"))
+        val branchFilters = Regex("""branches:\s*\[\s*"main",\s*"beta"\s*]""")
+            .findAll(workflow)
+            .count()
+        assertTrue(
+            "push and pull_request should target main and beta, found $branchFilters filters",
+            branchFilters == 2
+        )
+        assertTrue(
+            "workflow should keep the Gradle wrapper lint/build/test job",
+            workflow.contains("./gradlew lintDebug assembleDebug testDebugUnitTest")
+        )
+    }
+
+    @Test
+    fun readme_documentsBetaIntegrationBranchModel() {
+        val readme = repoFile("README.md").readText()
+        assertTrue(readme.contains("## Branch model"))
+        assertTrue(readme.contains("Feature and fix PRs target `beta`"))
+        assertTrue(readme.contains("`main` is release-only"))
+        assertTrue(readme.contains("`beta` → `main`"))
     }
 
     @Test
