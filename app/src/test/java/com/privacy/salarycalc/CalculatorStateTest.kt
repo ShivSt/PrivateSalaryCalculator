@@ -34,6 +34,7 @@ class CalculatorStateTest {
             income = "1800000",
             salaried = false,
             dNps2 = "40000",
+            taxBasic = "1000000",
             hraRent = "240000",
             hraBasic = "600000",
             hraReceived = "300000",
@@ -69,6 +70,7 @@ class CalculatorStateTest {
         assertEquals(defaults.income, state.income)
         assertEquals(defaults.salaried, state.salaried)
         assertEquals(defaults.dNps2, state.dNps2)
+        assertEquals(defaults.taxBasic, state.taxBasic)
         assertEquals(defaults.hraRent, state.hraRent)
         assertEquals(defaults.hraBasic, state.hraBasic)
         assertEquals(defaults.hraReceived, state.hraReceived)
@@ -84,6 +86,7 @@ class CalculatorStateTest {
         assertEquals("2400", state.proTax)
         assertEquals("", state.ctc)
         assertEquals("", state.income)
+        assertEquals("", state.taxBasic)
         assertEquals(50f, state.basicPercent)
         assertTrue(state.metro)
         assertTrue(state.salaried)

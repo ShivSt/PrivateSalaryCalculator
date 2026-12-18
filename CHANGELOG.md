@@ -41,6 +41,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Rate percentages use explicit `en-IN` locale formatting instead of the device locale
   (#17).
+- All amount fields now enforce their acceptable maximum: statutory caps (80C, 80D,
+  80CCD(1B), home-loan interest, professional tax, HRA exemption, employer NPS) and a
+  practical ceiling for uncapped amounts. Over-max input is clamped immediately with an
+  inline warning; lowering a cap elsewhere clamps the stored value and shows the warning.
+- Employer NPS 80CCD(2) is capped at 14% of basic (New) / 10% of basic (Old) in both
+  Salary and Income Tax calculations, using the Tax tab's optional basic-salary field
+  (or the Salary tab basic) as the base.
+- Employee PF is always deducted in full from take-home even above ₹1.5L; only the
+  combined 80C eligibility (employee PF + manual 80C) is capped at ₹1.5L, and the UI
+  reports the applied/capped 80C clearly.
+- Compare tab deductions are regime-aware: the Old-regime deduction card is hidden on
+  New Regime behind an explanatory note, hidden entries stay in memory only, and stale
+  Old-regime values are never passed to New-regime calculations.
+- Added unit tests for caps, employer-NPS/80C/PF limits, robust salary/tax cross-tab
+  parity across the full income matrix (both regimes, Tax tab with and without salaried
+  deductions) and Compare-vs-Salary parity.
 
 ### Removed
 - Unused formatting helpers `formatPlain` and `formatInrShort` (#17).
@@ -48,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Zero CTC now yields zero PF and no negative take-home instead of applying capped PF or
   professional tax (#29).
+- Tax tab now caps employer NPS using basic salary (with an optional override field) and
+  matches the Salary tab tax for equivalent gross income in both regimes.
+- Professional tax entries above ₹2,500 and other over-cap deductions no longer inflate
+  deductions.
 
 ## [1.1.0] - 2026-12-17
 

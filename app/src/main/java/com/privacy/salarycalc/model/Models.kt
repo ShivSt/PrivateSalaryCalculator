@@ -43,7 +43,9 @@ data class TaxResult(
     val surcharge: Double,
     val cess: Double,                // health & education cess
     val totalTax: Double,            // annual tax payable
-    val slabwise: List<SlabTax>
+    val slabwise: List<SlabTax>,
+    val nps80CCD2Applied: Double = 0.0,   // employer-NPS deduction after the basic cap
+    val section80CApplied: Double = 0.0   // 80C after the ₹1.5L cap (old regime)
 ) {
     val monthlyTax: Double get() = totalTax / 12.0
     val effectiveRate: Double
@@ -95,6 +97,9 @@ data class SalaryResult(
 ) {
     val monthlyInHand: Double get() = annualInHand / 12.0
     val monthlyGross: Double get() = grossSalary / 12.0
+
+    /** Salary income before deductions as used by the Income Tax tab (= cash gross + employer NPS). */
+    val grossForTax: Double get() = tax.grossIncome
     /**
      * True when the chosen basic% leaves no room for special allowance: basic + HRA exceed
      * the cash gross, [specialAllowance] is clamped at 0 and the breakdown is not valid.

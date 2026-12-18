@@ -30,6 +30,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,9 +46,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.ui.amountToInputText
+import com.privacy.salarycalc.ui.capAmountInput
 import com.privacy.salarycalc.ui.formatAmountInput
+import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.isMalformedAmount
-import com.privacy.salarycalc.ui.sanitizeAmountInput
+import com.privacy.salarycalc.ui.toAmountOrNull
 
 /** Corner radius used across the app's cards — generous, Cashew-like. */
 val CardShape = RoundedCornerShape(22.dp)
@@ -357,20 +361,41 @@ fun AmountField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     prefix: String = "₹",
-    supporting: String? = null
+    supporting: String? = null,
+    maxValue: Double? = null
 ) {
     val malformed = value.isMalformedAmount()
+    var maxWarning by rememberSaveable { mutableStateOf(false) }
+    val parsed = value.toAmountOrNull()
+    val externallyOverMax = maxValue != null && parsed != null && parsed > maxValue
+
+    // If another input (basic %, regime, age, PF toggle…) lowers the cap below the
+    // stored value, clamp the state and surface the warning immediately.
+    LaunchedEffect(externallyOverMax, maxValue) {
+        if (externallyOverMax && maxValue != null) {
+            maxWarning = true
+            onValueChange(amountToInputText(maxValue.coerceAtLeast(0.0)))
+        }
+    }
+
     OutlinedTextField(
         value = formatAmountInput(value),
-        onValueChange = { new -> onValueChange(sanitizeAmountInput(new)) },
+        onValueChange = { new ->
+            val capped = capAmountInput(new, maxValue)
+            maxWarning = capped.clamped
+            onValueChange(capped.text)
+        },
         label = { Text(label) },
         prefix = { Text(prefix) },
         singleLine = true,
-        isError = malformed,
+        isError = malformed || maxWarning,
         shape = TileShape,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         supportingText = when {
             malformed -> { { Text("Enter a valid amount") } }
+            maxWarning && maxValue != null -> {
+                { Text("Maximum ${formatInr(maxValue)} — value capped") }
+            }
             supporting != null -> { { Text(supporting) } }
             else -> null
         },

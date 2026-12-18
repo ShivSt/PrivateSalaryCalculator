@@ -72,12 +72,18 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   ₹15,000 basic, gratuity toggle, professional tax. If the chosen basic % leaves no
   room for a special allowance, the breakdown is blocked with a clear message instead
   of showing a negative component.
-- **Employer NPS 80CCD(2)** (opt-in): carved from CTC and tax-deducted (14% new /
-  10% old of basic), so both tax and real in-hand update accordingly.
-- **Employee PF counts toward 80C** under the Old regime on both tabs: the 80C entry
-  excludes employee PF by default (toggle it off if you prefer to enter your full 80C
-  total). The Income Tax tab derives employee PF from your Salary tab CTC and basic %
-  so both tabs agree.
+- **Employer NPS 80CCD(2)** (opt-in): carved from CTC and tax-deducted up to 14% (new)
+  or 10% (old) of basic, so both tax and real in-hand update accordingly. The entry is
+  capped at the eligible amount with a clear warning.
+- **Employee PF counts toward 80C** under the Old regime on both tabs. Employee PF is
+  always fully deducted from take-home even when it exceeds ₹1.5L; the **combined 80C
+  deduction** (manual 80C + employee PF) is capped at ₹1.5L, and the manual 80C entry is
+  limited to the remaining room. The Income Tax tab derives employee PF from your Salary
+  tab CTC and basic % so both tabs agree.
+- **Every amount field enforces its maximum**: statutory caps (80C, 80D, 80CCD(1B),
+  home-loan interest, professional tax) and practical ceilings for uncapped amounts
+  show a warning and clamp the value instead of accepting an impossible entry.
+
 - **Professional tax** reduces both take-home pay and taxable salary (section 16(iii),
   both regimes) and is shared between the Salary and Income Tax tabs.
 - **Financial year** selector and **New/Old regime** segmented selector.
@@ -93,6 +99,9 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
 - Deductions are **regime-aware**: the New regime exposes only employer NPS
   80CCD(2); the Old regime adds 80C, 80D (₹25k, or ₹50k at 60+), NPS 80CCD(1B),
   home-loan interest, HRA exemption and others — all with statutory caps.
+- **Basic salary (for the 80CCD(2) cap)**: optionally supply basic salary on this tab
+  (with a one-tap fill from the Salary tab) to cap employer NPS at 14% (New) or 10%
+  (Old) even without entering a CTC.
 - **HRA exemption calculator** (Old regime): enter rent paid, basic salary, HRA received
   and metro/non-metro (or fill basic & HRA from the Salary tab split) to see
   `min(HRA received, 50%/40% of basic, rent − 10% of basic)` and apply it as the HRA
@@ -105,7 +114,9 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
 
 **Compare tab**
 - Two in-memory offer profiles (**Offer A** / **Offer B**) with CTC, basic % of CTC,
-  regime, metro/non-metro and Old-regime deductions.
+  regime and metro/non-metro. The deductions card appears only for an offer on the Old
+  Regime; New-regime offers show an explanatory note, and any hidden Old-regime entries
+  are preserved in memory but never passed to the calculation.
 - Side-by-side **monthly and annual in-hand** and **income tax**, with the yearly/monthly
   take-home difference and tax difference (B − A).
 - Profiles live only in memory and the saved-instance-state bundle — never written to

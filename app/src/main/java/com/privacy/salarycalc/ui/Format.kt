@@ -88,6 +88,34 @@ private fun groupIndian(digits: String): String {
     return groups.asReversed().joinToString(",") + "," + lastThree
 }
 
+/** Result of clamping an amount field's raw text to a maximum allowed value. */
+data class CappedAmountInput(val text: String, val clamped: Boolean)
+
+/**
+ * Sanitizes raw amount input and, when it parses above [maxValue], returns the text
+ * for [maxValue] with [CappedAmountInput.clamped] set so the field can show a warning.
+ */
+fun capAmountInput(raw: String, maxValue: Double?): CappedAmountInput {
+    val sanitized = sanitizeAmountInput(raw)
+    val parsed = sanitized.toAmountOrNull()
+    if (maxValue != null && parsed != null && parsed > maxValue) {
+        return CappedAmountInput(amountToInputText(maxValue.coerceAtLeast(0.0)), true)
+    }
+    return CappedAmountInput(sanitized, false)
+}
+
+/** Plain (ungrouped) amount text suitable for storing in a text field. */
+fun amountToInputText(value: Double): String {
+    if (!value.isFinite() || value <= 0.0) return "0"
+    val hundredths = (value * 100.0).roundToLong()
+    val whole = hundredths / 100L
+    val fraction = hundredths % 100L
+    if (fraction == 0L) return whole.toString()
+    return "$whole.${fraction.toString().padStart(2, '0')}"
+        .trimEnd('0')
+        .trimEnd('.')
+}
+
 /** Parses digits/decimal text, returning null for blank or malformed values. */
 fun String.toAmountOrNull(): Double? {
     val cleaned = trim().replace(",", "")

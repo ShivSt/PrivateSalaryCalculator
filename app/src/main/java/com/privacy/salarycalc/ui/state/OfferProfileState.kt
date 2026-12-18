@@ -59,14 +59,20 @@ class OfferProfileState(
         basicPercentOfCtc = basicPercent / 100.0,
         regime = regime,
         metro = metro,
-        deductions = TaxDeductions(
-            section80C = d80c.toAmount(),
-            section80D = d80d.toAmount(),
-            nps80CCD1B = dNps1b.toAmount(),
-            homeLoanInterest = dHome.toAmount(),
-            hraExemption = dHra.toAmount(),
-            otherDeductions = dOther.toAmount()
-        )
+        // Hidden Old-regime entries are preserved on this state object, but only passed
+        // to the calculator when this offer is actually on the Old Regime.
+        deductions = if (regime == Regime.OLD) {
+            TaxDeductions(
+                section80C = d80c.toAmount(),
+                section80D = d80d.toAmount(),
+                nps80CCD1B = dNps1b.toAmount(),
+                homeLoanInterest = dHome.toAmount(),
+                hraExemption = dHra.toAmount(),
+                otherDeductions = dOther.toAmount()
+            )
+        } else {
+            TaxDeductions()
+        }
     )
 
     companion object {

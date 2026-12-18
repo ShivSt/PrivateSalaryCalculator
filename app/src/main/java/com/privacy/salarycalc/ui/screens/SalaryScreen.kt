@@ -23,12 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.logic.InputLimits
 import com.privacy.salarycalc.logic.SalaryCalculator
 import com.privacy.salarycalc.model.AgeBand
 import com.privacy.salarycalc.model.FinancialYear
 import com.privacy.salarycalc.model.Regime
-import com.privacy.salarycalc.model.SalaryInputs
-import com.privacy.salarycalc.model.TaxDeductions
 import com.privacy.salarycalc.ui.buildSalarySummary
 import com.privacy.salarycalc.ui.components.AdaptiveTwoPane
 import com.privacy.salarycalc.ui.components.AmountField
@@ -43,6 +42,7 @@ import com.privacy.salarycalc.ui.components.StatTile
 import com.privacy.salarycalc.ui.components.SummaryActions
 import com.privacy.salarycalc.ui.formatDecimal
 import com.privacy.salarycalc.ui.formatInr
+import com.privacy.salarycalc.ui.state.CalculatorProjections
 import com.privacy.salarycalc.ui.state.CalculatorState
 import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
 import com.privacy.salarycalc.ui.toAmount
@@ -57,32 +57,19 @@ private val ctcPresets = listOf(
 
 @Composable
 fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
-    val inputs = SalaryInputs(
-        annualCtc = state.ctc.toAmount(),
-        basicPercentOfCtc = state.basicPercent / 100.0,
-        metro = state.metro,
-        pfCappedAt15k = state.pfCapped,
-        includeGratuity = state.gratuity,
-        professionalTaxAnnual = state.proTax.toAmount(),
-        employerNps80CCD2 = state.employerNps.toAmount(),
-        financialYear = state.fy,
-        regime = state.regime,
-        ageBand = state.ageBand,
-        includeEmployeePfIn80C = state.pfIn80c,
-        deductions = TaxDeductions(
-            section80C = state.d80c.toAmount(),
-            section80D = state.d80d.toAmount(),
-            nps80CCD1B = state.dNps1b.toAmount(),
-            homeLoanInterest = state.dHome.toAmount(),
-            hraExemption = state.dHra.toAmount(),
-            otherDeductions = state.dOther.toAmount()
-        )
-    )
+    val inputs = CalculatorProjections.salaryInputs(state)
     val result = remember(inputs) { SalaryCalculator.calculate(inputs) }
     val otherRegime = if (state.regime == Regime.NEW) Regime.OLD else Regime.NEW
     val otherResult = remember(inputs) {
         SalaryCalculator.calculate(inputs.copy(regime = otherRegime))
     }
+    val max80C = CalculatorProjections.section80CInputCap(state)
+    val max80D = InputLimits.section80DCap(state.ageBand, state.fy)
+    val max80CCD1B = InputLimits.section80CCD1BCap(state.fy)
+    val maxHomeLoan = InputLimits.homeLoanInterestCap(state.fy)
+    val maxEmployerNps = CalculatorProjections.salaryEmployerNpsCap(state)
+    val maxHraExemption = CalculatorProjections.hraExemptionInputCap(state)
+    val maxAmount = InputLimits.MAX_ANNUAL_AMOUNT
     val hasCtc = inputs.annualCtc > 0
     val summary = remember(inputs, result) { buildSalarySummary(inputs, result) }
     val moneyColors = LocalSalaryCalcColors.current
@@ -99,7 +86,8 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     label = "Annual CTC (Cost to Company)",
                     value = state.ctc,
                     onValueChange = { state.ctc = it },
-                    supporting = "Enter your total annual package"
+                    supporting = "Enter your total annual package",
+                    maxValue = maxAmount
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -193,7 +181,8 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     label = "Professional tax (annual)",
                     value = state.proTax,
                     onValueChange = { state.proTax = it },
-                    supporting = "State-specific, often ₹2,400/year. Deductible from taxable salary."
+                    supporting = "State-specific, often ₹2,400/year (max ₹2,500). Deductible from taxable salary.",
+                    maxValue = InputLimits.PROFESSIONAL_TAX_MAX
                 )
             }
 
@@ -203,7 +192,9 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     value = state.employerNps,
                     onValueChange = { state.employerNps = it },
                     supporting = "Opt-in employer NPS — part of CTC, tax-free up to " +
-                        (if (state.regime == Regime.NEW) "14%" else "10%") + " of basic"
+                        (if (state.regime == Regime.NEW) "14%" else "10%") +
+                        " of basic (max ${formatInr(maxEmployerNps)})",
+                    maxValue = maxEmployerNps
                 )
                 AnimatedVisibility(visible = state.regime == Regime.OLD) {
                     Column {
@@ -214,9 +205,12 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             value = state.d80c,
                             onValueChange = { state.d80c = it },
                             supporting = if (state.pfIn80c)
-                                "PPF, ELSS, life insurance, tuition, home-loan principal… Employee PF is added automatically"
+                                "PPF, ELSS, life insurance, tuition, home-loan principal. " +
+                                    "Employee PF ${formatInr(result.employeePf)} is added automatically; " +
+                                    "80C total is capped at ₹1,50,000 (max entry ${formatInr(max80C)})"
                             else
-                                "Enter your total eligible 80C (including employee PF if you prefer)"
+                                "Enter your total eligible 80C (max ₹1,50,000)",
+                            maxValue = max80C
                         )
                         Spacer(Modifier.height(4.dp))
                         LabeledSwitch(
@@ -231,16 +225,33 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             label = "Section 80D (health insurance, max $cap80DLabel)",
                             value = state.d80d,
                             onValueChange = { state.d80d = it },
-                            supporting = "For self, spouse and children only. Parents' premiums have a separate cap and aren't included in this estimate."
+                            supporting = "For self, spouse and children only. Parents' premiums have a separate cap and aren't included in this estimate.",
+                            maxValue = max80D
                         )
                         Spacer(Modifier.height(8.dp))
-                        AmountField("NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it })
+                        AmountField(
+                            "NPS 80CCD(1B) (max ₹50,000)", state.dNps1b, { state.dNps1b = it },
+                            maxValue = max80CCD1B
+                        )
                         Spacer(Modifier.height(8.dp))
-                        AmountField("Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it })
+                        AmountField(
+                            "Home loan interest (max ₹2,00,000)", state.dHome, { state.dHome = it },
+                            maxValue = maxHomeLoan
+                        )
                         Spacer(Modifier.height(8.dp))
-                        AmountField("HRA exemption", state.dHra, { state.dHra = it })
+                        AmountField(
+                            "HRA exemption", state.dHra, { state.dHra = it },
+                            supporting = if (result.hra > 0.0)
+                                "Cannot exceed HRA received (${formatInr(result.hra)})"
+                            else
+                                "Capped at actual HRA received once you enter CTC",
+                            maxValue = maxHraExemption
+                        )
                         Spacer(Modifier.height(8.dp))
-                        AmountField("Other deductions (80E, 80G, 80TTA...)", state.dOther, { state.dOther = it })
+                        AmountField(
+                            "Other deductions (80E, 80G, 80TTA...)", state.dOther, { state.dOther = it },
+                            maxValue = maxAmount
+                        )
                     }
                 }
                 AnimatedVisibility(visible = state.regime == Regime.NEW) {
@@ -315,6 +326,39 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         ResultRow("Total deductions", "- " + formatInr(result.totalDeductions / periodDivisor), emphasize = true, valueColor = moneyColors.deduction)
                     }
 
+                    if (state.regime == Regime.OLD || result.employerNps > 0.0) {
+                        SectionCard(title = "Tax deductions ($periodLabel)") {
+                            if (result.employerNps > 0.0) {
+                                ResultRow(
+                                    "Employer NPS 80CCD(2) applied",
+                                    formatInr(result.nps80CCD2Applied / periodDivisor)
+                                )
+                                if (result.employerNps > result.nps80CCD2Applied) {
+                                    ResultRow(
+                                        "Employer NPS above cap (taxable)",
+                                        formatInr((result.employerNps - result.nps80CCD2Applied) / periodDivisor),
+                                        valueColor = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                            if (state.regime == Regime.OLD) {
+                                ResultRow(
+                                    "Section 80C applied (capped)",
+                                    formatInr(result.tax.section80CApplied / periodDivisor)
+                                )
+                                if (state.pfIn80c && result.employeePf > 0.0) {
+                                    ResultRow(
+                                        "Employee PF counted toward 80C",
+                                        formatInr(
+                                            minOf(result.employeePf, InputLimits.section80CCap(state.fy)) /
+                                                periodDivisor
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     SectionCard(title = "Take-home") {
                         ResultRow("Annual in-hand", formatInr(result.annualInHand), emphasize = true, valueColor = moneyColors.positive)
                         ResultRow("Monthly in-hand", formatInr(result.monthlyInHand), emphasize = true, valueColor = moneyColors.positive)
@@ -323,11 +367,28 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             buildString {
                                 append("Income tax under the ${state.regime.label} for FY ${state.fy.label}. ")
                                 append("Effective tax rate on gross: ${formatDecimal(result.tax.effectiveRate)}%.")
-                                if (result.nps80CCD2Applied > 0) {
+                                if (result.employerNps > 0.0) {
                                     append(" Employer NPS deduction applied: ${formatInr(result.nps80CCD2Applied)}.")
+                                    val excess = result.employerNps - result.nps80CCD2Applied
+                                    if (excess > 0.0) {
+                                        append(" ${formatInr(excess)} above the cap is taxable.")
+                                    }
                                 }
-                                if (state.regime == Regime.OLD && state.pfIn80c && result.employeePf > 0) {
-                                    append(" Employee PF of ${formatInr(result.employeePf)} is included in 80C.")
+                                if (state.regime == Regime.OLD) {
+                                    val cap80C = InputLimits.section80CCap(state.fy)
+                                    if (state.pfIn80c && result.employeePf > 0.0) {
+                                        append(
+                                            " Employee PF of ${formatInr(result.employeePf)} is counted toward " +
+                                                "80C; 80C deduction applied: ${formatInr(result.tax.section80CApplied)} " +
+                                                "(capped at ${formatInr(cap80C)})."
+                                        )
+                                    } else if (result.tax.section80CApplied > 0.0) {
+                                        append(
+                                            " Section 80C deduction applied: " +
+                                                "${formatInr(result.tax.section80CApplied)} " +
+                                                "(capped at ${formatInr(cap80C)})."
+                                        )
+                                    }
                                 }
                             },
                             style = MaterialTheme.typography.labelSmall,
