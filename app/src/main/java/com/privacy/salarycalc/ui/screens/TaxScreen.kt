@@ -36,6 +36,7 @@ import com.privacy.salarycalc.ui.components.LabeledSwitch
 import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
+import com.privacy.salarycalc.ui.formatDecimal
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.CalculatorState
 import com.privacy.salarycalc.ui.toAmount
@@ -257,7 +258,7 @@ private fun RegimeDetailCard(r: TaxResult) {
         ResultRow("Per month", formatInr(r.monthlyTax))
         Spacer(Modifier.height(4.dp))
         Text(
-            "Effective rate: ${"%.2f".format(r.effectiveRate)}%",
+            "Effective rate: ${formatDecimal(r.effectiveRate, 2)}%",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

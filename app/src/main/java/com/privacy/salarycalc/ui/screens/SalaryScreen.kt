@@ -35,10 +35,19 @@ import com.privacy.salarycalc.ui.components.ResultRow
 import com.privacy.salarycalc.ui.components.SectionCard
 import com.privacy.salarycalc.ui.components.SegmentedSelector
 import com.privacy.salarycalc.ui.components.StatTile
+import com.privacy.salarycalc.ui.formatDecimal
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.CalculatorState
 import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
 import com.privacy.salarycalc.ui.toAmount
+import com.privacy.salarycalc.ui.toAmountOrNull
+
+private val ctcPresets = listOf(
+    "₹12L" to 1_200_000.0,
+    "₹20L" to 2_000_000.0,
+    "₹30L" to 3_000_000.0,
+    "₹50L" to 5_000_000.0
+)
 
 @Composable
 fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
@@ -78,6 +87,21 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                 value = state.ctc,
                 onValueChange = { state.ctc = it },
                 supporting = "Enter your total annual package"
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Quick CTC presets",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            ChipChooser(
+                options = ctcPresets,
+                selected = ctcPresets.firstOrNull { (_, amount) ->
+                    state.ctc.toAmountOrNull() == amount
+                },
+                onSelected = { (_, amount) -> state.ctc = amount.toLong().toString() },
+                label = { it.first }
             )
             Spacer(Modifier.height(14.dp))
             DropdownSelector(
@@ -277,7 +301,7 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     Text(
                         buildString {
                             append("Income tax under the ${state.regime.label} for FY ${state.fy.label}. ")
-                            append("Effective tax rate on gross: ${"%.1f".format(result.tax.effectiveRate)}%.")
+                            append("Effective tax rate on gross: ${formatDecimal(result.tax.effectiveRate)}%.")
                             if (result.nps80CCD2Applied > 0) {
                                 append(" Employer NPS deduction applied: ${formatInr(result.nps80CCD2Applied)}.")
                             }
