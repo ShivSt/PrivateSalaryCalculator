@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- HRA exemption calculator on the Income Tax tab (Old regime): rent paid, basic salary,
+  HRA received and metro/non-metro with the min-of-three formula, a fill-from-Salary-tab
+  shortcut and one-tap "use as HRA exemption" (#21).
+- Itemised 80C tracker on the Income Tax tab (Old regime): employee PF from the Salary
+  tab plus PPF, ELSS, life insurance, tuition fees, home-loan principal and other
+  investments, with a total-vs-₹1.5L cap indicator and one-tap "use total as 80C" (#22).
+- Compare tab with two in-memory job-offer profiles (CTC, basic %, regime, metro,
+  deductions) comparing monthly/annual in-hand and income tax side by side; profiles
+  are never persisted to disk (#23).
+- Annual / Monthly breakdown toggle on the Salary tab for the salary structure, PF,
+  professional tax and TDS rows (#24).
 - Two-pane tablet/landscape layout for the Salary and Income Tax tabs: inputs on one side
   and results on the other at wide widths, while the phone layout is unchanged (#28).
 - "Copy summary" and "Share summary" actions for Salary and Income Tax estimates. Figures

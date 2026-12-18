@@ -100,6 +100,7 @@ fun AboutScreen(
                 "Your salary and income figures are never saved — only appearance and " +
                     "privacy preferences (theme, dynamic color, block screenshots) are"
             )
+            PrivacyPoint("Offer-comparison profiles and HRA/80C helper entries stay in memory only, like the main calculator")
             PrivacyPoint("Copy and Share happen only when you tap those buttons — nothing is sent automatically")
             PrivacyPoint("App-switcher previews hide your figures; screenshots stay allowed unless you turn on Block screenshots")
             PrivacyPoint("Backups are disabled — nothing is uploaded or transferred to another device")
@@ -110,10 +111,13 @@ fun AboutScreen(
         SectionCard(title = "What it does") {
             Text(
                 "• Break your CTC into Basic, HRA, allowances, PF, gratuity and employer NPS\n" +
+                    "• Switch the breakdown between annual and monthly figures\n" +
                     "• Estimate monthly and annual take-home pay\n" +
                     "• Compare the New vs Old tax regime\n" +
                     "• Choose the financial year (FY 2025-26, 2026-27)\n" +
-                    "• Factor in 80C, 80D, NPS 80CCD(1B) & 80CCD(2), home-loan interest, HRA",
+                    "• Factor in 80C, 80D, NPS 80CCD(1B) & 80CCD(2), home-loan interest, HRA\n" +
+                    "• Work out your HRA exemption and track your 80C investments\n" +
+                    "• Compare two job offers side by side (kept in memory only)",
                 style = MaterialTheme.typography.bodyMedium
             )
         }

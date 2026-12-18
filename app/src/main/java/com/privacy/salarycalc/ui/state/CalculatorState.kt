@@ -23,7 +23,10 @@ import com.privacy.salarycalc.model.Regime
  * cold start) resets everything to defaults.
  *
  * Tab-specific fields: Salary tab owns [ctc], [basicPercent], [metro], [pfCapped], [gratuity]
- * and [employerNps]; Income Tax tab owns [income], [salaried] and [dNps2].
+ * and [employerNps]; Income Tax tab owns [income], [salaried] and [dNps2]; the Old-regime
+ * helper cards own the HRA calculator fields ([hraRent], [hraBasic], [hraReceived],
+ * [hraMetro]) and the itemised 80C tracker fields ([c80Ppf], [c80Elss], [c80Life],
+ * [c80Tuition], [c80HomePrincipal], [c80Other]).
  */
 @Stable
 class CalculatorState(
@@ -49,7 +52,19 @@ class CalculatorState(
     // Income Tax tab
     income: String = "",
     salaried: Boolean = true,
-    dNps2: String = ""
+    dNps2: String = "",
+    // HRA exemption calculator (Old regime helper)
+    hraRent: String = "",
+    hraBasic: String = "",
+    hraReceived: String = "",
+    hraMetro: Boolean = true,
+    // Itemised 80C tracker (Old regime helper)
+    c80Ppf: String = "",
+    c80Elss: String = "",
+    c80Life: String = "",
+    c80Tuition: String = "",
+    c80HomePrincipal: String = "",
+    c80Other: String = ""
 ) {
     // Shared across tabs
     var fy by mutableStateOf(fy)
@@ -76,6 +91,20 @@ class CalculatorState(
     var income by mutableStateOf(income)
     var salaried by mutableStateOf(salaried)
     var dNps2 by mutableStateOf(dNps2)
+
+    // HRA exemption calculator (Old regime helper)
+    var hraRent by mutableStateOf(hraRent)
+    var hraBasic by mutableStateOf(hraBasic)
+    var hraReceived by mutableStateOf(hraReceived)
+    var hraMetro by mutableStateOf(hraMetro)
+
+    // Itemised 80C tracker (Old regime helper)
+    var c80Ppf by mutableStateOf(c80Ppf)
+    var c80Elss by mutableStateOf(c80Elss)
+    var c80Life by mutableStateOf(c80Life)
+    var c80Tuition by mutableStateOf(c80Tuition)
+    var c80HomePrincipal by mutableStateOf(c80HomePrincipal)
+    var c80Other by mutableStateOf(c80Other)
 
     /**
      * Restores every Salary and Income Tax input to its cold-start default. In-memory only:
@@ -105,6 +134,18 @@ class CalculatorState(
         income = ""
         salaried = true
         dNps2 = ""
+        // HRA exemption calculator (Old regime helper)
+        hraRent = ""
+        hraBasic = ""
+        hraReceived = ""
+        hraMetro = true
+        // Itemised 80C tracker (Old regime helper)
+        c80Ppf = ""
+        c80Elss = ""
+        c80Life = ""
+        c80Tuition = ""
+        c80HomePrincipal = ""
+        c80Other = ""
     }
 
     companion object {
@@ -114,7 +155,9 @@ class CalculatorState(
                     s.fy.name, s.regime.name, s.ageBand.name, s.proTax,
                     s.d80c, s.d80d, s.dNps1b, s.dHome, s.dHra, s.dOther, s.pfIn80c,
                     s.ctc, s.basicPercent, s.metro, s.pfCapped, s.gratuity, s.employerNps,
-                    s.income, s.salaried, s.dNps2
+                    s.income, s.salaried, s.dNps2,
+                    s.hraRent, s.hraBasic, s.hraReceived, s.hraMetro,
+                    s.c80Ppf, s.c80Elss, s.c80Life, s.c80Tuition, s.c80HomePrincipal, s.c80Other
                 )
             },
             restore = { v ->
@@ -138,7 +181,17 @@ class CalculatorState(
                     employerNps = v[16] as String,
                     income = v[17] as String,
                     salaried = v[18] as Boolean,
-                    dNps2 = v[19] as String
+                    dNps2 = v[19] as String,
+                    hraRent = v.getOrNull(20) as? String ?: "",
+                    hraBasic = v.getOrNull(21) as? String ?: "",
+                    hraReceived = v.getOrNull(22) as? String ?: "",
+                    hraMetro = v.getOrNull(23) as? Boolean ?: true,
+                    c80Ppf = v.getOrNull(24) as? String ?: "",
+                    c80Elss = v.getOrNull(25) as? String ?: "",
+                    c80Life = v.getOrNull(26) as? String ?: "",
+                    c80Tuition = v.getOrNull(27) as? String ?: "",
+                    c80HomePrincipal = v.getOrNull(28) as? String ?: "",
+                    c80Other = v.getOrNull(29) as? String ?: ""
                 )
             }
         )

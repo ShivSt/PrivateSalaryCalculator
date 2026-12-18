@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,7 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.privacy.salarycalc.logic.HraCalculator
 import com.privacy.salarycalc.logic.SalaryCalculator
+import com.privacy.salarycalc.logic.Section80CTracker
 import com.privacy.salarycalc.logic.TaxCalculator
 import com.privacy.salarycalc.model.AgeBand
 import com.privacy.salarycalc.model.FinancialYear
@@ -41,7 +45,9 @@ import com.privacy.salarycalc.ui.components.SummaryActions
 import com.privacy.salarycalc.ui.formatDecimal
 import com.privacy.salarycalc.ui.formatInr
 import com.privacy.salarycalc.ui.state.CalculatorState
+import com.privacy.salarycalc.ui.theme.LocalSalaryCalcColors
 import com.privacy.salarycalc.ui.toAmount
+import kotlin.math.roundToLong
 
 @Composable
 fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
@@ -52,6 +58,9 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         basicPercentOfCtc = state.basicPercent / 100.0,
         pfCappedAt15k = state.pfCapped
     )
+    // Basic and HRA from the Salary tab split, offered as a shortcut in the HRA calculator.
+    val salaryBasic = state.ctc.toAmount() * (state.basicPercent / 100.0)
+    val salaryHra = salaryBasic * if (state.metro) 0.50 else 0.40
     val deductions = TaxDeductions(
         nps80CCD2 = state.dNps2.toAmount(),
         section80C = state.d80c.toAmount() + if (state.pfIn80c) employeePf else 0.0,
@@ -217,6 +226,17 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     )
                 }
             }
+
+            AnimatedVisibility(visible = state.regime == Regime.OLD) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    HraCalculatorCard(
+                        state = state,
+                        salaryBasic = salaryBasic,
+                        salaryHra = salaryHra
+                    )
+                    Section80CTrackerCard(state = state, employeePf = employeePf)
+                }
+            }
         },
         results = {
             AnimatedVisibility(visible = hasIncome) {
@@ -250,6 +270,212 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(24.dp))
         }
     )
+}
+
+@Composable
+private fun HraCalculatorCard(
+    state: CalculatorState,
+    salaryBasic: Double,
+    salaryHra: Double
+) {
+    val rentPaid = state.hraRent.toAmount()
+    val basicSalary = state.hraBasic.toAmount()
+    val hraReceived = state.hraReceived.toAmount()
+    val breakdown = remember(rentPaid, basicSalary, hraReceived, state.hraMetro) {
+        HraCalculator.breakdown(
+            rentPaid = rentPaid,
+            basicSalary = basicSalary,
+            hraReceived = hraReceived,
+            metro = state.hraMetro
+        )
+    }
+    val hasInputs = rentPaid > 0 && basicSalary > 0
+    ExpandableSectionCard(
+        title = "HRA exemption calculator",
+        subtitle = if (hasInputs) {
+            "Estimated exemption ${formatInr(breakdown.exemption)} · tap to adjust"
+        } else {
+            "Work out your exempt HRA · tap to open"
+        }
+    ) {
+        Text(
+            "Annual amounts. Exemption is the lowest of actual HRA received, 50% " +
+                "(metro) or 40% (non-metro) of basic, and rent paid minus 10% of basic.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        AmountField(
+            label = "Rent paid (annual)",
+            value = state.hraRent,
+            onValueChange = { state.hraRent = it }
+        )
+        Spacer(Modifier.height(8.dp))
+        AmountField(
+            label = "Basic salary (annual)",
+            value = state.hraBasic,
+            onValueChange = { state.hraBasic = it },
+            supporting = "Basic + dearness allowance, if any"
+        )
+        Spacer(Modifier.height(8.dp))
+        AmountField(
+            label = "HRA received (annual)",
+            value = state.hraReceived,
+            onValueChange = { state.hraReceived = it },
+            supporting = "The HRA component in your salary"
+        )
+        if (salaryBasic > 0) {
+            Spacer(Modifier.height(6.dp))
+            OutlinedButton(
+                onClick = {
+                    state.hraBasic = salaryBasic.roundToLong().toString()
+                    state.hraReceived = salaryHra.roundToLong().toString()
+                    state.hraMetro = state.metro
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Fill basic & HRA from Salary tab")
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        LabeledSwitch(
+            label = "Metro city",
+            description = "50% of basic (metro) vs 40% (non-metro)",
+            checked = state.hraMetro,
+            onCheckedChange = { state.hraMetro = it }
+        )
+        if (hasInputs) {
+            Spacer(Modifier.height(4.dp))
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
+            ResultRow("Actual HRA received", formatInr(breakdown.actualHraReceived))
+            ResultRow(
+                if (state.hraMetro) "50% of basic (metro)" else "40% of basic (non-metro)",
+                formatInr(breakdown.percentOfBasic)
+            )
+            ResultRow("Rent paid - 10% of basic", formatInr(breakdown.rentMinusTenPercentOfBasic))
+            HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
+            ResultRow(
+                "Exempt HRA (lowest of the three)",
+                formatInr(breakdown.exemption),
+                emphasize = true,
+                valueColor = LocalSalaryCalcColors.current.positive
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = { state.dHra = breakdown.exemption.roundToLong().toString() },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = breakdown.exemption > 0
+            ) {
+                Text("Use ${formatInr(breakdown.exemption)} as HRA exemption")
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "This updates the HRA exemption field under Deductions above.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun Section80CTrackerCard(state: CalculatorState, employeePf: Double) {
+    val ppf = state.c80Ppf.toAmount()
+    val elss = state.c80Elss.toAmount()
+    val life = state.c80Life.toAmount()
+    val tuition = state.c80Tuition.toAmount()
+    val homePrincipal = state.c80HomePrincipal.toAmount()
+    val other = state.c80Other.toAmount()
+    val summary = remember(employeePf, state.pfIn80c, ppf, elss, life, tuition, homePrincipal, other) {
+        Section80CTracker.summarize(
+            employeePf = employeePf,
+            includeEmployeePf = state.pfIn80c,
+            ppf = ppf,
+            elss = elss,
+            lifeInsurance = life,
+            tuitionFees = tuition,
+            homeLoanPrincipal = homePrincipal,
+            other = other
+        )
+    }
+    val capPercent = if (summary.cap > 0) summary.eligible / summary.cap * 100.0 else 0.0
+    ExpandableSectionCard(
+        title = "80C tracker",
+        subtitle = if (summary.total > 0) {
+            "${formatInr(summary.total)} of ${formatInr(summary.cap)} · tap to adjust"
+        } else {
+            "Track PPF, ELSS, EPF and more · tap to open"
+        }
+    ) {
+        Text(
+            "Add up your 80C investments and see how much of the ${formatInr(summary.cap)} " +
+                "cap you've used. Employee PF comes from the Salary tab CTC.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        ResultRow(
+            "Employee PF from Salary tab",
+            if (state.pfIn80c) formatInr(employeePf)
+            else "${formatInr(employeePf)} (excluded — turn on Include employee PF in 80C)"
+        )
+        Spacer(Modifier.height(8.dp))
+        AmountField("PPF (annual)", state.c80Ppf, { state.c80Ppf = it })
+        Spacer(Modifier.height(8.dp))
+        AmountField("ELSS (annual)", state.c80Elss, { state.c80Elss = it })
+        Spacer(Modifier.height(8.dp))
+        AmountField("Life insurance premium (annual)", state.c80Life, { state.c80Life = it })
+        Spacer(Modifier.height(8.dp))
+        AmountField("Tuition fees (annual)", state.c80Tuition, { state.c80Tuition = it })
+        Spacer(Modifier.height(8.dp))
+        AmountField(
+            "Home loan principal (annual)", state.c80HomePrincipal, { state.c80HomePrincipal = it },
+            supporting = "Principal repaid; interest is claimed separately under 24(b)"
+        )
+        Spacer(Modifier.height(8.dp))
+        AmountField(
+            "Other 80C (NSC, SCSS, Sukanya Samriddhi...)", state.c80Other, { state.c80Other = it }
+        )
+        Spacer(Modifier.height(4.dp))
+        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
+        ResultRow("Total 80C investments", formatInr(summary.total), emphasize = true)
+        ResultRow(
+            if (summary.withinCap) "Remaining room in cap" else "Over the cap by",
+            formatInr(if (summary.withinCap) summary.remaining else summary.overCap),
+            valueColor = if (summary.withinCap) LocalSalaryCalcColors.current.positive
+            else MaterialTheme.colorScheme.error
+        )
+        ResultRow("Eligible (capped)", formatInr(summary.eligible))
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "${formatDecimal(capPercent, 0)}% of the ${formatInr(summary.cap)} cap used",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(
+            onClick = {
+                val value = if (state.pfIn80c) summary.nonEmployeePfTotal else summary.total
+                state.d80c = value.roundToLong().toString()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = summary.total > 0
+        ) {
+            Text("Use total as 80C")
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            if (state.pfIn80c) {
+                "Employee PF is added automatically, so Use total as 80C puts your other 80C " +
+                    "items into the Section 80C field above."
+            } else {
+                "Puts the tracker total into the Section 80C field above; the statutory cap " +
+                    "is still applied."
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }
 
 @Composable

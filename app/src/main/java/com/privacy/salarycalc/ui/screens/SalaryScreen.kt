@@ -14,7 +14,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +86,10 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     val hasCtc = inputs.annualCtc > 0
     val summary = remember(inputs, result) { buildSalarySummary(inputs, result) }
     val moneyColors = LocalSalaryCalcColors.current
+    // Issue #24: switch the structure/deductions cards between annual and monthly figures.
+    var monthlyView by rememberSaveable { mutableStateOf(false) }
+    val periodDivisor = if (monthlyView) 12.0 else 1.0
+    val periodLabel = if (monthlyView) "monthly" else "annual"
 
     AdaptiveTwoPane(
         modifier = modifier,
@@ -279,25 +287,32 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         otherTax = otherResult.tax.totalTax
                     )
 
-                    SectionCard(title = "Salary structure (annual)") {
-                        ResultRow("Cost to Company (CTC)", formatInr(result.annualCtc), emphasize = true)
+                    SegmentedSelector(
+                        options = listOf(false, true),
+                        selected = monthlyView,
+                        onSelected = { monthlyView = it },
+                        label = { if (it) "Monthly breakdown" else "Annual breakdown" }
+                    )
+
+                    SectionCard(title = "Salary structure ($periodLabel)") {
+                        ResultRow("Cost to Company (CTC)", formatInr(result.annualCtc / periodDivisor), emphasize = true)
                         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                        ResultRow("Basic salary", formatInr(result.basic))
-                        ResultRow("HRA", formatInr(result.hra))
-                        ResultRow("Special allowance", formatInr(result.specialAllowance))
-                        ResultRow("Employer PF", formatInr(result.employerPf))
-                        ResultRow("Gratuity", formatInr(result.gratuity))
-                        if (result.employerNps > 0) ResultRow("Employer NPS 80CCD(2)", formatInr(result.employerNps))
+                        ResultRow("Basic salary", formatInr(result.basic / periodDivisor))
+                        ResultRow("HRA", formatInr(result.hra / periodDivisor))
+                        ResultRow("Special allowance", formatInr(result.specialAllowance / periodDivisor))
+                        ResultRow("Employer PF", formatInr(result.employerPf / periodDivisor))
+                        ResultRow("Gratuity", formatInr(result.gratuity / periodDivisor))
+                        if (result.employerNps > 0) ResultRow("Employer NPS 80CCD(2)", formatInr(result.employerNps / periodDivisor))
                         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                        ResultRow("Gross salary", formatInr(result.grossSalary), emphasize = true, valueColor = moneyColors.positive)
+                        ResultRow("Gross salary", formatInr(result.grossSalary / periodDivisor), emphasize = true, valueColor = moneyColors.positive)
                     }
 
-                    SectionCard(title = "Deductions (annual)") {
-                        ResultRow("Employee PF", "- " + formatInr(result.employeePf), valueColor = moneyColors.deduction)
-                        ResultRow("Professional tax", "- " + formatInr(result.professionalTax), valueColor = moneyColors.deduction)
-                        ResultRow("Income tax (TDS)", "- " + formatInr(result.incomeTax), valueColor = MaterialTheme.colorScheme.error)
+                    SectionCard(title = "Deductions ($periodLabel)") {
+                        ResultRow("Employee PF", "- " + formatInr(result.employeePf / periodDivisor), valueColor = moneyColors.deduction)
+                        ResultRow("Professional tax", "- " + formatInr(result.professionalTax / periodDivisor), valueColor = moneyColors.deduction)
+                        ResultRow("Income tax (TDS)", "- " + formatInr(result.incomeTax / periodDivisor), valueColor = MaterialTheme.colorScheme.error)
                         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.surfaceVariant)
-                        ResultRow("Total deductions", "- " + formatInr(result.totalDeductions), emphasize = true, valueColor = moneyColors.deduction)
+                        ResultRow("Total deductions", "- " + formatInr(result.totalDeductions / periodDivisor), emphasize = true, valueColor = moneyColors.deduction)
                     }
 
                     SectionCard(title = "Take-home") {
