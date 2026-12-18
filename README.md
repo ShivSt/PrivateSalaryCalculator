@@ -165,24 +165,23 @@ Android toolchain.
 ### Option A — Android Studio (recommended, easiest)
 1. Install [Android Studio](https://developer.android.com/studio) (Ladybug or newer).
 2. **File → Open** → select this folder.
-3. Let it sync (it downloads Gradle 9.9.4 and the Android SDK components automatically —
-   no Gradle wrapper JAR is required when building from Android Studio).
+3. Let it sync — Android Studio uses the committed Gradle wrapper (9.9.4) and
+   downloads the Android SDK components automatically.
 4. Press **Run ▶** with an emulator or a connected device.
 
 ### Option B — Command line
-Requires a JDK 17 and the Android SDK (set `ANDROID_HOME`), plus Gradle installed once
-to generate the wrapper:
+Requires JDK 17 and the Android SDK (set `ANDROID_HOME`). The Gradle wrapper is committed,
+so no separate Gradle installation is needed:
 
 ```bash
-# one-time: regenerate the Gradle wrapper (creates gradlew + wrapper JAR)
-gradle wrapper --gradle-version 9.9.4
-
 # build a debug APK
 ./gradlew assembleDebug
 
 # run the unit tests for the tax logic
-./gradlew test
+./gradlew testDebugUnitTest
 ```
+
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
 ### Requirements
 - **compileSdk:** 37.2 (minor API level 2), **targetSdk:** 35

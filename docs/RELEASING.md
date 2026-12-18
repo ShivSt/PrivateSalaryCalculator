@@ -5,7 +5,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## Release checklist
 
-1. Make sure `main` is green in CI (`gradle lintDebug assembleDebug testDebugUnitTest`).
+1. Make sure `main` is green in CI (`./gradlew lintDebug assembleDebug testDebugUnitTest`).
 2. Update [`CHANGELOG.md`](../CHANGELOG.md): move the entries under `## [Unreleased]` into
    a new version heading with today's date (for example `## [1.2.0] - 2026-12-18`), keep
    the Keep a Changelog categories (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`,
