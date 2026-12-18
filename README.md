@@ -193,8 +193,10 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
   and action bumps into single PRs.
 - **Dependency graph:** `.github/workflows/dependency-submission.yml` submits the Gradle
   dependency graph on pushes to `main` so Dependabot alerts include transitive
-  dependencies. It does not run on pull requests: PRs from forks receive a read-only
-  `GITHUB_TOKEN`, so the required `contents: write` permission is unavailable.
+  dependencies. It requires **Dependency graph** to be enabled in the repository's
+  Settings → Code security and analysis; until then the workflow warns and stays green.
+  It does not run on pull requests: PRs from forks receive a read-only `GITHUB_TOKEN`, so
+  the required `contents: write` permission is unavailable.
 - **Formatting:** [`.editorconfig`](.editorconfig) captures the existing style
   (4 spaces, official Kotlin code style).
 

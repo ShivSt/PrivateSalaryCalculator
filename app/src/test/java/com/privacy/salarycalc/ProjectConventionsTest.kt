@@ -96,6 +96,10 @@ class ProjectConventionsTest {
             "workflow should request contents: write",
             workflow.contains("contents: write")
         )
+        assertTrue(
+            "workflow should stay green while Dependency graph is disabled",
+            workflow.contains("dependency-graph-continue-on-failure: true")
+        )
         assertTrue("workflow should run on push", workflow.contains("push:"))
         assertTrue("workflow should target main", workflow.contains("main"))
         assertTrue(
