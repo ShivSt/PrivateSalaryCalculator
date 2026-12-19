@@ -50,6 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `test`, and Android Release runs separate `build` and `release` stages so the current
   pipeline activity is clear on every run (#33).
 
+### Fixed
+- Android Release now triggers on pushes to `main` (normally the merge of a `beta` →
+  `main` PR) instead of the closed `pull_request` event, whose PR merge ref was rejected
+  by the `main`-only `release-android` environment. The release commit push is skipped by
+  a guard so no duplicate tag or release is created.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

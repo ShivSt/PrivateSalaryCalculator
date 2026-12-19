@@ -119,16 +119,22 @@ policy applies to publishing as well as signing.
 
 ### Automatic release (`beta` → `main` PR merged)
 
-- Merge a release PR from `beta` into `main`. The **Android Release** workflow triggers
-  only on that merged PR; ordinary pushes, pushes to `beta`, and the release commit
-  itself do not trigger it.
-- The PR body is checked for `Release-As: X.Y.Z`; otherwise the changelog headings decide
-  the minor/patch bump as described above.
+- Merge a release PR from `beta` into `main`. The merge creates a push to `main`, which
+  triggers **Android Release** on `refs/heads/main`; pushes to `beta` and pull request
+  events never trigger it. A `push` trigger is required because the protected
+  `release-android` environment only allows `main`, while `pull_request` runs use the PR
+  merge ref (`refs/pull/N/merge`) and are rejected before the job starts.
+- The workflow reads the merged PR body and checks it for `Release-As: X.Y.Z`; otherwise
+  the changelog headings decide the minor/patch bump as described above.
 - The workflow updates `versionCode` (+1), `versionName` and `CHANGELOG.md`, then runs
   `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies
   `app/build/outputs/apk/release/PrivateSalaryCalc.apk` with `apksigner verify --verbose
   --print-certs`, and only then commits, tags and publishes.
 - A concurrency group prevents two releases from running at once.
+- Pushing the release commit (`chore(release): vX.Y.Z`) back to `main` starts one extra
+  Android Release run. The `build` job skips pushes whose head commit starts with
+  `chore(release): `, so that run skips `build` and `release`, creates no duplicate tag or
+  release, and does not consume a runner.
 
 ### Manual release (`workflow_dispatch` from `main`)
 
@@ -137,7 +143,8 @@ policy applies to publishing as well as signing.
 - Optionally enable `dry_run` to prepare the changes, build, test, sign, verify and
   upload the signed APK artifact without committing, tagging or publishing.
 - The manual path uses the same commit, changelog, tag and GitHub Release steps as the
-  automatic path.
+  automatic path; a non-dry-run manual release also has the skipped follow-up run from
+  its release commit push.
 
 ### Release commit and tag rules
 
