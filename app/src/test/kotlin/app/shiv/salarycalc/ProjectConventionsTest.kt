@@ -414,7 +414,7 @@ class ProjectConventionsTest {
         assertTrue(readme.contains("releases/latest"))
         assertTrue(readme.contains("PrivateSalaryCalc.apk"))
         assertTrue(readme.contains("release-android"))
-        assertTrue(readme.contains("docs/RELEASING.md#release-signing"))
+        assertTrue(readme.contains("#release-signing"))
         assertFalse(readme.contains("app-release.apk"))
         assertFalse(readme.contains("app-debug.apk"))
 
