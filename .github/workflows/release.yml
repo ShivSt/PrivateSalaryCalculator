@@ -136,7 +136,7 @@ jobs:
 
       - name: Verify signed release APK
         run: |
-          APK="app/build/outputs/apk/release/app-release.apk"
+          APK="app/build/outputs/apk/release/PrivateSalaryCalc.apk"
           if [ ! -f "${APK}" ]; then
             echo "::error::Expected signed release APK at ${APK}."
             exit 1
@@ -152,8 +152,8 @@ jobs:
       - name: Upload release APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: app-release
-          path: app/build/outputs/apk/release/app-release.apk
+          name: PrivateSalaryCalc
+          path: app/build/outputs/apk/release/PrivateSalaryCalc.apk
           if-no-files-found: error
 
       - name: Check that the tag is new
@@ -187,7 +187,7 @@ jobs:
           TAG: ${{ steps.prepare.outputs.tag }}
         run: |
           gh release create "${TAG}" \
-            app/build/outputs/apk/release/app-release.apk \
+            app/build/outputs/apk/release/PrivateSalaryCalc.apk \
             --title "${TAG}" \
             --notes-file release-notes.md
 

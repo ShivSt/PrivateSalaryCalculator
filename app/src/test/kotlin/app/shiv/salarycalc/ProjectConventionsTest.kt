@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #38, #41, #42, #43, #68, #69, #81, #83, #84). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #38, #40, #41, #42, #43, #68, #69, #81, #83, #84). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -208,6 +208,14 @@ class ProjectConventionsTest {
             "workflow should keep the Gradle wrapper lint/build/test job and exercise R8",
             workflow.contains("./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest")
         )
+        assertTrue(
+            "CI should verify the debug APK output filename",
+            workflow.contains("app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk")
+        )
+        assertTrue(
+            "CI should verify the unsigned release APK output filename",
+            workflow.contains("app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk")
+        )
     }
 
     @Test
@@ -295,9 +303,10 @@ class ProjectConventionsTest {
         assertTrue(readme.contains("Require status checks to pass"))
         assertTrue(readme.contains("`build`"))
         assertTrue(readme.contains("releases/latest"))
-        assertTrue(readme.contains("app-release.apk"))
+        assertTrue(readme.contains("PrivateSalaryCalc.apk"))
         assertTrue(readme.contains("release-android"))
         assertTrue(readme.contains("docs/RELEASING.md#release-signing"))
+        assertFalse(readme.contains("app-release.apk"))
         assertFalse(readme.contains("app-debug.apk"))
 
         val docs = repoFile("docs/RELEASING.md").readText()
@@ -308,9 +317,10 @@ class ProjectConventionsTest {
         assertTrue(docs.contains("`build`"))
         assertTrue(docs.contains("## Downloading a release"))
         assertTrue(docs.contains("releases/latest"))
-        assertTrue(docs.contains("app-release.apk"))
+        assertTrue(docs.contains("PrivateSalaryCalc.apk"))
         assertTrue(docs.contains("workflow_dispatch"))
         assertTrue(docs.contains("### Release signing"))
+        assertFalse(docs.contains("app-release.apk"))
         assertFalse(docs.contains("app-debug.apk"))
     }
 
@@ -358,8 +368,9 @@ class ProjectConventionsTest {
         assertTrue(workflow.contains("base64 --decode"))
         assertTrue(workflow.contains("-name apksigner"))
         assertTrue(workflow.contains("verify --verbose --print-certs"))
-        assertTrue(workflow.contains("app/build/outputs/apk/release/app-release.apk"))
-        assertTrue(workflow.contains("name: app-release"))
+        assertTrue(workflow.contains("app/build/outputs/apk/release/PrivateSalaryCalc.apk"))
+        assertTrue(workflow.contains("name: PrivateSalaryCalc"))
+        assertFalse(workflow.contains("app-release.apk"))
         assertTrue(workflow.contains("Remove decoded keystore"))
         assertTrue(workflow.contains("if: always()"))
         assertTrue(workflow.contains("rm -f \"\${RUNNER_TEMP}/release.keystore\""))
@@ -381,6 +392,57 @@ class ProjectConventionsTest {
         assertTrue(docs.contains("apksigner verify --verbose --print-certs"))
         assertTrue(docs.contains("Selected branches and tags"))
         assertTrue(docs.contains("Key rotation and loss"))
+    }
+
+    @Test
+    fun apkOutputNames_areVersionlessPrivateSalaryCalcFiles() {
+        val gradle = repoFile("app/build.gradle.kts").readText()
+        assertTrue(
+            "build script should set output names with the AGP variant API",
+            gradle.contains("androidComponents {") &&
+                gradle.contains("onVariants {") &&
+                gradle.contains("outputFileName.set(")
+        )
+        val apkNameLines = gradle.lines().filter {
+            it.contains("\"PrivateSalaryCalc") && it.contains(".apk\"")
+        }
+        assertTrue(
+            "signed release APK should be PrivateSalaryCalc.apk",
+            apkNameLines.any { it.contains("\"PrivateSalaryCalc.apk\"") }
+        )
+        assertTrue(
+            "unsigned release APK should be PrivateSalaryCalc-unsigned.apk",
+            apkNameLines.any { it.contains("\"PrivateSalaryCalc-unsigned.apk\"") }
+        )
+        assertTrue(
+            "debug APK should be PrivateSalaryCalc-debug.apk",
+            apkNameLines.any { it.contains("\"PrivateSalaryCalc-debug.apk\"") }
+        )
+        assertTrue(
+            "APK output filenames must not include the version or tag",
+            apkNameLines.none {
+                it.contains("versionName") ||
+                    it.contains("versionCode") ||
+                    it.contains("variant.version")
+            }
+        )
+
+        val releaseWorkflow = repoFile(".github/workflows/release.yml").readText()
+        val releaseApk = "app/build/outputs/apk/release/PrivateSalaryCalc.apk"
+        assertTrue(releaseWorkflow.contains("APK=\"$releaseApk\""))
+        assertTrue(releaseWorkflow.contains("path: $releaseApk"))
+        assertTrue(
+            "release workflow should verify, upload and publish $releaseApk",
+            Regex(Regex.escape(releaseApk)).findAll(releaseWorkflow).count() >= 3
+        )
+        assertTrue(releaseWorkflow.contains("name: PrivateSalaryCalc"))
+        assertFalse(releaseWorkflow.contains("app-release.apk"))
+        assertFalse(releaseWorkflow.contains("app-release-unsigned.apk"))
+
+        val docs = repoFile("docs/RELEASING.md").readText()
+        assertTrue(docs.contains("PrivateSalaryCalc-debug.apk"))
+        assertTrue(docs.contains("PrivateSalaryCalc-unsigned.apk"))
+        assertTrue(docs.contains("No filename includes the version or tag"))
     }
 
     @Test
