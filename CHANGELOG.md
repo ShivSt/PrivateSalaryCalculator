@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `app.shiv.salarycalc`, and moved sources to `src/main/kotlin` and `src/test/kotlin`
   (#81). Existing installs of v1.2.0 and earlier are not upgraded in place and saved
   appearance/privacy preferences reset; no salary, tax or offer data is persisted.
+- Replaced the bottom-bar More tab with a top-right Settings gear button, keeping only
+  the Salary, Income Tax and Compare tabs; removed the duplicate theme menu from the top
+  bar. Every Settings section (Appearance, Tax rates, Privacy, What it does, Disclaimer
+  and About) is now collapsible and collapsed by default, and About includes a "View
+  source on GitHub" link that opens the repository in the browser without adding any
+  app permission (#83).
 
 ## [1.2.0] - 2026-12-18
 

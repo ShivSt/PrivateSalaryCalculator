@@ -1,11 +1,12 @@
 package app.shiv.salarycalc
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68, #69, #81). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68, #69, #81, #83). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -90,23 +91,66 @@ class ProjectConventionsTest {
     }
 
     @Test
-    fun aboutScreen_readsVersionFromBuildConfig() {
+    fun settingsNavigation_keepsThreeTabsAndUsesTopBarSettingsGear() {
+        val main = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt"
+        ).readText()
+        val tabCalls = Regex("""Tab\(R\.string\.""").findAll(main).count()
+        assertEquals("bottom navigation should keep only 3 tabs", 3, tabCalls)
+        assertTrue(main.contains("R.string.tab_salary"))
+        assertTrue(main.contains("R.string.tab_tax"))
+        assertTrue(main.contains("R.string.tab_compare"))
+        assertFalse(main.contains("R.string.tab_more"))
+        assertTrue(main.contains("Icons.Filled.Settings"))
+        assertTrue(main.contains("R.string.tooltip_settings"))
+        assertTrue(main.contains("TooltipIconButton("))
+        assertFalse("theme button should be removed from the top bar", main.contains("ThemeMenu"))
+        assertFalse(main.contains("tooltip_change_theme"))
+        assertTrue(main.contains("SettingsScreen("))
+
+        val settings = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SettingsScreen.kt"
+        ).readText()
+        assertFalse(
+            "every Settings section should use ExpandableSectionCard",
+            Regex("""(?m)^\s*SectionCard\(""").containsMatchIn(settings)
+        )
+        val expandableSections = Regex("""ExpandableSectionCard\(""").findAll(settings).count()
+        val collapsedDefaults = Regex("""initiallyExpanded\s*=\s*false""").findAll(settings).count()
+        assertTrue("expected all Settings sections to be collapsible", expandableSections >= 6)
+        assertEquals(
+            "every Settings section should be collapsed by default",
+            expandableSections,
+            collapsedDefaults
+        )
+        assertFalse(settings.contains("initiallyExpanded = true"))
+
+        assertTrue(
+            "About section should link to the GitHub repository",
+            settings.contains("https://github.com/ShivSt/PrivateSalaryCalculator")
+        )
+        assertTrue(settings.contains("LocalUriHandler"))
+        assertTrue(settings.contains("R.string.about_github_repo"))
+    }
+
+    @Test
+    fun settingsScreen_readsVersionFromBuildConfig() {
         val gradle = repoFile("app/build.gradle.kts").readText()
         assertTrue(
             "app/build.gradle.kts should enable buildConfig",
             Regex("""buildConfig\s*=\s*true""").containsMatchIn(gradle)
         )
 
-        val aboutScreen = repoFile(
-            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/AboutScreen.kt"
+        val settingsScreen = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SettingsScreen.kt"
         ).readText()
         assertTrue(
-            "AboutScreen should display BuildConfig.VERSION_NAME",
-            aboutScreen.contains("BuildConfig.VERSION_NAME")
+            "SettingsScreen should display BuildConfig.VERSION_NAME",
+            settingsScreen.contains("BuildConfig.VERSION_NAME")
         )
         assertTrue(
-            "AboutScreen should import BuildConfig",
-            aboutScreen.contains("import app.shiv.salarycalc.BuildConfig")
+            "SettingsScreen should import BuildConfig",
+            settingsScreen.contains("import app.shiv.salarycalc.BuildConfig")
         )
 
         val strings = repoFile("app/src/main/res/values/strings.xml").readText()

@@ -49,7 +49,9 @@ class UiPolishTest {
         val main = src("MainActivity.kt")
         assertTrue(main.contains("TooltipIconButton("))
         assertTrue(main.contains("R.string.tooltip_reset_inputs"))
-        assertTrue(main.contains("R.string.tooltip_change_theme"))
+        assertTrue(main.contains("R.string.tooltip_settings"))
+        assertTrue(main.contains("R.string.tooltip_back"))
+        assertFalse(main.contains("tooltip_change_theme"))
         assertFalse(main.contains("contentDescription = \""))
 
         val compare = src("ui/screens/CompareScreen.kt")
@@ -58,24 +60,28 @@ class UiPolishTest {
 
         val strings = stringsXml()
         assertTrue(strings.contains("name=\"tooltip_reset_inputs\""))
-        assertTrue(strings.contains("name=\"tooltip_change_theme\""))
+        assertTrue(strings.contains("name=\"tooltip_settings\""))
+        assertTrue(strings.contains("name=\"tooltip_back\""))
         assertTrue(strings.contains("name=\"tooltip_reset_offers\""))
         assertTrue(strings.contains("name=\"tooltip_copy_summary\""))
         assertTrue(strings.contains("name=\"tooltip_share_summary\""))
+        assertFalse(strings.contains("name=\"tooltip_change_theme\""))
     }
 
     @Test
     fun userFacingStrings_areCentralisedInStringsXml() {
         val strings = stringsXml()
         val expectedKeys = listOf(
-            "tab_salary", "tab_tax", "tab_compare", "tab_more",
+            "tab_salary", "tab_tax", "tab_compare", "settings_title",
             "your_ctc_title", "deductions_title", "tax_income_details_title",
             "compare_offer_a", "compare_offer_b", "about_appearance_title",
+            "about_github_repo", "tooltip_settings", "tooltip_back",
             "summary_salary_title", "summary_tax_title", "summary_disclaimer"
         )
         for (key in expectedKeys) {
             assertTrue("strings.xml missing $key", strings.contains("name=\"$key\""))
         }
+        assertFalse("tab_more should be replaced by the Settings action", strings.contains("name=\"tab_more\""))
 
         // Compose UI files should reference resources instead of hardcoding visible labels.
         val uiFiles = listOf(
@@ -83,7 +89,7 @@ class UiPolishTest {
             "ui/components/Common.kt",
             "ui/components/Choosers.kt",
             "ui/components/SummaryActions.kt",
-            "ui/screens/AboutScreen.kt",
+            "ui/screens/SettingsScreen.kt",
             "ui/screens/CompareScreen.kt",
             "ui/screens/SalaryScreen.kt",
             "ui/screens/TaxScreen.kt"

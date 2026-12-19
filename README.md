@@ -32,7 +32,7 @@ Same core functionality as popular "Indian Salary Calculator" apps — but with
 &nbsp;&nbsp;
 <img src="docs/screenshot-tax.svg" width="30%" alt="Income Tax tab" />
 &nbsp;&nbsp;
-<img src="docs/screenshot-more.svg" width="30%" alt="More / Privacy tab" />
+<img src="docs/screenshot-settings.svg" width="30%" alt="Settings screen" />
 
 </div>
 
@@ -135,8 +135,10 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   clipboard or share sheet only when tapped — nothing is shared automatically and no
   network permission is added.
 
-**More tab**
-- **Appearance**: Light / Dark / System theme (also switchable from the top bar).
+**Settings** (top-right gear button; bottom bar keeps only Salary, Income Tax and Compare)
+- Every section is collapsible and collapsed by default: Appearance, Tax rates &
+  deductions, Privacy first, What it does, Disclaimer and About.
+- **Appearance**: Light / Dark / System theme.
 - **Material You dynamic color** toggle on Android 12+ (off by default).
 - **Block screenshots** switch (off by default): applies/removes `FLAG_SECURE`
   immediately to block screenshots and screen recording, and also blanks the
@@ -145,6 +147,9 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   icon instead of your salary/tax figures while in-app screenshots stay allowed; on
   Android 12 and below `FLAG_SECURE` is applied only while the app is in the background.
 - Plain-language privacy statement and disclaimer.
+- **About**: app version, tax-data coverage and a **View source on GitHub** link that
+  opens the repository in your browser when tapped (the app itself still declares no
+  `INTERNET` permission).
 
 ## Adaptive UI
 
