@@ -9,9 +9,11 @@
 Same core functionality as popular "Indian Salary Calculator" apps — but with
 **zero ads, zero trackers, and no network access whatsoever.**
 
+[![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
+[![Android Release](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/release.yml/badge.svg)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/release.yml)
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
 ![Min SDK](https://img.shields.io/badge/minSdk-24-0E7C66)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)
 ![No Trackers](https://img.shields.io/badge/Trackers-0-2E7D32)
 ![Ads](https://img.shields.io/badge/Ads-None-2E7D32)
@@ -175,6 +177,25 @@ the header in step with that tab's scroll position.
 - Android CI runs on pushes to `beta` and `main`, and on pull requests targeting either
   branch. Dependabot version updates also target `beta`.
 
+### Branch protection
+
+Both `main` and `beta` are protected by GitHub rulesets (`main branch push` and
+`beta branch push`) that require a pull request and the **`build`** status check from
+**Android CI** to pass before merging, so a failing lint, build or test run blocks the
+merge. To recreate or update this protection:
+
+1. Open **Settings → Rules → Rulesets** (or **Branches**) and edit the ruleset for
+   `main`, then repeat for `beta` (or create one ruleset targeting each branch).
+2. Enable **Require a pull request before merging**.
+3. Under **Require status checks to pass**, add the **`build`** job from the
+   **Android CI** workflow and mark it as required.
+4. Add the `RELEASE_DEPLOY_KEY` deploy key as a bypass actor on both rulesets so the
+   automated release workflow can push its release commit/tag and post-release sync
+   (see [`docs/RELEASING.md`](docs/RELEASING.md#repository-setup-for-releases)).
+
+The deploy-key bypass is only for the release workflow; ordinary feature and fix
+changes still go through a pull request with a green `build` check.
+
 ---
 
 ## Building the app
@@ -220,6 +241,42 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 - **Formatting:** [`.editorconfig`](.editorconfig) captures the existing style
   (4 spaces, official Kotlin code style).
 
+### Continuous integration
+
+[`.github/workflows/android.yml`](.github/workflows/android.yml) (**Android CI**) runs on
+pushes to `main` and `beta`, on pull requests targeting either branch, and on manual
+`workflow_dispatch`. Its single `build` job (on `ubuntu-latest`, 30-minute timeout):
+
+1. Runs the release version-bump policy tests:
+   `python3 -m unittest discover -s scripts -p "test_*.py"`.
+2. Sets up JDK 17 (Temurin), Gradle via `gradle/actions/setup-gradle`, and the Android
+   SDK via `android-actions/setup-android`.
+3. Runs `./gradlew lintDebug assembleDebug testDebugUnitTest` — Android lint, the debug
+   APK build and the JVM unit tests.
+
+CI invokes the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install
+a separate Gradle version, so CI uses the same Gradle as a local build with no wrapper
+setup required. Superseded runs for the same pull request are cancelled automatically.
+The branch-protection rulesets require this `build` job to pass before a PR can merge.
+
+### Downloading the latest APK
+
+Every release publishes a GitHub Release with notes from the matching `CHANGELOG.md`
+section and one asset, `app-debug.apk`:
+
+- Open the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
+  (or the full [Releases](https://github.com/ShivSt/PrivateSalaryCalculator/releases) list),
+  expand **Assets** and download **`app-debug.apk`**.
+- On an Android device, open the downloaded file and allow installation from your
+  browser or file manager when prompted (Android 7.0 / API 24 or newer).
+- With `adb` connected, install it from a computer with
+  `adb install -r app-debug.apk`.
+
+Release builds currently use `assembleDebug` and are debug-signed because release signing
+is not set up yet ([#38](https://github.com/ShivSt/PrivateSalaryCalculator/issues/38));
+they are not distributed through Google Play. Each release is tagged `vX.Y.Z` on `main`,
+and you can confirm the installed version under **Settings → About**.
+
 ### Releasing
 
 See [`docs/RELEASING.md`](docs/RELEASING.md) for the full release process and version
@@ -227,7 +284,9 @@ bump policy. Releases are automated: merging a `beta` → `main` pull request (o
 **Android Release** manually from `main`) computes the next version from the
 `CHANGELOG.md` headings (minor/patch only, unless the PR contains `Release-As: X.Y.Z` or
 a manual major is chosen), increments `versionCode`, moves the changelog entries, builds
-and tests, then commits, tags and publishes the APK and GitHub Release in one run.
+and tests with `./gradlew lintDebug assembleDebug testDebugUnitTest`, then commits, tags
+and publishes the APK and GitHub Release in one run. Ordinary pushes to `beta` or `main`
+never trigger the release workflow.
 
 ---
 

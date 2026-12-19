@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68, #69, #81, #83, #84). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #41, #42, #43, #68, #69, #81, #83, #84). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -270,6 +270,39 @@ class ProjectConventionsTest {
         assertTrue(readme.contains("Feature and fix PRs target `beta`"))
         assertTrue(readme.contains("`main` is release-only"))
         assertTrue(readme.contains("`beta` → `main`"))
+    }
+
+    @Test
+    fun readmeAndReleaseDocs_coverCiBadgesApkDownloadAndBranchProtection() {
+        val readme = repoFile("README.md").readText()
+        assertTrue(
+            "README should show the Android CI workflow badge",
+            readme.contains("actions/workflows/android.yml/badge.svg")
+        )
+        assertTrue(
+            "README should show the Android Release workflow badge",
+            readme.contains("actions/workflows/release.yml/badge.svg")
+        )
+        assertTrue(readme.contains("### Continuous integration"))
+        assertTrue(readme.contains("JDK 17"))
+        assertTrue(readme.contains("Gradle wrapper"))
+        assertTrue(readme.contains("./gradlew lintDebug assembleDebug testDebugUnitTest"))
+        assertTrue(readme.contains("### Branch protection"))
+        assertTrue(readme.contains("Require status checks to pass"))
+        assertTrue(readme.contains("`build`"))
+        assertTrue(readme.contains("releases/latest"))
+        assertTrue(readme.contains("app-debug.apk"))
+
+        val docs = repoFile("docs/RELEASING.md").readText()
+        assertTrue(docs.contains("## Continuous integration"))
+        assertTrue(docs.contains("./gradlew lintDebug assembleDebug testDebugUnitTest"))
+        assertTrue(docs.contains("### Branch protection"))
+        assertTrue(docs.contains("Require status checks to pass"))
+        assertTrue(docs.contains("`build`"))
+        assertTrue(docs.contains("## Downloading a release"))
+        assertTrue(docs.contains("releases/latest"))
+        assertTrue(docs.contains("app-debug.apk"))
+        assertTrue(docs.contains("workflow_dispatch"))
     }
 
     @Test
