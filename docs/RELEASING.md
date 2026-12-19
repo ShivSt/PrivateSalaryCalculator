@@ -13,6 +13,30 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
   automatic release workflow does this fast-forward automatically when possible and opens
   a sync PR otherwise.
 
+## Continuous integration
+
+[`.github/workflows/android.yml`](../.github/workflows/android.yml) (**Android CI**) runs
+on pushes to `main` and `beta`, on pull requests targeting either branch, and on manual
+`workflow_dispatch`. The single `build` job runs on `ubuntu-latest` with a 30-minute
+timeout and:
+
+1. Runs the release version-bump policy tests:
+   `python3 -m unittest discover -s scripts -p "test_*.py"`.
+2. Sets up JDK 17 (Temurin), Gradle via `gradle/actions/setup-gradle`, and the Android SDK
+   via `android-actions/setup-android`.
+3. Runs `./gradlew lintDebug assembleDebug testDebugUnitTest`.
+
+CI uses the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install a
+separate Gradle version, so no wrapper or Gradle setup is required locally. Superseded
+runs for the same pull request are cancelled automatically. Both the `main` and `beta`
+rulesets require the `build` check to pass before a pull request can merge (see
+[Branch protection](#branch-protection)).
+
+The README shows GitHub Actions workflow badges for **Android CI** and **Android Release**:
+
+- `https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg`
+- `https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/release.yml/badge.svg`
+
 ## Version bump policy
 
 The bump rule is implemented in [`scripts/release_version.py`](../scripts/release_version.py)
@@ -25,8 +49,8 @@ are applied by [`scripts/prepare_release.py`](../scripts/prepare_release.py). No
   `vX.Y.Z`.
 - `versionCode` increases by exactly 1 on every release and never changes on ordinary
   `beta` pushes.
-- The About screen reads `versionName` through `BuildConfig.VERSION_NAME`, so no separate
-  UI change is needed.
+- The About section of Settings reads `versionName` through `BuildConfig.VERSION_NAME`, so
+  no separate UI change is needed.
 
 ### Automatic bump rule (`beta` → `main`)
 
@@ -101,16 +125,50 @@ run before any tag or GitHub Release is published.
   `git tag -a vX.Y.Z -m "vX.Y.Z"`.
 - Create the GitHub Release from the matching changelog section and upload the debug APK.
 
+## Downloading a release
+
+Every published release is listed on the [Releases page](https://github.com/ShivSt/PrivateSalaryCalculator/releases)
+and the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest):
+
+- The tag is `vX.Y.Z` and the release notes are the matching `CHANGELOG.md` section.
+- The single asset is `app-debug.apk`, built with `./gradlew assembleDebug` by the release
+  workflow. It is debug-signed because release signing is not configured yet
+  ([#38](https://github.com/ShivSt/PrivateSalaryCalculator/issues/38)) and is not
+  distributed through Google Play.
+- On a device, download `app-debug.apk` from the release's **Assets**, open it and allow
+  installation from the browser or file manager when prompted (Android 7.0 / API 24 or
+  newer). From a computer with `adb`, run `adb install -r app-debug.apk`.
+- Confirm the installed version under **Settings → About**.
+
 ## Repository setup for releases
 
-- `main` and `beta` are protected by rulesets that require the `build` check and a pull
-  request (no release labels are used).
+### Branch protection
+
+`main` and `beta` are protected by GitHub rulesets (`main branch push` and
+`beta branch push`) that require a pull request and the **`build`** status check from
+**Android CI** to pass before merging, so failing lint, build or tests block merges. No
+release labels are used. To enable or recreate the protection on a fork:
+
+1. Open **Settings → Rules → Rulesets** and edit (or create) a ruleset targeting `main`;
+   set enforcement to **Active**.
+2. Enable **Require a pull request before merging**.
+3. Enable **Require status checks to pass**, then add **`build`** from the **Android CI**
+   workflow as a required check. Keep this name in sync with the job name in
+   `.github/workflows/android.yml`.
+4. Save the ruleset and repeat for a ruleset targeting `beta`.
+
+### Release deploy key
+
 - The release workflow pushes the release commit/tag and the post-release sync with the
-  `RELEASE_DEPLOY_KEY` repository secret (a write deploy key). The deploy key must be on
-  the bypass list of both the `main` and `beta` rulesets. Rotate it by replacing the
-  deploy key, updating the secret, and updating the ruleset bypass entry.
+  `RELEASE_DEPLOY_KEY` repository secret (a write deploy key). Add the deploy key as a
+  bypass actor on both the `main` and `beta` rulesets so those automated pushes are
+  allowed; ordinary changes still need a pull request with a green `build` check. Rotate
+  it by replacing the deploy key, updating the secret, and updating the ruleset bypass
+  entry.
 - The workflow uses `contents: write` and `pull-requests: write` permissions with the
   default `GITHUB_TOKEN` for the GitHub Release and fallback sync PR.
+- The README workflow badges need no extra configuration; they read the public GitHub
+  Actions status for `android.yml` and `release.yml`.
 
 ## Changelog convention
 

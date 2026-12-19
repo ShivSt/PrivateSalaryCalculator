@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every tab and Settings now opens with a large title banner that smoothly collapses
   into the compact top bar as you scroll down and expands again when you return to the
   top, with independent scroll state per destination (#84).
+- README and release docs now include Android CI and Android Release badges, CI and
+  manual-release workflow details (JDK 17 and the committed Gradle wrapper set up by CI
+  with no separate Gradle install), instructions for downloading `app-debug.apk` from
+  GitHub Releases, and steps for enabling branch protection with the required `build`
+  status check (#41). Replacing the SVG preview mockups with real device screenshots is
+  tracked separately (#87).
 
 ## [1.2.0] - 2026-12-18
 
