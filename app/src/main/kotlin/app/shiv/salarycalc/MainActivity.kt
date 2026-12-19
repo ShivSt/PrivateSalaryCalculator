@@ -194,7 +194,8 @@ private fun AppScaffold(
                             tooltip = backLabel,
                             icon = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = backLabel,
-                            onClick = { showSettings = false }
+                            onClick = { showSettings = false },
+                            showBelow = true
                         )
                     }
                 },
@@ -211,14 +212,16 @@ private fun AppScaffold(
                                 tooltip = resetLabel,
                                 icon = Icons.Filled.RestartAlt,
                                 contentDescription = resetLabel,
-                                onClick = { calculatorState.reset() }
+                                onClick = { calculatorState.reset() },
+                                showBelow = true
                             )
                         }
                         TooltipIconButton(
                             tooltip = settingsLabel,
                             icon = Icons.Filled.Settings,
                             contentDescription = settingsLabel,
-                            onClick = { showSettings = true }
+                            onClick = { showSettings = true },
+                            showBelow = true
                         )
                     }
                 },
