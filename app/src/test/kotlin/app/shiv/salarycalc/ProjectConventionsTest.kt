@@ -265,11 +265,23 @@ class ProjectConventionsTest {
         val file = repoFile(".github/workflows/release.yml")
         assertTrue("missing Android Release workflow", file.exists())
         val workflow = file.readText()
-        assertTrue(workflow.contains("pull_request:"))
-        assertTrue(workflow.contains("types: [ closed ]"))
-        assertTrue(workflow.contains("github.event.pull_request.merged == true"))
-        assertTrue(workflow.contains("github.event.pull_request.base.ref == 'main'"))
-        assertTrue(workflow.contains("github.event.pull_request.head.ref == 'beta'"))
+        assertTrue(workflow.contains("push:"))
+        assertTrue(workflow.contains("branches: [ \"main\" ]"))
+        assertFalse(
+            "release workflow must not be triggered by pull_request events",
+            workflow.contains("pull_request:")
+        )
+        assertFalse(workflow.contains("github.event.pull_request"))
+        assertTrue(
+            "release commit pushes should be skipped without building or publishing",
+            workflow.contains("startsWith(github.event.head_commit.message || '', 'chore(release): ')")
+        )
+        assertTrue(
+            "push-triggered releases should load the merged PR body for Release-As",
+            workflow.contains("commits/\${COMMIT_SHA}/pulls") &&
+                workflow.contains("release-pr-body.txt")
+        )
+        assertTrue(workflow.contains("needs.build.result == 'success'"))
         assertTrue(workflow.contains("workflow_dispatch:"))
         assertTrue(workflow.contains("bump:"))
         assertTrue(workflow.contains("dry_run:"))
@@ -298,6 +310,12 @@ class ProjectConventionsTest {
         )
         assertTrue(workflow.contains("name: release-metadata"))
         assertTrue(workflow.contains("actions/download-artifact@v8"))
+
+        val docs = repoFile("docs/RELEASING.md").readText()
+        assertTrue(docs.contains("triggers **Android Release** on `refs/heads/main`"))
+        assertTrue(docs.contains("refs/pull/N/merge"))
+        assertTrue(docs.contains("chore(release): "))
+        assertTrue(docs.contains("starts one extra"))
     }
 
     @Test

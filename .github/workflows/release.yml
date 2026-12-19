@@ -1,10 +1,10 @@
 name: Android Release
 
-# One release per merged beta -> main pull request, or a manual dispatch from main.
-# Ordinary pushes to beta/main and the release commit itself do not trigger this workflow.
+# One release per push to main (normally the merge of a beta -> main pull request),
+# or a manual dispatch from main. The release commit push is skipped by the build guard
+# below; pushes to beta never trigger this workflow.
 on:
-  pull_request:
-    types: [ closed ]
+  push:
     branches: [ "main" ]
   workflow_dispatch:
     inputs:
@@ -30,11 +30,9 @@ concurrency:
 jobs:
   build:
     environment: release-android
-    if: >
+    if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.merged == true &&
-       github.event.pull_request.base.ref == 'main' &&
-       github.event.pull_request.head.ref == 'beta')
+      !startsWith(github.event.head_commit.message || '', 'chore(release): ')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
@@ -61,6 +59,18 @@ jobs:
           if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
             echo "::error::Manual releases must be dispatched from main."
             exit 1
+          fi
+
+      - name: Load release pull request body
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          : > release-pr-body.txt
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/commits/${COMMIT_SHA}/pulls" \
+              --jq '(map(select(.merged_at != null and .base.ref == "main" and .head.ref == "beta")) | .[0].body) // ""' \
+              > release-pr-body.txt
           fi
 
       - name: Require release signing secrets
@@ -112,7 +122,6 @@ jobs:
         env:
           BUMP_INPUT: ${{ inputs.bump }}
           DRY_RUN: ${{ inputs.dry_run }}
-          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
             MODE="${BUMP_INPUT:-patch}"
@@ -125,7 +134,7 @@ jobs:
           fi
           python3 scripts/prepare_release.py \
             --bump "$MODE" \
-            --pr-body "$PR_BODY" \
+            --pr-body "$(cat release-pr-body.txt)" \
             --notes-file release-notes.md \
             --github-output "$GITHUB_OUTPUT" \
             "${EXTRA_ARGS[@]}"
@@ -189,7 +198,7 @@ jobs:
 
   release:
     needs: build
-    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    if: ${{ needs.build.result == 'success' && (github.event_name != 'workflow_dispatch' || !inputs.dry_run) }}
     environment: release-android
     runs-on: ubuntu-latest
     timeout-minutes: 15
