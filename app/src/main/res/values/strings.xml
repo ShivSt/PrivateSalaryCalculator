@@ -6,12 +6,13 @@
     <string name="tab_salary">Salary</string>
     <string name="tab_tax">Income Tax</string>
     <string name="tab_compare">Compare</string>
-    <string name="tab_more">More</string>
+    <string name="settings_title">Settings</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="tooltip_reset_inputs">Reset all calculator inputs</string>
-    <string name="tooltip_change_theme">Change theme</string>
+    <string name="tooltip_settings">Open settings</string>
+    <string name="tooltip_back">Back</string>
 
     <!-- Shared labels and values -->
     <string name="label_financial_year">Financial year</string>
@@ -246,8 +247,9 @@
     <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
     <string name="compare_note" formatted="false">Uses the same financial year, PF settings and ₹2,400/year professional tax as the main calculator; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
 
-    <!-- More / About tab -->
+    <!-- Settings screen -->
     <string name="about_appearance_title">Appearance</string>
+    <string name="about_appearance_subtitle">Theme, dynamic color and screenshot blocking</string>
     <string name="about_theme">Theme</string>
     <string name="about_dynamic_color">Material You dynamic color</string>
     <string name="about_dynamic_color_desc">Use wallpaper-based colors (Android 12+). Off by default.</string>
@@ -278,6 +280,7 @@
     <string name="tax_ref_range_between">%1$s – %2$s</string>
     <string name="tax_ref_percent">%1$s%%</string>
     <string name="about_privacy_title">Privacy first</string>
+    <string name="about_privacy_subtitle">How privacy is built into the app</string>
     <string name="about_privacy_intro">This app is built for complete privacy. There is nothing to trust — it is enforced by the app\'s design:</string>
     <string name="privacy_point_no_internet">No internet permission — the app literally cannot send data anywhere</string>
     <string name="privacy_point_no_ads">No ads and no ad SDKs</string>
@@ -291,12 +294,16 @@
     <string name="privacy_point_on_device">All calculations run entirely on your device</string>
     <string name="privacy_point_deps">Open, auditable dependencies (AndroidX + Jetpack Compose only)</string>
     <string name="about_features_title">What it does</string>
+    <string name="about_features_subtitle">What this app can do</string>
     <string name="about_features_body">• Break your CTC into Basic, HRA, allowances, PF, gratuity and employer NPS\n• Switch the breakdown between annual and monthly figures\n• Estimate monthly and annual take-home pay\n• Compare the New vs Old tax regime\n• Choose the financial year (FY 2025-26, 2026-27)\n• Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA\n• Work out your HRA exemption and track your 80C investments\n• Compare two job offers side by side (kept in memory only)</string>
     <string name="about_disclaimer_title">Disclaimer</string>
+    <string name="about_disclaimer_subtitle">Estimator only — not financial or tax advice</string>
     <string name="about_disclaimer_body">This is an estimator to help you understand your salary and taxes. Actual figures depend on your employer\'s structure and your full tax situation. It is not financial or tax advice. For filing, consult a qualified professional or the Income Tax Department\'s official utility.</string>
     <string name="about_about_title">About</string>
+    <string name="about_about_subtitle">Version, tax data and source code</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_tax_data">Tax data: FY 2025-26 and FY 2026-27</string>
+    <string name="about_github_repo">View source on GitHub</string>
 
     <!-- Plain-text summary used by Copy / Share -->
     <string name="summary_salary_title">Salary estimate — FY %1$s (%2$s)</string>

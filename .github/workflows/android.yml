@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -37,5 +37,54 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Lint, build debug APK and run unit tests
-        run: ./gradlew lintDebug assembleDebug testDebugUnitTest
+      - name: Run JVM unit tests (including Compose smoke tests)
+        run: ./gradlew testDebugUnitTest
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+
+  build:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Require the test stage to pass
+        if: ${{ needs.test.result != 'success' }}
+        run: |
+          echo "::error::The test job did not succeed (result: ${{ needs.test.result }})."
+          exit 1
+
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Lint and build debug and unsigned release APKs
+        run: ./gradlew lintDebug assembleDebug assembleRelease
+
+      - name: Verify APK output filenames
+        run: |
+          for apk in \
+            app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk \
+            app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk; do
+            if [ ! -f "${apk}" ]; then
+              echo "::error::Expected APK at ${apk}."
+              exit 1
+            fi
+          done

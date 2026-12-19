@@ -9,9 +9,11 @@
 Same core functionality as popular "Indian Salary Calculator" apps — but with
 **zero ads, zero trackers, and no network access whatsoever.**
 
+[![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
+[![Android Release](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/release.yml/badge.svg)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/release.yml)
 ![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
 ![Min SDK](https://img.shields.io/badge/minSdk-24-0E7C66)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF?logo=kotlin&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)
 ![No Trackers](https://img.shields.io/badge/Trackers-0-2E7D32)
 ![Ads](https://img.shields.io/badge/Ads-None-2E7D32)
@@ -32,7 +34,7 @@ Same core functionality as popular "Indian Salary Calculator" apps — but with
 &nbsp;&nbsp;
 <img src="docs/screenshot-tax.svg" width="30%" alt="Income Tax tab" />
 &nbsp;&nbsp;
-<img src="docs/screenshot-more.svg" width="30%" alt="More / Privacy tab" />
+<img src="docs/screenshot-settings.svg" width="30%" alt="Settings screen" />
 
 </div>
 
@@ -135,8 +137,10 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   clipboard or share sheet only when tapped — nothing is shared automatically and no
   network permission is added.
 
-**More tab**
-- **Appearance**: Light / Dark / System theme (also switchable from the top bar).
+**Settings** (top-right gear button; bottom bar keeps only Salary, Income Tax and Compare)
+- Every section is collapsible and collapsed by default: Appearance, Tax rates &
+  deductions, Privacy first, What it does, Disclaimer and About.
+- **Appearance**: Light / Dark / System theme.
 - **Material You dynamic color** toggle on Android 12+ (off by default).
 - **Block screenshots** switch (off by default): applies/removes `FLAG_SECURE`
   immediately to block screenshots and screen recording, and also blanks the
@@ -145,6 +149,9 @@ and [`app/build.gradle.kts`](app/build.gradle.kts) (no ad/analytics dependencies
   icon instead of your salary/tax figures while in-app screenshots stay allowed; on
   Android 12 and below `FLAG_SECURE` is applied only while the app is in the background.
 - Plain-language privacy statement and disclaimer.
+- **About**: app version, tax-data coverage and a **View source on GitHub** link that
+  opens the repository in your browser when tapped (the app itself still declares no
+  `INTERNET` permission).
 
 ## Adaptive UI
 
@@ -155,6 +162,11 @@ centres its content on tablets / landscape. On wide screens (tablets and landsca
 on one side and results on the other. Full light & dark theming and optional Material You
 dynamic color on Android 12+.
 
+Every tab and the Settings screen opens with a large title banner that smoothly collapses
+into the compact top bar while you scroll down and expands again when you scroll back to
+the top. Each destination keeps its own banner and scroll state, so switching tabs keeps
+the header in step with that tab's scroll position.
+
 ---
 
 ## Branch model
@@ -164,6 +176,25 @@ dynamic color on Android 12+.
 - **After a release**, merge `main` back into `beta` so the branches stay in sync.
 - Android CI runs on pushes to `beta` and `main`, and on pull requests targeting either
   branch. Dependabot version updates also target `beta`.
+
+### Branch protection
+
+Both `main` and `beta` are protected by GitHub rulesets (`main branch push` and
+`beta branch push`) that require a pull request and the **`build`** status check from
+**Android CI** to pass before merging, so a failing lint, build or test run blocks the
+merge. To recreate or update this protection:
+
+1. Open **Settings → Rules → Rulesets** (or **Branches**) and edit the ruleset for
+   `main`, then repeat for `beta` (or create one ruleset targeting each branch).
+2. Enable **Require a pull request before merging**.
+3. Under **Require status checks to pass**, add the **`build`** job from the
+   **Android CI** workflow and mark it as required.
+4. Add the `RELEASE_DEPLOY_KEY` deploy key as a bypass actor on both rulesets so the
+   automated release workflow can push its release commit/tag and post-release sync
+   (see [`docs/RELEASING.md`](docs/RELEASING.md#repository-setup-for-releases)).
+
+The deploy-key bypass is only for the release workflow; ordinary feature and fix
+changes still go through a pull request with a green `build` check.
 
 ---
 
@@ -187,11 +218,19 @@ so no separate Gradle installation is needed:
 # build a debug APK
 ./gradlew assembleDebug
 
-# run the unit tests for the tax logic
+# build a release APK (signed when the RELEASE_* signing variables are set;
+# see docs/RELEASING.md#release-signing)
+./gradlew assembleRelease
+
+# run the JVM unit tests (tax logic + Compose UI smoke tests)
 ./gradlew testDebugUnitTest
 ```
 
-On Windows, use `gradlew.bat` instead of `./gradlew`.
+On Windows, use `gradlew.bat` instead of `./gradlew`. The APK outputs are
+`app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk`,
+`app/build/outputs/apk/release/PrivateSalaryCalc.apk` when signed, and
+`app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk` when no `RELEASE_*` signing
+variables are set.
 
 ### Requirements
 - **compileSdk:** 37.2 (minor API level 2), **targetSdk:** 35
@@ -210,6 +249,56 @@ On Windows, use `gradlew.bat` instead of `./gradlew`.
 - **Formatting:** [`.editorconfig`](.editorconfig) captures the existing style
   (4 spaces, official Kotlin code style).
 
+### Continuous integration
+
+[`.github/workflows/android.yml`](.github/workflows/android.yml) (**Android CI**) runs on
+pushes to `main` and `beta`, on pull requests targeting either branch, and on manual
+`workflow_dispatch`. It is split into visible `test` and `build` stages on
+`ubuntu-latest`, each with a 30-minute timeout:
+
+1. **`test`** runs the release version-bump policy tests:
+   `python3 -m unittest discover -s scripts -p "test_*.py"`, sets up JDK 17 (Temurin),
+   Gradle via `gradle/actions/setup-gradle` and the Android SDK via
+   `android-actions/setup-android`, then runs `./gradlew testDebugUnitTest` — the pure JVM
+   logic tests plus Robolectric Compose UI smoke tests covering CTC → take-home, regime
+   switch → updated tax, and theme changes. Test reports are uploaded even on failure.
+2. **`build`** starts after `test` and fails immediately if `test` did not succeed. It runs
+   `./gradlew lintDebug assembleDebug assembleRelease` — Android lint, the debug APK and an
+   unsigned minified release APK (exercising R8 and resource shrinking without signing
+   secrets) — then checks that the debug and unsigned release APKs have the expected
+   output filenames.
+
+CI invokes the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install
+a separate Gradle version, so CI uses the same Gradle as a local build with no wrapper
+setup required. Superseded runs for the same pull request are cancelled automatically.
+The branch-protection rulesets require this `build` job to pass before a PR can merge;
+because `build` fails whenever `test` fails, both stages gate merging.
+
+### Downloading the latest APK
+
+Every release publishes a GitHub Release with notes from the matching `CHANGELOG.md`
+section and one asset, `PrivateSalaryCalc.apk` (the filename intentionally omits the
+version; each release scopes its assets under its own tag):
+
+- Open the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
+  (or the full [Releases](https://github.com/ShivSt/PrivateSalaryCalculator/releases) list),
+  expand **Assets** and download **`PrivateSalaryCalc.apk`**.
+- On an Android device, open the downloaded file and allow installation from your
+  browser or file manager when prompted (Android 7.0 / API 24 or newer).
+- With `adb` connected, install it from a computer with
+  `adb install -r PrivateSalaryCalc.apk`.
+- Optionally verify the signing certificate with
+  `apksigner verify --verbose --print-certs PrivateSalaryCalc.apk` from Android SDK
+  build-tools.
+
+Release builds use `assembleRelease` with R8 minification and resource shrinking and are
+signed with the project's release keystore; they are not debug-signed and are not
+distributed through Google Play. Signing secrets live in the protected `release-android`
+GitHub Environment; see
+[`docs/RELEASING.md`](docs/RELEASING.md#release-signing) for keystore generation, the
+four required environment secrets and local signed builds. Each release is tagged
+`vX.Y.Z` on `main`, and you can confirm the installed version under **Settings → About**.
+
 ### Releasing
 
 See [`docs/RELEASING.md`](docs/RELEASING.md) for the full release process and version
@@ -217,7 +306,12 @@ bump policy. Releases are automated: merging a `beta` → `main` pull request (o
 **Android Release** manually from `main`) computes the next version from the
 `CHANGELOG.md` headings (minor/patch only, unless the PR contains `Release-As: X.Y.Z` or
 a manual major is chosen), increments `versionCode`, moves the changelog entries, builds
-and tests, then commits, tags and publishes the APK and GitHub Release in one run.
+and tests with `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies the
+signed APK with `apksigner`, then commits, tags and publishes `PrivateSalaryCalc.apk` and
+the GitHub Release. The workflow shows two stages: **`build`** (prepare, build, test, sign,
+verify and upload artifacts) and **`release`** (commit, tag, push, publish and sync
+`main` back into `beta`; skipped on a dry run). Ordinary pushes to `beta` or `main` never
+trigger the release workflow.
 
 ---
 

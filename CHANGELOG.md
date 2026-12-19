@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Compose UI smoke tests (#33) run on the JVM with Robolectric in the existing unit-test
+  job: entering a CTC shows the take-home result, switching the tax regime updates the tax
+  result, and changing the theme in Settings applies the preference. Uses test-only
+  dependencies with no new app permissions and no emulator job.
+
+### Changed
+- Renamed the Android namespace and application ID from `com.privacy.salarycalc` to
+  `app.shiv.salarycalc`, and moved sources to `src/main/kotlin` and `src/test/kotlin`
+  (#81). Existing installs of v1.2.0 and earlier are not upgraded in place and saved
+  appearance/privacy preferences reset; no salary, tax or offer data is persisted.
+- Replaced the bottom-bar More tab with a top-right Settings gear button, keeping only
+  the Salary, Income Tax and Compare tabs; removed the duplicate theme menu from the top
+  bar. Every Settings section (Appearance, Tax rates, Privacy, What it does, Disclaimer
+  and About) is now collapsible and collapsed by default, and About includes a "View
+  source on GitHub" link that opens the repository in the browser without adding any
+  app permission (#83).
+- Every tab and Settings now opens with a large title banner that smoothly collapses
+  into the compact top bar as you scroll down and expands again when you return to the
+  top, with independent scroll state per destination (#84).
+- README and release docs now include Android CI and Android Release badges, CI and
+  manual-release workflow details (JDK 17 and the committed Gradle wrapper set up by CI
+  with no separate Gradle install), instructions for downloading `PrivateSalaryCalc.apk`
+  from GitHub Releases, and steps for enabling branch protection with the required `build`
+  status check (#41). Replacing the SVG preview mockups with real device screenshots is
+  tracked separately (#87).
+- Release builds now ship a signed, minified `PrivateSalaryCalc.apk` built with
+  `assembleRelease` instead of the debug APK. Signing is configured conditionally from
+  `RELEASE_*` environment variables, the Android Release workflow runs in the
+  `release-android` environment with a preflight secret check, temporary keystore decode
+  and cleanup, and `apksigner verify --verbose --print-certs` before publishing; Android
+  CI also builds an unsigned release APK to exercise R8 on every PR. `.gitignore` blocks
+  keystores and docs cover keystore generation, the four environment secrets, local
+  signed builds and key loss/rotation (#38).
+- APK outputs are now named `PrivateSalaryCalc.apk` (signed release),
+  `PrivateSalaryCalc-unsigned.apk` (release without signing secrets) and
+  `PrivateSalaryCalc-debug.apk` (debug), with no version suffix in the published asset;
+  each GitHub Release scopes its assets under its own tag. Android CI checks the debug and
+  unsigned release filenames on every run (#40).
+- Android CI now runs separate visible `test` and `build` stages, with `build` gated on
+  `test`, and Android Release runs separate `build` and `release` stages so the current
+  pipeline activity is clear on every run (#33).
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

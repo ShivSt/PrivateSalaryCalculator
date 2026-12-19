@@ -1,0 +1,126 @@
+package app.shiv.salarycalc
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import app.shiv.salarycalc.settings.SettingsStore
+import app.shiv.salarycalc.ui.theme.ThemeMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Compose UI smoke tests for issue #33, run on the JVM with Robolectric:
+ *  - entering a CTC shows the take-home result,
+ *  - switching the tax regime updates the tax result,
+ *  - changing the theme in Settings applies and persists the preference.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
+class ComposeSmokeTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    private fun enterCtc(amount: String) {
+        composeRule.onNode(hasSetTextAction() and hasText("Annual CTC (Cost to Company)"))
+            .performScrollTo()
+            .performTextInput(amount)
+        composeRule.waitForIdle()
+    }
+
+    private fun textContaining(fragment: String): String {
+        val nodes = composeRule.onAllNodesWithText(fragment, substring = true)
+            .fetchSemanticsNodes()
+        assertEquals("expected one node containing '$fragment'", 1, nodes.size)
+        return nodes.single().config.getOrNull(SemanticsProperties.Text)
+            .orEmpty()
+            .joinToString(" ") { it.text }
+    }
+
+    @Test
+    fun enteringCtc_showsTakeHomeResult() {
+        composeRule.onNodeWithText("Enter your annual CTC to see the full breakdown.")
+            .assertExists()
+
+        enterCtc("1200000")
+
+        composeRule.onNodeWithText("MONTHLY TAKE-HOME")
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("ANNUAL IN-HAND").assertExists()
+        composeRule.onNodeWithText("Enter your annual CTC to see the full breakdown.")
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun switchingRegime_updatesTheTaxResult() {
+        enterCtc("1200000")
+        composeRule.onNode(hasText("New Regime") and isSelected()).assertExists()
+        composeRule.onNodeWithText("New Regime (selected)").assertExists()
+        val newRegimeNote = textContaining("Income tax under the")
+        assertTrue(newRegimeNote.contains("New Regime"))
+
+        composeRule.onNodeWithText("Old Regime")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasText("Old Regime") and isSelected())
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+
+        val oldRegimeNote = textContaining("Income tax under the")
+        assertTrue(oldRegimeNote.contains("Old Regime"))
+        assertNotEquals(
+            "switching regime should recompute the tax result",
+            newRegimeNote,
+            oldRegimeNote
+        )
+        composeRule.onNodeWithText("Old Regime (selected)").assertExists()
+        composeRule.onNodeWithText("New Regime (comparison)").assertExists()
+        composeRule.onNodeWithText("Include employee PF in 80C").assertExists()
+    }
+
+    @Test
+    fun changingThemeInSettings_appliesAndPersistsThePreference() {
+        composeRule.onNodeWithContentDescription("Open settings").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Appearance")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("Dark").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithText("Dark")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Dark").assertIsSelected()
+        assertEquals(
+            ThemeMode.DARK,
+            SettingsStore(composeRule.activity).themeMode
+        )
+    }
+}

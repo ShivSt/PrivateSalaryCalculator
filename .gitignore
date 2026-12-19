@@ -13,3 +13,10 @@ local.properties
 *.aab
 __pycache__/
 *.pyc
+
+# Never commit signing material or credentials.
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
