@@ -6,7 +6,7 @@
 
 **Private, ad-free salary & income-tax calculator for India**
 
-Same core functionality as popular "Indian Salary Calculator" apps — but with
+All core functionality which for an "Indian Salary Calculator" app — but with
 **zero ads, zero trackers, and no network access whatsoever.**
 
 [![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
@@ -95,16 +95,6 @@ toolchain. Requires **JDK 17** and the committed Gradle wrapper (9.9.4):
 On Windows use `gradlew.bat`. Full steps, output paths and requirements:
 [Building the app](docs/BUILDING.md).
 
-### Continuous integration
-
-[`.github/workflows/android.yml`](.github/workflows/android.yml) (**Android CI**) runs on
-pushes to `main` and `beta` and on pull requests targeting either branch. The **`test`**
-stage runs the Python release-policy tests and `./gradlew testDebugUnitTest` (pure JVM
-logic tests plus Robolectric Compose smoke tests). The **`build`** stage runs
-`./gradlew lintDebug assembleDebug assembleRelease` and verifies the APK filenames.
-Branch protection requires the `build` check; because `build` fails when `test` fails,
-both stages gate merging.
-
 ---
 
 ## Branch model
@@ -113,32 +103,13 @@ both stages gate merging.
 - **`main` is release-only** — it only receives release PRs from `beta` (`beta` → `main`).
 - After a release, merge `main` back into `beta` to keep them in sync.
 
-### Branch protection
-
-Both `main` and `beta` are protected by GitHub rulesets that require a pull request and
-the **`build`** status check from **Android CI** to pass before merging. To recreate:
-
-1. Open **Settings → Rules → Rulesets** (or **Branches**) for `main`, then `beta`.
-2. Enable **Require a pull request before merging**.
-3. Under **Require status checks to pass**, add the **`build`** job from **Android CI**.
-4. Add `RELEASE_DEPLOY_KEY` as a bypass actor so the release workflow can push its
-   commit/tag and post-release sync (see
-   [`docs/RELEASING.md`](docs/RELEASING.md#repository-setup-for-releases)).
-
-The deploy-key bypass is only for the release workflow; ordinary changes still go through
-a pull request with a green `build` check.
-
 ---
 
 ## Downloading the latest APK
 
 Every release publishes a single asset,
-[`PrivateSalaryCalc.apk`](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
-(the filename intentionally omits the version; each release scopes assets under its tag).
-Allow installation from your browser or file manager when prompted, or use
-`adb install -r PrivateSalaryCalc.apk`. Release builds are signed with the project
-keystore in the protected `release-android` GitHub Environment; see
-[release signing](docs/RELEASING.md#release-signing).
+- **[PrivateSalaryCalc.apk](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)**
+
 
 ---
 
