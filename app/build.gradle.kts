@@ -90,6 +90,25 @@ android {
     }
 }
 
+// Published releases use a stable, versionless filename. Each GitHub Release scopes its own
+// assets under its tag, so every release can attach PrivateSalaryCalc.apk (#40).
+androidComponents {
+    onVariants { variant ->
+        val apkName = when (variant.buildType) {
+            "release" -> if (hasReleaseSigning) {
+                "PrivateSalaryCalc.apk"
+            } else {
+                "PrivateSalaryCalc-unsigned.apk"
+            }
+            "debug" -> "PrivateSalaryCalc-debug.apk"
+            else -> "PrivateSalaryCalc-${variant.name}.apk"
+        }
+        variant.outputs.forEach { output ->
+            output.outputFileName.set(apkName)
+        }
+    }
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)

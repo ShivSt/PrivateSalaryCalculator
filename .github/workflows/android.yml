@@ -39,3 +39,14 @@ jobs:
 
       - name: Lint, build debug and unsigned release APKs and run unit tests
         run: ./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest
+
+      - name: Verify APK output filenames
+        run: |
+          for apk in \
+            app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk \
+            app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk; do
+            if [ ! -f "${apk}" ]; then
+              echo "::error::Expected APK at ${apk}."
+              exit 1
+            fi
+          done

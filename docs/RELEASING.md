@@ -26,7 +26,8 @@ timeout and:
    via `android-actions/setup-android`.
 3. Runs `./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest` — Android
    lint, the debug APK, an unsigned minified release APK (which exercises R8 and resource
-   shrinking without needing signing secrets) and the JVM unit tests.
+   shrinking without needing signing secrets) and the JVM unit tests — then checks that
+   `PrivateSalaryCalc-debug.apk` and `PrivateSalaryCalc-unsigned.apk` were produced.
 
 CI uses the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install a
 separate Gradle version, so no wrapper or Gradle setup is required locally. Superseded
@@ -109,7 +110,7 @@ and resource shrinking run with the rules in
   the minor/patch bump as described above.
 - The workflow updates `versionCode` (+1), `versionName` and `CHANGELOG.md`, then runs
   `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies
-  `app/build/outputs/apk/release/app-release.apk` with `apksigner verify --verbose
+  `app/build/outputs/apk/release/PrivateSalaryCalc.apk` with `apksigner verify --verbose
   --print-certs`, and only then commits, tags and publishes.
 - A concurrency group prevents two releases from running at once.
 
@@ -134,7 +135,7 @@ and resource shrinking run with the rules in
   `chore(release): vX.Y.Z`, then create an annotated tag on that same commit with
   `git tag -a vX.Y.Z -m "vX.Y.Z"`.
 - Create the GitHub Release from the matching changelog section and upload the signed
-  release APK (`app-release.apk`).
+  release APK (`PrivateSalaryCalc.apk`).
 
 ## Downloading a release
 
@@ -142,15 +143,16 @@ Every published release is listed on the [Releases page](https://github.com/Shiv
 and the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest):
 
 - The tag is `vX.Y.Z` and the release notes are the matching `CHANGELOG.md` section.
-- The single asset is `app-release.apk`, built with `./gradlew assembleRelease` (R8
+- The single asset is `PrivateSalaryCalc.apk`, built with `./gradlew assembleRelease` (R8
   minification and resource shrinking enabled) and signed with the project's release
-  keystore. It is not debug-signed and is not distributed through Google Play.
+  keystore. It is not debug-signed and is not distributed through Google Play. The filename
+  intentionally omits the version because each release's assets are scoped to its tag.
 - Verify the signing certificate locally with
-  `apksigner verify --verbose --print-certs app-release.apk` (from Android SDK
+  `apksigner verify --verbose --print-certs PrivateSalaryCalc.apk` (from Android SDK
   build-tools).
-- On a device, download `app-release.apk` from the release's **Assets**, open it and
+- On a device, download `PrivateSalaryCalc.apk` from the release's **Assets**, open it and
   allow installation from the browser or file manager when prompted (Android 7.0 / API 24
-  or newer). From a computer with `adb`, run `adb install -r app-release.apk`.
+  or newer). From a computer with `adb`, run `adb install -r PrivateSalaryCalc.apk`.
 - Confirm the installed version under **Settings → About**.
 
 ## Repository setup for releases
@@ -239,15 +241,19 @@ anything is built.
   `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` from the
   environment.
 - When all four are present, it creates `signingConfigs.release` and attaches it to the
-  `release` build type, producing `app/build/outputs/apk/release/app-release.apk`.
-- When none are present, the release build stays unsigned (`app-release-unsigned.apk`),
-  which is what Android CI's `assembleRelease` step builds. A partial set fails
-  configuration and names the missing variables.
+  `release` build type, producing `app/build/outputs/apk/release/PrivateSalaryCalc.apk`.
+- When none are present, the release build stays unsigned
+  (`app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk`), which is what Android
+  CI's `assembleRelease` step builds. A partial set fails configuration and names the
+  missing variables.
+- `androidComponents.onVariants` sets the APK output filenames: signed release
+  `PrivateSalaryCalc.apk`, unsigned release `PrivateSalaryCalc-unsigned.apk`, and debug
+  `PrivateSalaryCalc-debug.apk`. No filename includes the version or tag.
 - The release workflow runs `./gradlew lintDebug testDebugUnitTest assembleRelease` with
   R8 minification and resource shrinking, then verifies the APK with
-  `apksigner verify --verbose --print-certs` before uploading the `app-release` artifact
-  and attaching `app-release.apk` to the GitHub Release. If signing or verification
-  fails, the run stops before any commit, tag or release is created.
+  `apksigner verify --verbose --print-certs` before uploading the `PrivateSalaryCalc`
+  artifact and attaching `PrivateSalaryCalc.apk` to the GitHub Release. If signing or
+  verification fails, the run stops before any commit, tag or release is created.
 - [`app/proguard-rules.pro`](../app/proguard-rules.pro) holds the R8 rules. Add narrow
   keep rules there only if a release build surfaces a minification problem; do not
   disable obfuscation.
@@ -265,7 +271,7 @@ $env:RELEASE_KEY_PASSWORD = "<key-password>"
 .\gradlew.bat assembleRelease
 
 & "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\apksigner.bat" verify --verbose --print-certs `
-  app\build\outputs\apk\release\app-release.apk
+  app\build\outputs\apk\release\PrivateSalaryCalc.apk
 ```
 
 Close the shell afterwards so the variables are not left in the environment.
