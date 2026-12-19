@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-19
+
 ### Added
 - Compose UI smoke tests (#33) run on the JVM with Robolectric in the existing unit-test
   job: entering a CTC shows the take-home result, switching the tax regime updates the tax
