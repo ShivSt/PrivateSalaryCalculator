@@ -88,6 +88,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    testOptions {
+        unitTests {
+            // Robolectric Compose UI smoke tests need merged Android resources and manifest (#33).
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 // Published releases use a stable, versionless filename. Each GitHub Release scopes its own
@@ -128,4 +134,13 @@ dependencies {
 
     // Pure unit tests for the calculation logic — no network, no instrumentation needed.
     testImplementation("junit:junit:4.13.2")
+
+    // Compose UI smoke tests run on the JVM with Robolectric (#33), so no emulator or
+    // instrumentation job is needed. Test-only dependencies.
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.test:core:1.7.0")
+    testImplementation("androidx.test.ext:junit:1.3.0")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

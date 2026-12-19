@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Compose UI smoke tests (#33) run on the JVM with Robolectric in the existing unit-test
+  job: entering a CTC shows the take-home result, switching the tax regime updates the tax
+  result, and changing the theme in Settings applies the preference. Uses test-only
+  dependencies with no new app permissions and no emulator job.
+
 ### Changed
 - Renamed the Android namespace and application ID from `com.privacy.salarycalc` to
   `app.shiv.salarycalc`, and moved sources to `src/main/kotlin` and `src/test/kotlin`
@@ -40,6 +46,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `PrivateSalaryCalc-debug.apk` (debug), with no version suffix in the published asset;
   each GitHub Release scopes its assets under its own tag. Android CI checks the debug and
   unsigned release filenames on every run (#40).
+- Android CI now runs separate visible `test` and `build` stages, with `build` gated on
+  `test`, and Android Release runs separate `build` and `release` stages so the current
+  pipeline activity is clear on every run (#33).
 
 ## [1.2.0] - 2026-12-18
 

@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #38, #40, #41, #42, #43, #68, #69, #81, #83, #84). */
+/** Guards repository conventions and workflow/version wiring (#10, #33, #36, #38, #40, #41, #42, #43, #68, #69, #81, #83, #84). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -205,8 +205,25 @@ class ProjectConventionsTest {
             branchFilters == 2
         )
         assertTrue(
-            "workflow should keep the Gradle wrapper lint/build/test job and exercise R8",
-            workflow.contains("./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest")
+            "workflow should split tests and builds into separate visible jobs",
+            Regex("""(?m)^  test:\s*$""").containsMatchIn(workflow) &&
+                Regex("""(?m)^  build:\s*$""").containsMatchIn(workflow)
+        )
+        assertTrue(
+            "build stage should run after the test stage",
+            workflow.contains("needs: test")
+        )
+        assertTrue(
+            "build stage should fail when the test stage did not succeed",
+            workflow.contains("needs.test.result != 'success'")
+        )
+        assertTrue(
+            "test job should run the JVM unit tests including Compose smoke tests",
+            workflow.contains("./gradlew testDebugUnitTest")
+        )
+        assertTrue(
+            "build job should run lint and assemble debug and unsigned release APKs",
+            workflow.contains("./gradlew lintDebug assembleDebug assembleRelease")
         )
         assertTrue(
             "CI should verify the debug APK output filename",
@@ -273,6 +290,63 @@ class ProjectConventionsTest {
         assertTrue(workflow.contains("RELEASE_DEPLOY_KEY"))
         assertTrue(workflow.contains("group: release"))
         assertTrue(workflow.contains("cancel-in-progress: false"))
+        assertTrue(
+            "release workflow should split build/sign and publishing into visible stages",
+            Regex("""(?m)^  build:\s*$""").containsMatchIn(workflow) &&
+                Regex("""(?m)^  release:\s*$""").containsMatchIn(workflow) &&
+                workflow.contains("needs: build")
+        )
+        assertTrue(workflow.contains("name: release-metadata"))
+        assertTrue(workflow.contains("actions/download-artifact@v8"))
+    }
+
+    @Test
+    fun composeUiSmokeTests_useRobolectricAndCoverIssue33Cases() {
+        val gradle = repoFile("app/build.gradle.kts").readText()
+        assertTrue(
+            "Robolectric unit tests need merged Android resources",
+            gradle.contains("isIncludeAndroidResources = true")
+        )
+        for (dependency in listOf(
+            "androidx.compose.ui:ui-test-junit4",
+            "androidx.compose.ui:ui-test-manifest",
+            "androidx.test:core:",
+            "androidx.test.ext:junit:",
+            "org.robolectric:robolectric:"
+        )) {
+            assertTrue(
+                "app/build.gradle.kts should include test dependency $dependency",
+                gradle.contains(dependency)
+            )
+        }
+        assertTrue(gradle.contains("testImplementation(composeBom)"))
+
+        val smoke = repoFile(
+            "app/src/test/kotlin/app/shiv/salarycalc/ComposeSmokeTest.kt"
+        )
+        assertTrue("missing ComposeSmokeTest.kt", smoke.exists())
+        val smokeText = smoke.readText()
+        assertTrue(smokeText.contains("RobolectricTestRunner"))
+        assertTrue(smokeText.contains("createAndroidComposeRule<MainActivity>()"))
+        assertTrue(smokeText.contains("Annual CTC (Cost to Company)"))
+        assertTrue(smokeText.contains("Old Regime"))
+        assertTrue(smokeText.contains("Open settings"))
+        assertTrue(smokeText.contains("Appearance"))
+        assertTrue(smokeText.contains("ThemeMode.DARK"))
+
+        val theme = repoFile(
+            "app/src/test/kotlin/app/shiv/salarycalc/ThemeComposeTest.kt"
+        )
+        assertTrue("missing ThemeComposeTest.kt", theme.exists())
+        val themeText = theme.readText()
+        assertTrue(themeText.contains("RobolectricTestRunner"))
+        assertTrue(themeText.contains("SalaryCalcTheme("))
+        assertTrue(themeText.contains("MaterialTheme.colorScheme.background"))
+
+        val workflow = repoFile(".github/workflows/android.yml").readText()
+        assertTrue(workflow.contains("Run JVM unit tests (including Compose smoke tests)"))
+        assertTrue(workflow.contains("./gradlew testDebugUnitTest"))
+        assertTrue(workflow.contains("Upload unit test reports"))
     }
 
     @Test
@@ -298,7 +372,10 @@ class ProjectConventionsTest {
         assertTrue(readme.contains("### Continuous integration"))
         assertTrue(readme.contains("JDK 17"))
         assertTrue(readme.contains("Gradle wrapper"))
-        assertTrue(readme.contains("./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest"))
+        assertTrue(readme.contains("./gradlew testDebugUnitTest"))
+        assertTrue(readme.contains("./gradlew lintDebug assembleDebug assembleRelease"))
+        assertTrue(readme.contains("Robolectric"))
+        assertTrue(readme.contains("`test`"))
         assertTrue(readme.contains("### Branch protection"))
         assertTrue(readme.contains("Require status checks to pass"))
         assertTrue(readme.contains("`build`"))
@@ -311,7 +388,10 @@ class ProjectConventionsTest {
 
         val docs = repoFile("docs/RELEASING.md").readText()
         assertTrue(docs.contains("## Continuous integration"))
-        assertTrue(docs.contains("./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest"))
+        assertTrue(docs.contains("./gradlew testDebugUnitTest"))
+        assertTrue(docs.contains("./gradlew lintDebug assembleDebug assembleRelease"))
+        assertTrue(docs.contains("Robolectric"))
+        assertTrue(docs.contains("`test`"))
         assertTrue(docs.contains("### Branch protection"))
         assertTrue(docs.contains("Require status checks to pass"))
         assertTrue(docs.contains("`build`"))

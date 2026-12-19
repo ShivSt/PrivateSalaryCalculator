@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     environment: release-android
     if: >
       github.event_name == 'workflow_dispatch' ||
@@ -37,6 +37,9 @@ jobs:
        github.event.pull_request.head.ref == 'beta')
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      tag: ${{ steps.prepare.outputs.tag }}
+      version: ${{ steps.prepare.outputs.version }}
 
     steps:
       - name: Check out main with the release deploy key
@@ -127,6 +130,15 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             "${EXTRA_ARGS[@]}"
 
+      - name: Check that the tag is new
+        env:
+          TAG: ${{ steps.prepare.outputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "::error::Tag ${TAG} already exists."
+            exit 1
+          fi
+
       - name: Build, test and sign release before tagging
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
@@ -156,19 +168,67 @@ jobs:
           path: app/build/outputs/apk/release/PrivateSalaryCalc.apk
           if-no-files-found: error
 
-      - name: Check that the tag is new
-        env:
-          TAG: ${{ steps.prepare.outputs.tag }}
+      - name: Upload release metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-metadata
+          path: |
+            app/build.gradle.kts
+            CHANGELOG.md
+            release-notes.md
+          if-no-files-found: error
+
+      - name: Report dry run
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
-          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
-            echo "::error::Tag ${TAG} already exists."
-            exit 1
-          fi
+          echo "Dry run complete for ${{ steps.prepare.outputs.tag }}; no commit, tag or release was created."
+
+      - name: Remove decoded keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.keystore"
+
+  release:
+    needs: build
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    environment: release-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out main with the release deploy key
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+
+      - name: Configure the release identity and SSH remote
+        run: |
+          git remote set-url origin "git@github.com:${GITHUB_REPOSITORY}.git"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Download signed release APK artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: PrivateSalaryCalc
+          path: app/build/outputs/apk/release
+
+      - name: Download release metadata
+        uses: actions/download-artifact@v8
+        with:
+          name: release-metadata
+          path: release-metadata
+
+      - name: Apply prepared release changes
+        run: |
+          cp release-metadata/app/build.gradle.kts app/build.gradle.kts
+          cp release-metadata/CHANGELOG.md CHANGELOG.md
+          cp release-metadata/release-notes.md release-notes.md
 
       - name: Commit, tag and push the release
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
         env:
-          TAG: ${{ steps.prepare.outputs.tag }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           git add app/build.gradle.kts CHANGELOG.md
           if git diff --cached --quiet; then
@@ -184,7 +244,7 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.prepare.outputs.tag }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           gh release create "${TAG}" \
             app/build/outputs/apk/release/PrivateSalaryCalc.apk \
@@ -192,10 +252,9 @@ jobs:
             --notes-file release-notes.md
 
       - name: Sync main back into beta
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.prepare.outputs.tag }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           git fetch origin beta
           if git merge-base --is-ancestor origin/beta HEAD; then
@@ -208,12 +267,3 @@ jobs:
               --title "chore: sync main into beta after ${TAG}" \
               --body "Post-release sync of ${TAG} from main into beta. Resolve any changelog conflicts before merging."
           fi
-
-      - name: Report dry run
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-        run: |
-          echo "Dry run complete for ${{ steps.prepare.outputs.tag }}; no commit, tag or release was created."
-
-      - name: Remove decoded keystore
-        if: always()
-        run: rm -f "${RUNNER_TEMP}/release.keystore"
