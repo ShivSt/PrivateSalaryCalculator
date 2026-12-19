@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="620" viewBox="0 0 300 620" font-family="'Segoe UI',Roboto,Arial,sans-serif">
+  <defs><clipPath id="scr3"><rect x="6" y="6" width="288" height="608" rx="30"/></clipPath></defs>
+  <rect x="2" y="2" width="296" height="616" rx="34" fill="#0B6957"/>
+  <g clip-path="url(#scr3)">
+    <rect x="6" y="6" width="288" height="608" fill="#F6FBF8"/>
+
+    <!-- App bar with Settings title and gear action -->
+    <rect x="6" y="6" width="288" height="64" fill="#0E7C66"/>
+    <text x="24" y="46" fill="#FFFFFF" font-size="20" font-weight="700">Settings</text>
+    <g transform="translate(270 38)" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round">
+      <circle cx="0" cy="0" r="5"/>
+      <line x1="8" y1="0" x2="11" y2="0"/>
+      <line x1="5.7" y1="5.7" x2="7.8" y2="7.8"/>
+      <line x1="0" y1="8" x2="0" y2="11"/>
+      <line x1="-5.7" y1="5.7" x2="-7.8" y2="7.8"/>
+      <line x1="-8" y1="0" x2="-11" y2="0"/>
+      <line x1="-5.7" y1="-5.7" x2="-7.8" y2="-7.8"/>
+      <line x1="0" y1="-8" x2="0" y2="-11"/>
+      <line x1="5.7" y1="-5.7" x2="7.8" y2="-7.8"/>
+    </g>
+
+    <!-- All sections collapsed by default -->
+    <rect x="18" y="84" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="111" fill="#0E7C66" font-size="13" font-weight="700">Appearance</text>
+    <text x="34" y="128" fill="#3F4945" font-size="10">Theme, dynamic color and screenshot blocking</text>
+    <path d="M252 108 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+
+    <rect x="18" y="152" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="179" fill="#0E7C66" font-size="13" font-weight="700">Tax rates &amp; deductions</text>
+    <text x="34" y="196" fill="#3F4945" font-size="10">View slabs, rebates and deduction limits</text>
+    <path d="M252 176 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+
+    <rect x="18" y="220" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="247" fill="#0E7C66" font-size="13" font-weight="700">Privacy first</text>
+    <text x="34" y="264" fill="#3F4945" font-size="10">How privacy is built into the app</text>
+    <path d="M252 244 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+
+    <rect x="18" y="288" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="315" fill="#0E7C66" font-size="13" font-weight="700">What it does</text>
+    <text x="34" y="332" fill="#3F4945" font-size="10">What this app can do</text>
+    <path d="M252 312 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+
+    <rect x="18" y="356" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="383" fill="#0E7C66" font-size="13" font-weight="700">Disclaimer</text>
+    <text x="34" y="400" fill="#3F4945" font-size="10">Estimator only — not financial or tax advice</text>
+    <path d="M252 380 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+
+    <rect x="18" y="424" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="451" fill="#0E7C66" font-size="13" font-weight="700">About</text>
+    <text x="34" y="468" fill="#3F4945" font-size="10">Version, tax data and source code</text>
+    <path d="M252 448 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+
+    <!-- Bottom nav keeps only 3 tabs -->
+    <rect x="6" y="556" width="288" height="58" fill="#FFFFFF"/>
+    <line x1="6" y1="556" x2="294" y2="556" stroke="#E0EAE5" stroke-width="1"/>
+    <circle cx="70" cy="578" r="5" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <text x="70" y="602" fill="#3F4945" font-size="10" text-anchor="middle">Salary</text>
+    <circle cx="150" cy="578" r="5" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <text x="150" y="602" fill="#3F4945" font-size="10" text-anchor="middle">Income Tax</text>
+    <circle cx="230" cy="578" r="5" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <text x="230" y="602" fill="#3F4945" font-size="10" text-anchor="middle">Compare</text>
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 package app.shiv.salarycalc.ui.screens
 
 import android.os.Build
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,8 +23,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.BuildConfig
 import app.shiv.salarycalc.R
@@ -36,16 +41,18 @@ import app.shiv.salarycalc.ui.components.DropdownSelector
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.ResultRow
-import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SegmentedSelector
+import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
+private const val GITHUB_REPO_URL = "https://github.com/ShivSt/PrivateSalaryCalculator"
+
 @Composable
-fun AboutScreen(
+fun SettingsScreen(
     modifier: Modifier = Modifier,
     themeMode: ThemeMode,
     onThemeChange: (ThemeMode) -> Unit,
@@ -55,7 +62,11 @@ fun AboutScreen(
     onBlockScreenshotsChange: (Boolean) -> Unit = {}
 ) {
     AdaptiveScreen(modifier = modifier) {
-        SectionCard(title = stringResource(R.string.about_appearance_title)) {
+        ExpandableSectionCard(
+            title = stringResource(R.string.about_appearance_title),
+            subtitle = stringResource(R.string.about_appearance_subtitle),
+            initiallyExpanded = false
+        ) {
             Text(stringResource(R.string.about_theme), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(8.dp))
             SegmentedSelector(
@@ -88,7 +99,11 @@ fun AboutScreen(
 
         TaxReferenceCard()
 
-        SectionCard(title = stringResource(R.string.about_privacy_title)) {
+        ExpandableSectionCard(
+            title = stringResource(R.string.about_privacy_title),
+            subtitle = stringResource(R.string.about_privacy_subtitle),
+            initiallyExpanded = false
+        ) {
             Text(
                 stringResource(R.string.about_privacy_intro),
                 style = MaterialTheme.typography.bodyMedium
@@ -107,21 +122,33 @@ fun AboutScreen(
             PrivacyPoint(stringResource(R.string.privacy_point_deps))
         }
 
-        SectionCard(title = stringResource(R.string.about_features_title)) {
+        ExpandableSectionCard(
+            title = stringResource(R.string.about_features_title),
+            subtitle = stringResource(R.string.about_features_subtitle),
+            initiallyExpanded = false
+        ) {
             Text(
                 stringResource(R.string.about_features_body),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
 
-        SectionCard(title = stringResource(R.string.about_disclaimer_title)) {
+        ExpandableSectionCard(
+            title = stringResource(R.string.about_disclaimer_title),
+            subtitle = stringResource(R.string.about_disclaimer_subtitle),
+            initiallyExpanded = false
+        ) {
             Text(
                 stringResource(R.string.about_disclaimer_body),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
 
-        SectionCard(title = stringResource(R.string.about_about_title)) {
+        ExpandableSectionCard(
+            title = stringResource(R.string.about_about_title),
+            subtitle = stringResource(R.string.about_about_subtitle),
+            initiallyExpanded = false
+        ) {
             Text(
                 stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleMedium
@@ -137,9 +164,41 @@ fun AboutScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Spacer(Modifier.height(4.dp))
+            GitHubRepoLink()
         }
 
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun GitHubRepoLink() {
+    val uriHandler = LocalUriHandler.current
+    val hapticOpen = rememberHapticClick {
+        runCatching { uriHandler.openUri(GITHUB_REPO_URL) }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = hapticOpen)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Filled.OpenInNew,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.about_github_repo),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold,
+            textDecoration = TextDecoration.Underline
+        )
     }
 }
 
