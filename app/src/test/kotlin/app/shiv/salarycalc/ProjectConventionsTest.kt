@@ -14,6 +14,20 @@ class ProjectConventionsTest {
         return candidates.firstOrNull { it.exists() } ?: candidates.last()
     }
 
+    /**
+     * README plus every Markdown page in docs/. Documentation checks read the whole set
+     * so a section can move between pages without breaking a convention test.
+     */
+    private fun docCorpus(): String {
+        val docsDir = listOf(File("../docs"), File("docs")).first { it.isDirectory }
+        return buildString {
+            append(repoFile("README.md").readText()).append('\n')
+            docsDir.listFiles { f -> f.isFile && f.extension == "md" }
+                ?.sortedBy { it.name }
+                ?.forEach { append(it.readText()).append('\n') }
+        }
+    }
+
     @Test
     fun androidIdentifier_usesAppShivNamespaceAndKotlinSourceRoots() {
         val gradle = repoFile("app/build.gradle.kts").readText()
@@ -369,7 +383,7 @@ class ProjectConventionsTest {
 
     @Test
     fun readme_documentsBetaIntegrationBranchModel() {
-        val readme = repoFile("README.md").readText()
+        val readme = docCorpus()
         assertTrue(readme.contains("## Branch model"))
         assertTrue(readme.contains("Feature and fix PRs target `beta`"))
         assertTrue(readme.contains("`main` is release-only"))
@@ -378,7 +392,7 @@ class ProjectConventionsTest {
 
     @Test
     fun readmeAndReleaseDocs_coverCiBadgesApkDownloadAndBranchProtection() {
-        val readme = repoFile("README.md").readText()
+        val readme = docCorpus()
         assertTrue(
             "README should show the Android CI workflow badge",
             readme.contains("actions/workflows/android.yml/badge.svg")
