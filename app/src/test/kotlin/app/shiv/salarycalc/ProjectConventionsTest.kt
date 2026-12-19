@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68, #69, #81, #83). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #42, #43, #68, #69, #81, #83, #84). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -131,6 +131,30 @@ class ProjectConventionsTest {
         )
         assertTrue(settings.contains("LocalUriHandler"))
         assertTrue(settings.contains("R.string.about_github_repo"))
+    }
+
+    @Test
+    fun topBar_usesCollapsingLargeBannerForEveryDestination() {
+        val main = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt"
+        ).readText()
+        assertTrue("top bar should use the large Material 3 banner", main.contains("LargeTopAppBar("))
+        assertTrue(
+            "banner should collapse smoothly and re-expand at the top",
+            main.contains("exitUntilCollapsedScrollBehavior")
+        )
+        assertTrue("banner state should be remembered", main.contains("rememberTopAppBarState"))
+        assertTrue(
+            "screen scrolling should drive the banner",
+            main.contains("nestedScroll(scrollBehavior.nestedScrollConnection)")
+        )
+        assertTrue(main.contains("TopAppBarScrollBehavior"))
+        val behaviorCalls = Regex("""=\s*rememberCollapsingTopBarBehavior\(\)""").findAll(main).count()
+        assertEquals(
+            "each tab and Settings should keep its own banner scroll state",
+            4,
+            behaviorCalls
+        )
     }
 
     @Test

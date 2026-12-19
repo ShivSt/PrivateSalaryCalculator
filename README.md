@@ -160,6 +160,11 @@ centres its content on tablets / landscape. On wide screens (tablets and landsca
 on one side and results on the other. Full light & dark theming and optional Material You
 dynamic color on Android 12+.
 
+Every tab and the Settings screen opens with a large title banner that smoothly collapses
+into the compact top bar while you scroll down and expands again when you scroll back to
+the top. Each destination keeps its own banner and scroll state, so switching tabs keeps
+the header in step with that tab's scroll position.
+
 ---
 
 ## Branch model
