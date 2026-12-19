@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Dedicated documentation pages: `docs/FEATURES.md` with the full tab/helper reference
+  (including the open Compare-tab gaps #96, #103, #105 and #106), `docs/PRIVACY.md`
+  with the privacy evidence, stored preferences and clipboard/share behaviour, and
+  `docs/BUILDING.md` with the toolchain, Android Studio / CLI steps and CI details.
+
+### Changed
+- README is now a short landing page with a documentation index; detailed content lives
+  in `docs/`, and replacing the SVG previews with real device captures stays tracked in
+  #87.
+- Documentation convention tests read the README plus every `docs/*.md` page, so a
+  section can move between pages without breaking CI.
+
 ## [1.3.0] - 2026-12-19
 
 ### Added
