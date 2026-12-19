@@ -6,7 +6,7 @@
 
 **Private, ad-free salary & income-tax calculator for India**
 
-All core functionality which for an "Indian Salary Calculator" app — but with
+All core functionality for an "Indian Salary Calculator" app — with
 **zero ads, zero trackers, and no network access whatsoever.**
 
 [![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)

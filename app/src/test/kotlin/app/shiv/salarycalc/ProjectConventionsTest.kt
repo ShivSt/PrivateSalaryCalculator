@@ -401,7 +401,7 @@ class ProjectConventionsTest {
             "README should show the Android Release workflow badge",
             readme.contains("actions/workflows/release.yml/badge.svg")
         )
-        assertTrue(readme.contains("### Continuous integration"))
+        assertTrue(readme.contains("## Continuous integration"))
         assertTrue(readme.contains("JDK 17"))
         assertTrue(readme.contains("Gradle wrapper"))
         assertTrue(readme.contains("./gradlew testDebugUnitTest"))
