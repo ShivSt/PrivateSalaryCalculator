@@ -23,10 +23,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   top, with independent scroll state per destination (#84).
 - README and release docs now include Android CI and Android Release badges, CI and
   manual-release workflow details (JDK 17 and the committed Gradle wrapper set up by CI
-  with no separate Gradle install), instructions for downloading `app-debug.apk` from
+  with no separate Gradle install), instructions for downloading `app-release.apk` from
   GitHub Releases, and steps for enabling branch protection with the required `build`
   status check (#41). Replacing the SVG preview mockups with real device screenshots is
   tracked separately (#87).
+- Release builds now ship a signed, minified `app-release.apk` built with
+  `assembleRelease` instead of the debug APK. Signing is configured conditionally from
+  `RELEASE_*` environment variables, the Android Release workflow runs in the
+  `release-android` environment with a preflight secret check, temporary keystore decode
+  and cleanup, and `apksigner verify --verbose --print-certs` before publishing; Android
+  CI also builds an unsigned release APK to exercise R8 on every PR. `.gitignore` blocks
+  keystores and docs cover keystore generation, the four environment secrets, local
+  signed builds and key loss/rotation (#38).
 
 ## [1.2.0] - 2026-12-18
 

@@ -37,5 +37,5 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Lint, build debug APK and run unit tests
-        run: ./gradlew lintDebug assembleDebug testDebugUnitTest
+      - name: Lint, build debug and unsigned release APKs and run unit tests
+        run: ./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest

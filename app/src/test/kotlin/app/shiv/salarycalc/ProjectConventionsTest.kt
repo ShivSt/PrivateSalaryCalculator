@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Guards repository conventions and workflow/version wiring (#10, #36, #41, #42, #43, #68, #69, #81, #83, #84). */
+/** Guards repository conventions and workflow/version wiring (#10, #36, #38, #41, #42, #43, #68, #69, #81, #83, #84). */
 class ProjectConventionsTest {
 
     private fun repoFile(path: String): File {
@@ -205,8 +205,8 @@ class ProjectConventionsTest {
             branchFilters == 2
         )
         assertTrue(
-            "workflow should keep the Gradle wrapper lint/build/test job",
-            workflow.contains("./gradlew lintDebug assembleDebug testDebugUnitTest")
+            "workflow should keep the Gradle wrapper lint/build/test job and exercise R8",
+            workflow.contains("./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest")
         )
     }
 
@@ -250,8 +250,12 @@ class ProjectConventionsTest {
         assertTrue(workflow.contains("dry_run:"))
         assertTrue(workflow.contains("scripts/prepare_release.py"))
         assertTrue(
-            "release workflow should build and test before tagging",
-            workflow.contains("./gradlew lintDebug assembleDebug testDebugUnitTest")
+            "release workflow should run in the protected signing environment",
+            workflow.contains("environment: release-android")
+        )
+        assertTrue(
+            "release workflow should build, test and sign before tagging",
+            workflow.contains("./gradlew lintDebug testDebugUnitTest assembleRelease")
         )
         assertTrue(workflow.contains("chore(release):"))
         assertTrue(workflow.contains("git tag -a"))
@@ -286,23 +290,97 @@ class ProjectConventionsTest {
         assertTrue(readme.contains("### Continuous integration"))
         assertTrue(readme.contains("JDK 17"))
         assertTrue(readme.contains("Gradle wrapper"))
-        assertTrue(readme.contains("./gradlew lintDebug assembleDebug testDebugUnitTest"))
+        assertTrue(readme.contains("./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest"))
         assertTrue(readme.contains("### Branch protection"))
         assertTrue(readme.contains("Require status checks to pass"))
         assertTrue(readme.contains("`build`"))
         assertTrue(readme.contains("releases/latest"))
-        assertTrue(readme.contains("app-debug.apk"))
+        assertTrue(readme.contains("app-release.apk"))
+        assertTrue(readme.contains("release-android"))
+        assertTrue(readme.contains("docs/RELEASING.md#release-signing"))
+        assertFalse(readme.contains("app-debug.apk"))
 
         val docs = repoFile("docs/RELEASING.md").readText()
         assertTrue(docs.contains("## Continuous integration"))
-        assertTrue(docs.contains("./gradlew lintDebug assembleDebug testDebugUnitTest"))
+        assertTrue(docs.contains("./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest"))
         assertTrue(docs.contains("### Branch protection"))
         assertTrue(docs.contains("Require status checks to pass"))
         assertTrue(docs.contains("`build`"))
         assertTrue(docs.contains("## Downloading a release"))
         assertTrue(docs.contains("releases/latest"))
-        assertTrue(docs.contains("app-debug.apk"))
+        assertTrue(docs.contains("app-release.apk"))
         assertTrue(docs.contains("workflow_dispatch"))
+        assertTrue(docs.contains("### Release signing"))
+        assertFalse(docs.contains("app-debug.apk"))
+    }
+
+    @Test
+    fun releaseSigning_usesEnvironmentSecretsAndKeepsKeystoresOutOfGit() {
+        val gitignore = repoFile(".gitignore").readText()
+        for (pattern in listOf("*.jks", "*.keystore", "*.p12", "*.pfx", "keystore.properties")) {
+            assertTrue(".gitignore should exclude $pattern", gitignore.contains(pattern))
+        }
+
+        val gradle = repoFile("app/build.gradle.kts").readText()
+        for (name in listOf(
+            "RELEASE_KEYSTORE_PATH",
+            "RELEASE_STORE_PASSWORD",
+            "RELEASE_KEY_ALIAS",
+            "RELEASE_KEY_PASSWORD"
+        )) {
+            assertTrue("app/build.gradle.kts should read $name", gradle.contains("\"$name\""))
+        }
+        assertTrue(gradle.contains("Incomplete release signing configuration"))
+        assertTrue(gradle.contains("signingConfigs {"))
+        assertTrue(gradle.contains("create(\"release\")"))
+        assertTrue(gradle.contains("storeFile = requireNotNull(releaseKeystoreFile)"))
+        assertTrue(gradle.contains("signingConfig = signingConfigs.getByName(\"release\")"))
+        assertFalse(
+            "signing passwords must never be hardcoded",
+            gradle.contains("storePassword = \"") || gradle.contains("keyPassword = \"")
+        )
+        assertTrue(
+            "release builds should keep R8 and resource shrinking enabled",
+            gradle.contains("isMinifyEnabled = true") && gradle.contains("isShrinkResources = true")
+        )
+
+        val workflow = repoFile(".github/workflows/release.yml").readText()
+        assertTrue(workflow.contains("environment: release-android"))
+        for (secret in listOf(
+            "RELEASE_KEYSTORE_BASE64",
+            "RELEASE_STORE_PASSWORD",
+            "RELEASE_KEY_ALIAS",
+            "RELEASE_KEY_PASSWORD"
+        )) {
+            assertTrue("release workflow should read $secret", workflow.contains("secrets.$secret"))
+        }
+        assertTrue(workflow.contains("RELEASE_KEYSTORE_PATH"))
+        assertTrue(workflow.contains("base64 --decode"))
+        assertTrue(workflow.contains("-name apksigner"))
+        assertTrue(workflow.contains("verify --verbose --print-certs"))
+        assertTrue(workflow.contains("app/build/outputs/apk/release/app-release.apk"))
+        assertTrue(workflow.contains("name: app-release"))
+        assertTrue(workflow.contains("Remove decoded keystore"))
+        assertTrue(workflow.contains("if: always()"))
+        assertTrue(workflow.contains("rm -f \"\${RUNNER_TEMP}/release.keystore\""))
+        assertFalse(
+            "release workflow should no longer build the debug APK",
+            workflow.contains("assembleDebug")
+        )
+        assertFalse(workflow.contains("app-debug"))
+
+        val docs = repoFile("docs/RELEASING.md").readText()
+        assertTrue(docs.contains("### Release signing"))
+        assertTrue(docs.contains("keytool -genkeypair"))
+        assertTrue(docs.contains("release-android"))
+        assertTrue(docs.contains("RELEASE_KEYSTORE_BASE64"))
+        assertTrue(docs.contains("RELEASE_KEYSTORE_PATH"))
+        assertTrue(docs.contains("RELEASE_STORE_PASSWORD"))
+        assertTrue(docs.contains("RELEASE_KEY_ALIAS"))
+        assertTrue(docs.contains("RELEASE_KEY_PASSWORD"))
+        assertTrue(docs.contains("apksigner verify --verbose --print-certs"))
+        assertTrue(docs.contains("Selected branches and tags"))
+        assertTrue(docs.contains("Key rotation and loss"))
     }
 
     @Test
