@@ -17,23 +17,28 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 [`.github/workflows/android.yml`](../.github/workflows/android.yml) (**Android CI**) runs
 on pushes to `main` and `beta`, on pull requests targeting either branch, and on manual
-`workflow_dispatch`. The single `build` job runs on `ubuntu-latest` with a 30-minute
-timeout and:
+`workflow_dispatch`. It is split into two visible stages on `ubuntu-latest`, each with a
+30-minute timeout:
 
-1. Runs the release version-bump policy tests:
-   `python3 -m unittest discover -s scripts -p "test_*.py"`.
-2. Sets up JDK 17 (Temurin), Gradle via `gradle/actions/setup-gradle`, and the Android SDK
-   via `android-actions/setup-android`.
-3. Runs `./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest` — Android
-   lint, the debug APK, an unsigned minified release APK (which exercises R8 and resource
-   shrinking without needing signing secrets) and the JVM unit tests — then checks that
+1. **`test`** runs the release version-bump policy tests
+   (`python3 -m unittest discover -s scripts -p "test_*.py"`), sets up JDK 17 (Temurin),
+   Gradle via `gradle/actions/setup-gradle` and the Android SDK via
+   `android-actions/setup-android`, then runs `./gradlew testDebugUnitTest`. That covers
+   the JVM logic tests plus Robolectric Compose UI smoke tests for entering a CTC (take-home
+   appears), switching tax regime (tax updates) and changing the theme. Test reports are
+   uploaded even on failure.
+2. **`build`** runs after `test` (`needs: test`) and fails immediately if the `test` stage
+   did not succeed. It runs `./gradlew lintDebug assembleDebug assembleRelease` — Android
+   lint, the debug APK and an unsigned minified release APK (which exercises R8 and
+   resource shrinking without needing signing secrets) — then checks that
    `PrivateSalaryCalc-debug.apk` and `PrivateSalaryCalc-unsigned.apk` were produced.
 
 CI uses the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install a
 separate Gradle version, so no wrapper or Gradle setup is required locally. Superseded
 runs for the same pull request are cancelled automatically. Both the `main` and `beta`
 rulesets require the `build` check to pass before a pull request can merge (see
-[Branch protection](#branch-protection)).
+[Branch protection](#branch-protection)); because `build` fails whenever `test` fails,
+both stages gate merging.
 
 The README shows GitHub Actions workflow badges for **Android CI** and **Android Release**:
 
@@ -86,20 +91,31 @@ version. Major bumps are only produced by the manual release path or an explicit
 
 ## Release workflows
 
-Both paths use the same scripts and follow the same order: prepare the version and
-changelog, build, test and sign the release, verify the signed APK with `apksigner`,
-commit `chore(release): vX.Y.Z`, create an annotated tag `vX.Y.Z` on that same commit,
-push the commit and tag to `main`, create the GitHub Release with the signed release APK
-and the new changelog section as release notes, and sync `main` back into `beta`. Because
-the version bump, changelog and tag all point at the same commit, the tag always matches
-what is built into the APK. A failed signing, verification or build stops the run before
-any tag or GitHub Release is published.
+Both paths use the same scripts and follow the same order, shown as two visible jobs in
+the workflow: prepare the version and changelog, build, test and sign the release, verify
+the signed APK with `apksigner`, commit `chore(release): vX.Y.Z`, create an annotated tag
+`vX.Y.Z` on that same commit, push the commit and tag to `main`, create the GitHub Release
+with the signed release APK and the new changelog section as release notes, and sync
+`main` back into `beta`. Because the version bump, changelog and tag all point at the same
+commit, the tag always matches what is built into the APK. A failed signing, verification
+or build stops the run before any tag or GitHub Release is published.
 
-The release job runs in the protected `release-android` GitHub Environment and requires
-the four signing secrets described in
-[Release signing](#release-signing). Releases use `assembleRelease`, so R8 minification
-and resource shrinking run with the rules in
-[`app/proguard-rules.pro`](../app/proguard-rules.pro).
+The workflow stages are:
+
+- **`build`** runs in the protected `release-android` GitHub Environment, requires the
+  four signing secrets described in [Release signing](#release-signing), prepares the
+  version and changelog, runs `./gradlew lintDebug testDebugUnitTest assembleRelease`,
+  verifies the signed APK, uploads the `PrivateSalaryCalc` APK artifact and a
+  `release-metadata` artifact (prepared `app/build.gradle.kts`, `CHANGELOG.md` and release
+  notes), and always removes the decoded keystore. Releases use `assembleRelease`, so R8
+  minification and resource shrinking run with the rules in
+  [`app/proguard-rules.pro`](../app/proguard-rules.pro).
+- **`release`** runs after `build` (`needs: build`) and is skipped for a dry run. It
+  downloads the artifacts, applies the prepared version and changelog, commits, tags and
+  pushes to `main`, creates the GitHub Release and syncs `main` back into `beta`.
+
+Both jobs use the `release-android` environment, so the `main`-only deployment branch
+policy applies to publishing as well as signing.
 
 ### Automatic release (`beta` → `main` PR merged)
 

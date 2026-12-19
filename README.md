@@ -222,7 +222,7 @@ so no separate Gradle installation is needed:
 # see docs/RELEASING.md#release-signing)
 ./gradlew assembleRelease
 
-# run the unit tests for the tax logic
+# run the JVM unit tests (tax logic + Compose UI smoke tests)
 ./gradlew testDebugUnitTest
 ```
 
@@ -253,21 +253,26 @@ variables are set.
 
 [`.github/workflows/android.yml`](.github/workflows/android.yml) (**Android CI**) runs on
 pushes to `main` and `beta`, on pull requests targeting either branch, and on manual
-`workflow_dispatch`. Its single `build` job (on `ubuntu-latest`, 30-minute timeout):
+`workflow_dispatch`. It is split into visible `test` and `build` stages on
+`ubuntu-latest`, each with a 30-minute timeout:
 
-1. Runs the release version-bump policy tests:
-   `python3 -m unittest discover -s scripts -p "test_*.py"`.
-2. Sets up JDK 17 (Temurin), Gradle via `gradle/actions/setup-gradle`, and the Android
-   SDK via `android-actions/setup-android`.
-3. Runs `./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest` — Android
-   lint, the debug APK, an unsigned minified release APK (exercising R8 and resource
-   shrinking without signing secrets) and the JVM unit tests — then checks that the debug
-   and unsigned release APKs have the expected output filenames.
+1. **`test`** runs the release version-bump policy tests:
+   `python3 -m unittest discover -s scripts -p "test_*.py"`, sets up JDK 17 (Temurin),
+   Gradle via `gradle/actions/setup-gradle` and the Android SDK via
+   `android-actions/setup-android`, then runs `./gradlew testDebugUnitTest` — the pure JVM
+   logic tests plus Robolectric Compose UI smoke tests covering CTC → take-home, regime
+   switch → updated tax, and theme changes. Test reports are uploaded even on failure.
+2. **`build`** starts after `test` and fails immediately if `test` did not succeed. It runs
+   `./gradlew lintDebug assembleDebug assembleRelease` — Android lint, the debug APK and an
+   unsigned minified release APK (exercising R8 and resource shrinking without signing
+   secrets) — then checks that the debug and unsigned release APKs have the expected
+   output filenames.
 
 CI invokes the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install
 a separate Gradle version, so CI uses the same Gradle as a local build with no wrapper
 setup required. Superseded runs for the same pull request are cancelled automatically.
-The branch-protection rulesets require this `build` job to pass before a PR can merge.
+The branch-protection rulesets require this `build` job to pass before a PR can merge;
+because `build` fails whenever `test` fails, both stages gate merging.
 
 ### Downloading the latest APK
 
@@ -303,8 +308,10 @@ bump policy. Releases are automated: merging a `beta` → `main` pull request (o
 a manual major is chosen), increments `versionCode`, moves the changelog entries, builds
 and tests with `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies the
 signed APK with `apksigner`, then commits, tags and publishes `PrivateSalaryCalc.apk` and
-the GitHub Release in one run. Ordinary pushes to `beta` or `main` never trigger the release
-workflow.
+the GitHub Release. The workflow shows two stages: **`build`** (prepare, build, test, sign,
+verify and upload artifacts) and **`release`** (commit, tag, push, publish and sync
+`main` back into `beta`; skipped on a dry run). Ordinary pushes to `beta` or `main` never
+trigger the release workflow.
 
 ---
 
