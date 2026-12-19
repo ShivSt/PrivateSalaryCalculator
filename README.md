@@ -302,16 +302,19 @@ four required environment secrets and local signed builds. Each release is tagge
 ### Releasing
 
 See [`docs/RELEASING.md`](docs/RELEASING.md) for the full release process and version
-bump policy. Releases are automated: merging a `beta` → `main` pull request (or running
-**Android Release** manually from `main`) computes the next version from the
-`CHANGELOG.md` headings (minor/patch only, unless the PR contains `Release-As: X.Y.Z` or
-a manual major is chosen), increments `versionCode`, moves the changelog entries, builds
-and tests with `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies the
-signed APK with `apksigner`, then commits, tags and publishes `PrivateSalaryCalc.apk` and
-the GitHub Release. The workflow shows two stages: **`build`** (prepare, build, test, sign,
-verify and upload artifacts) and **`release`** (commit, tag, push, publish and sync
-`main` back into `beta`; skipped on a dry run). Ordinary pushes to `beta` or `main` never
-trigger the release workflow.
+bump policy. Releases are automated: merging a `beta` → `main` pull request creates a
+push to `main` that triggers **Android Release**; running **Android Release** manually
+from `main` works the same way. The workflow reads the merged PR body
+(`Release-As: X.Y.Z`), otherwise computes the next version from the `CHANGELOG.md`
+headings (minor/patch only, unless a manual major is chosen), increments `versionCode`,
+moves the changelog entries, builds and tests with `./gradlew lintDebug
+testDebugUnitTest assembleRelease`, verifies the signed APK with `apksigner`, then
+commits, tags and publishes `PrivateSalaryCalc.apk` and the GitHub Release. The workflow
+shows two stages: **`build`** (prepare, build, test, sign, verify and upload artifacts)
+and **`release`** (commit, tag, push, publish and sync `main` back into `beta`; skipped on
+a dry run). Pushes to `beta` and pull request events never trigger the release workflow;
+the release commit pushed back to `main` starts one extra run that is skipped by its
+`chore(release):` guard.
 
 ---
 
