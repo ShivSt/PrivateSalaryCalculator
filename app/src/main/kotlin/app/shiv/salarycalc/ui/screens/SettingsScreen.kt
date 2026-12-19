@@ -89,12 +89,6 @@ fun SettingsScreen(
                 checked = blockScreenshots,
                 onCheckedChange = onBlockScreenshotsChange
             )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.about_screenshot_note),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         TaxReferenceCard()
