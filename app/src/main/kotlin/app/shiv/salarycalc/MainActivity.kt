@@ -19,14 +19,16 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.components.TooltipIconButton
@@ -158,12 +161,25 @@ private fun AppScaffold(
     val resetLabel = stringResource(R.string.tooltip_reset_inputs)
     val settingsLabel = stringResource(R.string.tooltip_settings)
     val backLabel = stringResource(R.string.tooltip_back)
+    // One collapsing state per destination (issue #84): each screen opens with the large
+    // title banner and returns to its own scroll-matched height when revisited.
+    val salaryTopBarBehavior = rememberCollapsingTopBarBehavior()
+    val taxTopBarBehavior = rememberCollapsingTopBarBehavior()
+    val compareTopBarBehavior = rememberCollapsingTopBarBehavior()
+    val settingsTopBarBehavior = rememberCollapsingTopBarBehavior()
+    val scrollBehavior = when {
+        showSettings -> settingsTopBarBehavior
+        selected == 0 -> salaryTopBarBehavior
+        selected == 1 -> taxTopBarBehavior
+        else -> compareTopBarBehavior
+    }
 
     BackHandler(enabled = showSettings) { showSettings = false }
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopAppBar(
+            LargeTopAppBar(
                 title = {
                     Text(
                         stringResource(
@@ -205,7 +221,8 @@ private fun AppScaffold(
                             onClick = { showSettings = true }
                         )
                     }
-                }
+                },
+                scrollBehavior = scrollBehavior
             )
         },
         bottomBar = {
@@ -247,4 +264,15 @@ private fun AppScaffold(
             }
         }
     }
+}
+
+/**
+ * Large title banner that collapses smoothly to the compact bar as content scrolls down
+ * and expands again when the scroll returns to the top (issue #84).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun rememberCollapsingTopBarBehavior(): TopAppBarScrollBehavior {
+    val state = rememberTopAppBarState()
+    return TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state)
 }

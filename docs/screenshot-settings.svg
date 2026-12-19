@@ -4,51 +4,41 @@
   <g clip-path="url(#scr3)">
     <rect x="6" y="6" width="288" height="608" fill="#F6FBF8"/>
 
-    <!-- App bar with Settings title and gear action -->
-    <rect x="6" y="6" width="288" height="64" fill="#0E7C66"/>
-    <text x="24" y="46" fill="#FFFFFF" font-size="20" font-weight="700">Settings</text>
-    <g transform="translate(270 38)" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round">
-      <circle cx="0" cy="0" r="5"/>
-      <line x1="8" y1="0" x2="11" y2="0"/>
-      <line x1="5.7" y1="5.7" x2="7.8" y2="7.8"/>
-      <line x1="0" y1="8" x2="0" y2="11"/>
-      <line x1="-5.7" y1="5.7" x2="-7.8" y2="7.8"/>
-      <line x1="-8" y1="0" x2="-11" y2="0"/>
-      <line x1="-5.7" y1="-5.7" x2="-7.8" y2="-7.8"/>
-      <line x1="0" y1="-8" x2="0" y2="-11"/>
-      <line x1="5.7" y1="-5.7" x2="7.8" y2="-7.8"/>
-    </g>
+    <!-- Large collapsing app bar with back arrow and Settings title -->
+    <rect x="6" y="6" width="288" height="124" fill="#0E7C66"/>
+    <path d="M38 38 l-10 0 M33 31 l-7 7 l7 7" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="24" y="112" fill="#FFFFFF" font-size="27" font-weight="700">Settings</text>
 
     <!-- All sections collapsed by default -->
-    <rect x="18" y="84" width="264" height="58" rx="20" fill="#FFFFFF"/>
-    <text x="34" y="111" fill="#0E7C66" font-size="13" font-weight="700">Appearance</text>
-    <text x="34" y="128" fill="#3F4945" font-size="10">Theme, dynamic color and screenshot blocking</text>
-    <path d="M252 108 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <rect x="18" y="144" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="171" fill="#0E7C66" font-size="13" font-weight="700">Appearance</text>
+    <text x="34" y="188" fill="#3F4945" font-size="10">Theme, dynamic color and screenshot blocking</text>
+    <path d="M252 168 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
 
-    <rect x="18" y="152" width="264" height="58" rx="20" fill="#FFFFFF"/>
-    <text x="34" y="179" fill="#0E7C66" font-size="13" font-weight="700">Tax rates &amp; deductions</text>
-    <text x="34" y="196" fill="#3F4945" font-size="10">View slabs, rebates and deduction limits</text>
-    <path d="M252 176 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <rect x="18" y="212" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="239" fill="#0E7C66" font-size="13" font-weight="700">Tax rates &amp; deductions</text>
+    <text x="34" y="256" fill="#3F4945" font-size="10">View slabs, rebates and deduction limits</text>
+    <path d="M252 236 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
 
-    <rect x="18" y="220" width="264" height="58" rx="20" fill="#FFFFFF"/>
-    <text x="34" y="247" fill="#0E7C66" font-size="13" font-weight="700">Privacy first</text>
-    <text x="34" y="264" fill="#3F4945" font-size="10">How privacy is built into the app</text>
-    <path d="M252 244 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <rect x="18" y="280" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="307" fill="#0E7C66" font-size="13" font-weight="700">Privacy first</text>
+    <text x="34" y="324" fill="#3F4945" font-size="10">How privacy is built into the app</text>
+    <path d="M252 304 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
 
-    <rect x="18" y="288" width="264" height="58" rx="20" fill="#FFFFFF"/>
-    <text x="34" y="315" fill="#0E7C66" font-size="13" font-weight="700">What it does</text>
-    <text x="34" y="332" fill="#3F4945" font-size="10">What this app can do</text>
-    <path d="M252 312 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <rect x="18" y="348" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="375" fill="#0E7C66" font-size="13" font-weight="700">What it does</text>
+    <text x="34" y="392" fill="#3F4945" font-size="10">What this app can do</text>
+    <path d="M252 372 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
 
-    <rect x="18" y="356" width="264" height="58" rx="20" fill="#FFFFFF"/>
-    <text x="34" y="383" fill="#0E7C66" font-size="13" font-weight="700">Disclaimer</text>
-    <text x="34" y="400" fill="#3F4945" font-size="10">Estimator only — not financial or tax advice</text>
-    <path d="M252 380 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <rect x="18" y="416" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="443" fill="#0E7C66" font-size="13" font-weight="700">Disclaimer</text>
+    <text x="34" y="460" fill="#3F4945" font-size="10">Estimator only — not financial or tax advice</text>
+    <path d="M252 440 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
 
-    <rect x="18" y="424" width="264" height="58" rx="20" fill="#FFFFFF"/>
-    <text x="34" y="451" fill="#0E7C66" font-size="13" font-weight="700">About</text>
-    <text x="34" y="468" fill="#3F4945" font-size="10">Version, tax data and source code</text>
-    <path d="M252 448 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
+    <rect x="18" y="484" width="264" height="58" rx="20" fill="#FFFFFF"/>
+    <text x="34" y="511" fill="#0E7C66" font-size="13" font-weight="700">About</text>
+    <text x="34" y="528" fill="#3F4945" font-size="10">Version, tax data and source code</text>
+    <path d="M252 508 l6 6 l6 -6" fill="none" stroke="#3F4945" stroke-width="1.5"/>
 
     <!-- Bottom nav keeps only 3 tabs -->
     <rect x="6" y="556" width="288" height="58" fill="#FFFFFF"/>

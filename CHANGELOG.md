@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and About) is now collapsible and collapsed by default, and About includes a "View
   source on GitHub" link that opens the repository in the browser without adding any
   app permission (#83).
+- Every tab and Settings now opens with a large title banner that smoothly collapses
+  into the compact top bar as you scroll down and expands again when you return to the
+  top, with independent scroll state per destination (#84).
 
 ## [1.2.0] - 2026-12-18
 
