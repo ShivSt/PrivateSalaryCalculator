@@ -218,6 +218,10 @@ so no separate Gradle installation is needed:
 # build a debug APK
 ./gradlew assembleDebug
 
+# build a release APK (signed when the RELEASE_* signing variables are set;
+# see docs/RELEASING.md#release-signing)
+./gradlew assembleRelease
+
 # run the unit tests for the tax logic
 ./gradlew testDebugUnitTest
 ```
@@ -251,8 +255,9 @@ pushes to `main` and `beta`, on pull requests targeting either branch, and on ma
    `python3 -m unittest discover -s scripts -p "test_*.py"`.
 2. Sets up JDK 17 (Temurin), Gradle via `gradle/actions/setup-gradle`, and the Android
    SDK via `android-actions/setup-android`.
-3. Runs `./gradlew lintDebug assembleDebug testDebugUnitTest` — Android lint, the debug
-   APK build and the JVM unit tests.
+3. Runs `./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest` — Android
+   lint, the debug APK, an unsigned minified release APK (exercising R8 and resource
+   shrinking without signing secrets) and the JVM unit tests.
 
 CI invokes the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install
 a separate Gradle version, so CI uses the same Gradle as a local build with no wrapper
@@ -262,20 +267,26 @@ The branch-protection rulesets require this `build` job to pass before a PR can 
 ### Downloading the latest APK
 
 Every release publishes a GitHub Release with notes from the matching `CHANGELOG.md`
-section and one asset, `app-debug.apk`:
+section and one asset, `app-release.apk`:
 
 - Open the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
   (or the full [Releases](https://github.com/ShivSt/PrivateSalaryCalculator/releases) list),
-  expand **Assets** and download **`app-debug.apk`**.
+  expand **Assets** and download **`app-release.apk`**.
 - On an Android device, open the downloaded file and allow installation from your
   browser or file manager when prompted (Android 7.0 / API 24 or newer).
 - With `adb` connected, install it from a computer with
-  `adb install -r app-debug.apk`.
+  `adb install -r app-release.apk`.
+- Optionally verify the signing certificate with
+  `apksigner verify --verbose --print-certs app-release.apk` from Android SDK
+  build-tools.
 
-Release builds currently use `assembleDebug` and are debug-signed because release signing
-is not set up yet ([#38](https://github.com/ShivSt/PrivateSalaryCalculator/issues/38));
-they are not distributed through Google Play. Each release is tagged `vX.Y.Z` on `main`,
-and you can confirm the installed version under **Settings → About**.
+Release builds use `assembleRelease` with R8 minification and resource shrinking and are
+signed with the project's release keystore; they are not debug-signed and are not
+distributed through Google Play. Signing secrets live in the protected `release-android`
+GitHub Environment; see
+[`docs/RELEASING.md`](docs/RELEASING.md#release-signing) for keystore generation, the
+four required environment secrets and local signed builds. Each release is tagged
+`vX.Y.Z` on `main`, and you can confirm the installed version under **Settings → About**.
 
 ### Releasing
 
@@ -284,9 +295,10 @@ bump policy. Releases are automated: merging a `beta` → `main` pull request (o
 **Android Release** manually from `main`) computes the next version from the
 `CHANGELOG.md` headings (minor/patch only, unless the PR contains `Release-As: X.Y.Z` or
 a manual major is chosen), increments `versionCode`, moves the changelog entries, builds
-and tests with `./gradlew lintDebug assembleDebug testDebugUnitTest`, then commits, tags
-and publishes the APK and GitHub Release in one run. Ordinary pushes to `beta` or `main`
-never trigger the release workflow.
+and tests with `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies the
+signed APK with `apksigner`, then commits, tags and publishes `app-release.apk` and the
+GitHub Release in one run. Ordinary pushes to `beta` or `main` never trigger the release
+workflow.
 
 ---
 

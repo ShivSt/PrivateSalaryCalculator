@@ -24,7 +24,9 @@ timeout and:
    `python3 -m unittest discover -s scripts -p "test_*.py"`.
 2. Sets up JDK 17 (Temurin), Gradle via `gradle/actions/setup-gradle`, and the Android SDK
    via `android-actions/setup-android`.
-3. Runs `./gradlew lintDebug assembleDebug testDebugUnitTest`.
+3. Runs `./gradlew lintDebug assembleDebug assembleRelease testDebugUnitTest` — Android
+   lint, the debug APK, an unsigned minified release APK (which exercises R8 and resource
+   shrinking without needing signing secrets) and the JVM unit tests.
 
 CI uses the committed Gradle wrapper (9.9.4) through `./gradlew`; it does not install a
 separate Gradle version, so no wrapper or Gradle setup is required locally. Superseded
@@ -84,12 +86,19 @@ version. Major bumps are only produced by the manual release path or an explicit
 ## Release workflows
 
 Both paths use the same scripts and follow the same order: prepare the version and
-changelog, build and test, commit `chore(release): vX.Y.Z`, create an annotated tag
-`vX.Y.Z` on that same commit, push the commit and tag to `main`, create the GitHub
-Release with the debug APK and the new changelog section as release notes, and sync
-`main` back into `beta`. Because the version bump, changelog and tag all point at the
-same commit, the tag always matches what is built into the APK. A failed build stops the
-run before any tag or GitHub Release is published.
+changelog, build, test and sign the release, verify the signed APK with `apksigner`,
+commit `chore(release): vX.Y.Z`, create an annotated tag `vX.Y.Z` on that same commit,
+push the commit and tag to `main`, create the GitHub Release with the signed release APK
+and the new changelog section as release notes, and sync `main` back into `beta`. Because
+the version bump, changelog and tag all point at the same commit, the tag always matches
+what is built into the APK. A failed signing, verification or build stops the run before
+any tag or GitHub Release is published.
+
+The release job runs in the protected `release-android` GitHub Environment and requires
+the four signing secrets described in
+[Release signing](#release-signing). Releases use `assembleRelease`, so R8 minification
+and resource shrinking run with the rules in
+[`app/proguard-rules.pro`](../app/proguard-rules.pro).
 
 ### Automatic release (`beta` → `main` PR merged)
 
@@ -99,16 +108,17 @@ run before any tag or GitHub Release is published.
 - The PR body is checked for `Release-As: X.Y.Z`; otherwise the changelog headings decide
   the minor/patch bump as described above.
 - The workflow updates `versionCode` (+1), `versionName` and `CHANGELOG.md`, then runs
-  `./gradlew lintDebug assembleDebug testDebugUnitTest` before committing, tagging and
-  publishing.
+  `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies
+  `app/build/outputs/apk/release/app-release.apk` with `apksigner verify --verbose
+  --print-certs`, and only then commits, tags and publishes.
 - A concurrency group prevents two releases from running at once.
 
 ### Manual release (`workflow_dispatch` from `main`)
 
 - Go to **Actions → Android Release → Run workflow**, select the `main` branch, and set
   `bump` to `patch`, `minor`, `major`, or an explicit `X.Y.Z` (default `patch`).
-- Optionally enable `dry_run` to prepare the changes, build/test and upload the APK
-  artifact without committing, tagging or publishing.
+- Optionally enable `dry_run` to prepare the changes, build, test, sign, verify and
+  upload the signed APK artifact without committing, tagging or publishing.
 - The manual path uses the same commit, changelog, tag and GitHub Release steps as the
   automatic path.
 
@@ -123,7 +133,8 @@ run before any tag or GitHub Release is published.
 - Commit the changelog and version bump in a single commit
   `chore(release): vX.Y.Z`, then create an annotated tag on that same commit with
   `git tag -a vX.Y.Z -m "vX.Y.Z"`.
-- Create the GitHub Release from the matching changelog section and upload the debug APK.
+- Create the GitHub Release from the matching changelog section and upload the signed
+  release APK (`app-release.apk`).
 
 ## Downloading a release
 
@@ -131,13 +142,15 @@ Every published release is listed on the [Releases page](https://github.com/Shiv
 and the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest):
 
 - The tag is `vX.Y.Z` and the release notes are the matching `CHANGELOG.md` section.
-- The single asset is `app-debug.apk`, built with `./gradlew assembleDebug` by the release
-  workflow. It is debug-signed because release signing is not configured yet
-  ([#38](https://github.com/ShivSt/PrivateSalaryCalculator/issues/38)) and is not
-  distributed through Google Play.
-- On a device, download `app-debug.apk` from the release's **Assets**, open it and allow
-  installation from the browser or file manager when prompted (Android 7.0 / API 24 or
-  newer). From a computer with `adb`, run `adb install -r app-debug.apk`.
+- The single asset is `app-release.apk`, built with `./gradlew assembleRelease` (R8
+  minification and resource shrinking enabled) and signed with the project's release
+  keystore. It is not debug-signed and is not distributed through Google Play.
+- Verify the signing certificate locally with
+  `apksigner verify --verbose --print-certs app-release.apk` (from Android SDK
+  build-tools).
+- On a device, download `app-release.apk` from the release's **Assets**, open it and
+  allow installation from the browser or file manager when prompted (Android 7.0 / API 24
+  or newer). From a computer with `adb`, run `adb install -r app-release.apk`.
 - Confirm the installed version under **Settings → About**.
 
 ## Repository setup for releases
@@ -156,6 +169,114 @@ release labels are used. To enable or recreate the protection on a fork:
    workflow as a required check. Keep this name in sync with the job name in
    `.github/workflows/android.yml`.
 4. Save the ruleset and repeat for a ruleset targeting `beta`.
+
+### Release signing
+
+Release builds are signed with a project-owned release keystore. Signing material is
+never committed: [`.gitignore`](../.gitignore) excludes `*.jks`, `*.keystore`, `*.p12`,
+`*.pfx` and `keystore.properties`.
+
+#### Create the keystore (maintainer, once)
+
+Generate the keystore outside this repository and back up the file and passwords in a
+password manager plus an encrypted offline copy. Losing the keystore means you cannot
+sign an update that installs over an existing release; anyone with the keystore and
+passwords can sign builds as this app.
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.android-keystores" | Out-Null
+keytool -genkeypair -v `
+  -keystore "$env:USERPROFILE\.android-keystores\salarycalc-release.jks" `
+  -storetype PKCS12 `
+  -alias salarycalc `
+  -keyalg RSA -keysize 4096 -validity 10000
+```
+
+`keytool` asks for the keystore password interactively (not on the command line). With
+`PKCS12` that same password is used for the key. Answer the certificate identity prompts
+(they are visible in the certificate), then record the alias (`salarycalc`) and password
+in your password manager.
+
+#### Configure the GitHub Environment secrets
+
+The release job declares `environment: release-android`, so the signing secrets live on
+that environment rather than at repository level. Configure it under
+**Settings → Environments → release-android**:
+
+- Under **Deployment branches and tags**, choose **Selected branches and tags** and add
+  only the `main` branch. Both a merged `beta` → `main` release PR and a manual dispatch
+  from `main` run with `refs/heads/main`. Uncheck **Allow administrators to bypass
+  configured protection rules** so no other branch can reach the signing secrets.
+- Optionally add **Required reviewers** if you want to approve each release run.
+- Add four **Environment secrets**:
+
+| Secret | Value |
+| --- | --- |
+| `RELEASE_KEYSTORE_BASE64` | Base64 of the `.jks` file, single line |
+| `RELEASE_STORE_PASSWORD` | Keystore password |
+| `RELEASE_KEY_ALIAS` | `salarycalc` |
+| `RELEASE_KEY_PASSWORD` | Key password (same as the store password for PKCS12) |
+
+Generate the base64 without writing it into the repository:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android-keystores\salarycalc-release.jks")) | Set-Clipboard
+```
+
+```bash
+base64 < "$HOME/.android-keystores/salarycalc-release.jks" | tr -d '\n'
+```
+
+`RELEASE_KEYSTORE_PATH` is not a GitHub secret: the workflow decodes
+`RELEASE_KEYSTORE_BASE64` into `$RUNNER_TEMP/release.keystore` with `umask 077`, exports
+that path as `RELEASE_KEYSTORE_PATH`, and removes the file in an `if: always()` cleanup
+step. A preflight step fails with a clear error listing any missing secret names before
+anything is built.
+
+#### How signing and verification work
+
+- [`app/build.gradle.kts`](../app/build.gradle.kts) reads `RELEASE_KEYSTORE_PATH`,
+  `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` from the
+  environment.
+- When all four are present, it creates `signingConfigs.release` and attaches it to the
+  `release` build type, producing `app/build/outputs/apk/release/app-release.apk`.
+- When none are present, the release build stays unsigned (`app-release-unsigned.apk`),
+  which is what Android CI's `assembleRelease` step builds. A partial set fails
+  configuration and names the missing variables.
+- The release workflow runs `./gradlew lintDebug testDebugUnitTest assembleRelease` with
+  R8 minification and resource shrinking, then verifies the APK with
+  `apksigner verify --verbose --print-certs` before uploading the `app-release` artifact
+  and attaching `app-release.apk` to the GitHub Release. If signing or verification
+  fails, the run stops before any commit, tag or release is created.
+- [`app/proguard-rules.pro`](../app/proguard-rules.pro) holds the R8 rules. Add narrow
+  keep rules there only if a release build surfaces a minification problem; do not
+  disable obfuscation.
+
+#### Local signed build
+
+Set the four environment variables in your shell (do not commit them), then run
+`assembleRelease` and verify the APK:
+
+```powershell
+$env:RELEASE_KEYSTORE_PATH = "$env:USERPROFILE\.android-keystores\salarycalc-release.jks"
+$env:RELEASE_STORE_PASSWORD = "<keystore-password>"
+$env:RELEASE_KEY_ALIAS = "salarycalc"
+$env:RELEASE_KEY_PASSWORD = "<key-password>"
+.\gradlew.bat assembleRelease
+
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\apksigner.bat" verify --verbose --print-certs `
+  app\build\outputs\apk\release\app-release.apk
+```
+
+Close the shell afterwards so the variables are not left in the environment.
+
+#### Key rotation and loss
+
+Android only installs an update signed with the same key. Keep the keystore and passwords
+backed up for the lifetime of the app. Rotating to a new key (or losing the old one)
+requires a fresh install identity — users must uninstall the old app before installing
+the newly signed APK. Update all four environment secrets together, then run a release
+to verify the new certificate. Releases up to v1.2.0 were debug-signed.
 
 ### Release deploy key
 

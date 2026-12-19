@@ -29,6 +29,7 @@ concurrency:
 
 jobs:
   release:
+    environment: release-android
     if: >
       github.event_name == 'workflow_dispatch' ||
       (github.event.pull_request.merged == true &&
@@ -58,6 +59,38 @@ jobs:
             echo "::error::Manual releases must be dispatched from main."
             exit 1
           fi
+
+      - name: Require release signing secrets
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          missing=()
+          [ -n "${RELEASE_KEYSTORE_BASE64:-}" ] || missing+=("RELEASE_KEYSTORE_BASE64")
+          [ -n "${RELEASE_STORE_PASSWORD:-}" ] || missing+=("RELEASE_STORE_PASSWORD")
+          [ -n "${RELEASE_KEY_ALIAS:-}" ] || missing+=("RELEASE_KEY_ALIAS")
+          [ -n "${RELEASE_KEY_PASSWORD:-}" ] || missing+=("RELEASE_KEY_PASSWORD")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Missing release signing secret(s): ${missing[*]}. Add all four as environment secrets on the release-android environment (see docs/RELEASING.md#release-signing)."
+            exit 1
+          fi
+          echo "Release signing secrets are configured."
+
+      - name: Decode release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          KEYSTORE_PATH="${RUNNER_TEMP}/release.keystore"
+          umask 077
+          printf '%s' "${RELEASE_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 --decode > "${KEYSTORE_PATH}"
+          if [ ! -s "${KEYSTORE_PATH}" ]; then
+            echo "::error::Decoded release keystore is empty. Check RELEASE_KEYSTORE_BASE64."
+            exit 1
+          fi
+          echo "RELEASE_KEYSTORE_PATH=${KEYSTORE_PATH}" >> "${GITHUB_ENV}"
+          echo "Decoded release keystore to a temporary file."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v6
@@ -94,14 +127,33 @@ jobs:
             --github-output "$GITHUB_OUTPUT" \
             "${EXTRA_ARGS[@]}"
 
-      - name: Build and test before tagging
-        run: ./gradlew lintDebug assembleDebug testDebugUnitTest
+      - name: Build, test and sign release before tagging
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew lintDebug testDebugUnitTest assembleRelease
 
-      - name: Upload debug APK artifact
+      - name: Verify signed release APK
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "${APK}" ]; then
+            echo "::error::Expected signed release APK at ${APK}."
+            exit 1
+          fi
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [ -z "${APKSIGNER}" ]; then
+            echo "::error::apksigner not found under ${ANDROID_HOME}/build-tools."
+            exit 1
+          fi
+          echo "Verifying ${APK} with ${APKSIGNER}"
+          "${APKSIGNER}" verify --verbose --print-certs "${APK}"
+
+      - name: Upload release APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: app-release
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - name: Check that the tag is new
@@ -135,7 +187,7 @@ jobs:
           TAG: ${{ steps.prepare.outputs.tag }}
         run: |
           gh release create "${TAG}" \
-            app/build/outputs/apk/debug/app-debug.apk \
+            app/build/outputs/apk/release/app-release.apk \
             --title "${TAG}" \
             --notes-file release-notes.md
 
@@ -161,3 +213,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           echo "Dry run complete for ${{ steps.prepare.outputs.tag }}; no commit, tag or release was created."
+
+      - name: Remove decoded keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/release.keystore"
