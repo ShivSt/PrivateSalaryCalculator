@@ -658,4 +658,50 @@ class ProjectConventionsTest {
             workflow.contains("fork", ignoreCase = true)
         )
     }
+
+    @Test
+    fun financialYearSelector_livesInTopBar_andEachTabKeepsItsOwnReset() {
+        val main = repoFile("app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt").readText()
+        assertTrue(main.contains("CompactDropdownSelector("))
+        assertTrue(main.contains("calculatorState.fy"))
+        assertFalse("Reset should no longer sit in the top bar", main.contains("RestartAlt"))
+        assertFalse(main.contains("calculatorState.reset()"))
+
+        val salary = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SalaryScreen.kt"
+        ).readText()
+        val tax = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/TaxScreen.kt"
+        ).readText()
+        assertFalse(
+            "Salary tab should not duplicate the top-bar FY picker",
+            salary.contains("FinancialYear.entries")
+        )
+        assertFalse(
+            "Income Tax tab should not duplicate the top-bar FY picker",
+            tax.contains("FinancialYear.entries")
+        )
+        assertTrue(salary.contains("state.resetSalaryInputs()"))
+        assertTrue(salary.contains("R.string.reset_salary_inputs"))
+        assertTrue(tax.contains("state.resetTaxInputs()"))
+        assertTrue(tax.contains("R.string.reset_tax_inputs"))
+
+        val settings = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SettingsScreen.kt"
+        ).readText()
+        assertTrue(
+            "Settings should keep its independent reference year",
+            settings.contains("R.string.label_reference_financial_year")
+        )
+
+        val summaryActions = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/components/SummaryActions.kt"
+        ).readText()
+        assertTrue(
+            "Copy and Share should share one row",
+            summaryActions.contains("Row(") &&
+                summaryActions.contains("OutlinedButton(") &&
+                summaryActions.contains("Button(")
+        )
+    }
 }

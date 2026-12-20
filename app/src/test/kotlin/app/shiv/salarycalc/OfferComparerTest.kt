@@ -328,7 +328,7 @@ class OfferComparerTest {
         ).firstOrNull { it.exists() } ?: error("strings.xml not found")
         val strings = resources.readText()
         assertTrue(strings.contains("name=\"compare_assumptions_subtitle\""))
-        assertTrue(strings.contains("Referenced from the Salary tab"))
+        assertTrue(strings.contains("Referenced from the top bar and Salary tab"))
         assertTrue(strings.contains("name=\"compare_assumptions_note\""))
     }
 }

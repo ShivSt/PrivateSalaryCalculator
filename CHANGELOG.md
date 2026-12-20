@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request template and issue forms for feature requests and bug reports.
 
 ### Changed
+- The financial year is chosen once from a compact chip in the top bar and shared by
+  the Salary, Income Tax and Compare tabs; the duplicate in-card pickers are gone and
+  Settings keeps its independent reference year (#104).
+- Reset moved from the top bar to the bottom of the Salary and Income Tax tabs and now
+  clears only that tab's own inputs, keeping the selected financial year and shared
+  settings (#104).
+- Copy and Share now sit side by side in the summary actions (#104).
 - Title banner collapses and expands by scaling the title smoothly on the normal screen
   background instead of swapping layouts (#95).
 - Settings slides in from the right and out to the right, keeping its state underneath

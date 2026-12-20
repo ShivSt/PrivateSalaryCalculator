@@ -177,7 +177,7 @@ class ComposeSmokeTest {
     fun compareTab_showsCopyAndShareSummaryOnceBothOffersHaveCtc() {
         composeRule.onNodeWithText("Compare").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Copy summary").assertDoesNotExist()
+        composeRule.onNodeWithText("Copy").assertDoesNotExist()
 
         val ctcFields = composeRule.onAllNodes(
             hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
@@ -187,13 +187,13 @@ class ComposeSmokeTest {
         }
         ctcFields[0].performScrollTo().performTextInput("1200000")
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Copy summary").assertDoesNotExist()
+        composeRule.onNodeWithText("Copy").assertDoesNotExist()
 
         ctcFields[1].performScrollTo().performTextInput("1800000")
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Share comparison").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Copy summary").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Share summary").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Copy").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Share").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(
             composeRule.activity.getString(R.string.summary_privacy_note)
         ).assertExists()
@@ -228,5 +228,28 @@ class ComposeSmokeTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("haptic_feedback_switch").assertIsOn()
         assertTrue(store.hapticFeedback)
+    }
+
+    @Test
+    fun topBarFinancialYearChip_switchesTheSharedYear() {
+        composeRule.onNodeWithContentDescription("Financial year, FY 2026-27").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("FY 2025-26 (AY 2026-27)").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription("Financial year, FY 2025-26").assertExists()
+    }
+
+    @Test
+    fun salaryReset_keepsTheSelectedFinancialYear() {
+        composeRule.onNodeWithContentDescription("Financial year, FY 2026-27").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("FY 2025-26 (AY 2026-27)").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Reset Salary inputs").performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription("Financial year, FY 2025-26").assertExists()
     }
 }

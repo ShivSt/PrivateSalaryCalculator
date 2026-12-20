@@ -222,7 +222,7 @@ private fun TaxReferenceCard() {
         initiallyExpanded = false
     ) {
         DropdownSelector(
-            label = stringResource(R.string.label_financial_year),
+            label = stringResource(R.string.label_reference_financial_year),
             options = FinancialYear.entries,
             selected = refFy,
             onSelected = { refFy = it },
