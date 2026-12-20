@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-20
+
 ### Added
 - Employer NPS 80CCD(2) input for both offers on the Compare tab, deductible in both
   regimes (#96).
