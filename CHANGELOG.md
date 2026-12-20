@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dedicated documentation pages: `docs/FEATURES.md` with the full tab/helper reference, `docs/PRIVACY.md`
   with the privacy evidence, stored preferences and clipboard/share behaviour, and
   `docs/BUILDING.md` with the toolchain, Android Studio / CLI steps and CI details.
+- Launcher shortcuts for the Salary, Income Tax and Compare tabs (#107): long-pressing
+  the app icon jumps straight to a tab on cold and warm starts. Static shortcuts only —
+  no new permissions, no stored data and no background work.
 
 ### Changed
 - README is now a short landing page with a documentation index; detailed content lives

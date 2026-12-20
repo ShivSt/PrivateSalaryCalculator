@@ -65,6 +65,8 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
   plus a Copy/Share summary once both offers have a CTC.
 - **Across tabs:** shared FY, regime, age band, professional tax and deductions;
   Copy/Share summary on Salary, Tax and Compare only when you tap it.
+- **Launcher shortcuts:** long-press the app icon to jump straight to Salary, Income Tax
+  or Compare.
 - **Settings:** theme, Material You, haptic feedback, screenshot blocking, privacy notes
   and About.
 

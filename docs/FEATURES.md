@@ -105,6 +105,13 @@ and Compare.
   opens the repository in your browser when tapped (the app itself still declares no
   `INTERNET` permission).
 
+## Launcher shortcuts
+
+Long-pressing the app icon shows static shortcuts for **Salary**, **Income Tax** and
+**Compare**. Each one opens the app directly on that tab, both on a cold start and when
+the app is already running. Shortcuts need no permission, store nothing and do no
+background work.
+
 ## Adaptive UI
 
 Inspired by [Cashew](https://github.com/jameskokoska/Cashew): large rounded cards,
