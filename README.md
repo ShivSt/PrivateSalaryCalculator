@@ -29,13 +29,19 @@ All core functionality for an "Indian Salary Calculator" app — with
 
 <div align="center">
 
-<img src="docs/screenshot-salary.png" width="23%" alt="Salary tab" />
+<img src="docs/screenshot-salary.png" width="23%" alt="Salary tab (light)" />
 &nbsp;
-<img src="docs/screenshot-tax.png" width="23%" alt="Income Tax tab" />
+<img src="docs/screenshot-tax.png" width="23%" alt="Income Tax tab (light)" />
 &nbsp;
-<img src="docs/screenshot-compare.png" width="23%" alt="Compare tab" />
+<img src="docs/screenshot-compare.png" width="23%" alt="Compare tab (light)" />
 &nbsp;
-<img src="docs/screenshot-settings.png" width="23%" alt="Settings screen" />
+<img src="docs/screenshot-settings.png" width="23%" alt="Settings screen (light)" />
+
+<br /><br />
+
+<img src="docs/screenshot-compare-dark.png" width="23%" alt="Compare tab (dark)" />
+&nbsp;
+<img src="docs/screenshot-settings-dark.png" width="23%" alt="Settings screen (dark)" />
 
 </div>
 
