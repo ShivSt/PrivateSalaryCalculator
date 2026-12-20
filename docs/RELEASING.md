@@ -176,6 +176,9 @@ and the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/relea
 - On a device, download `PrivateSalaryCalc.apk` from the release's **Assets**, open it and
   allow installation from the browser or file manager when prompted (Android 7.0 / API 24
   or newer). From a computer with `adb`, run `adb install -r PrivateSalaryCalc.apk`.
+- To install and auto-update from these releases, add
+  `https://github.com/ShivSt/PrivateSalaryCalculator` in
+  [Obtainium](https://github.com/ImranR98/Obtainium).
 - Confirm the installed version under **Settings → About**.
 
 ## Repository setup for releases

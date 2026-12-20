@@ -454,8 +454,15 @@ class ProjectConventionsTest {
             readme.contains("actions/workflows/android.yml/badge.svg")
         )
         assertTrue(
-            "README should show the Android Release workflow badge",
-            readme.contains("actions/workflows/release.yml/badge.svg")
+            "README should show the release version badge",
+            readme.contains("img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator")
+        )
+        assertTrue(
+            "README should offer Obtainium for one-tap installs and updates",
+            readme.contains(
+                "apps.obtainium.imranr.dev/redirect?r=obtainium://add/" +
+                    "https://github.com/ShivSt/PrivateSalaryCalculator"
+            )
         )
         assertTrue(readme.contains("## Continuous integration"))
         assertTrue(readme.contains("JDK 17"))
