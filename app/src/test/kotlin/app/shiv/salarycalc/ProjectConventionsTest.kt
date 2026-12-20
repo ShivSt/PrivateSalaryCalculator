@@ -464,6 +464,20 @@ class ProjectConventionsTest {
                     "https://github.com/ShivSt/PrivateSalaryCalculator"
             )
         )
+        assertTrue(
+            "README download badges should be the hosted PNG button images",
+            readme.contains("docs/get-it-on-github.png") &&
+                readme.contains("docs/get-it-on-obtainium.png")
+        )
+        assertTrue(
+            "download badges should sit below the status chips",
+            readme.indexOf("github/v/release") < readme.indexOf("docs/get-it-on-github.png")
+        )
+        assertTrue(
+            "download badge assets should exist",
+            repoFile("docs/get-it-on-github.png").exists() &&
+                repoFile("docs/get-it-on-obtainium.png").exists()
+        )
         assertTrue(readme.contains("## Continuous integration"))
         assertTrue(readme.contains("JDK 17"))
         assertTrue(readme.contains("Gradle wrapper"))
