@@ -22,17 +22,20 @@ All core functionality for an "Indian Salary Calculator" app — with
 
 ## Screenshots
 
-> These are UI previews rendered from the app's actual layout and theme. Replace the
-> files in [`docs/`](docs/) with real device captures anytime. Real device captures are
-> tracked in [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87).
+> These are UI previews rendered from the app's actual layout and theme, updated for the
+> current screens. Replace the files in [`docs/`](docs/) with real device captures anytime.
+> Real device captures are tracked in
+> [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87).
 
 <div align="center">
 
-<img src="docs/screenshot-salary.svg" width="30%" alt="Salary tab" />
-&nbsp;&nbsp;
-<img src="docs/screenshot-tax.svg" width="30%" alt="Income Tax tab" />
-&nbsp;&nbsp;
-<img src="docs/screenshot-settings.svg" width="30%" alt="Settings screen" />
+<img src="docs/screenshot-salary.svg" width="23%" alt="Salary tab" />
+&nbsp;
+<img src="docs/screenshot-tax.svg" width="23%" alt="Income Tax tab" />
+&nbsp;
+<img src="docs/screenshot-compare.svg" width="23%" alt="Compare tab" />
+&nbsp;
+<img src="docs/screenshot-settings.svg" width="23%" alt="Settings screen" />
 
 </div>
 
