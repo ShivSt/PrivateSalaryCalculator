@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.PersistableBundle
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,32 +67,36 @@ fun SummaryActions(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            WithTooltip(tooltip = copyTooltip, modifier = Modifier.weight(1f)) {
-                OutlinedButton(
-                    onClick = hapticCopy,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.ContentCopy,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(copyLabel)
+            Box(Modifier.weight(1f)) {
+                WithTooltip(tooltip = copyTooltip) {
+                    OutlinedButton(
+                        onClick = hapticCopy,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.ContentCopy,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(copyLabel)
+                    }
                 }
             }
-            WithTooltip(tooltip = shareTooltip, modifier = Modifier.weight(1f)) {
-                Button(
-                    onClick = hapticShare,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Share,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(shareLabel)
+            Box(Modifier.weight(1f)) {
+                WithTooltip(tooltip = shareTooltip) {
+                    Button(
+                        onClick = hapticShare,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(shareLabel)
+                    }
                 }
             }
         }
