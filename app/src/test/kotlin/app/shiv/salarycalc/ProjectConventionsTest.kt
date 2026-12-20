@@ -704,4 +704,27 @@ class ProjectConventionsTest {
                 summaryActions.contains("Button(")
         )
     }
+
+    @Test
+    fun readmeScreenshots_areCapturedPngsFromTheScreenshotTest() {
+        val readme = repoFile("README.md").readText()
+        val pngMagic = listOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        for (screen in listOf("salary", "tax", "compare", "settings")) {
+            val path = "docs/screenshot-$screen.png"
+            assertTrue("README should show $path", readme.contains(path))
+            val file = repoFile(path)
+            assertTrue("missing $path", file.exists())
+            assertEquals(
+                "$path should be a PNG",
+                pngMagic,
+                file.readBytes().take(8).map { it.toInt() and 0xFF }
+            )
+        }
+        assertTrue(
+            "screenshots come from the Robolectric capture test",
+            repoFile(
+                "app/src/test/kotlin/app/shiv/salarycalc/ScreenshotCaptureTest.kt"
+            ).exists()
+        )
+    }
 }

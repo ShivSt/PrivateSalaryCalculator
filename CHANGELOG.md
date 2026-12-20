@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request template and issue forms for feature requests and bug reports.
 
 ### Changed
+- README screenshots now use real Compose renders (Salary, Income Tax, Compare and
+  Settings) captured by `ScreenshotCaptureTest` on the JVM; CI uploads the PNGs as the
+  `screenshot-captures` artifact so they can be refreshed without an emulator or device
+  (#87).
 - The financial year is chosen once from a compact chip in the top bar and shared by
   the Salary, Income Tax and Compare tabs; the duplicate in-card pickers are gone and
   Settings keeps its independent reference year (#104).

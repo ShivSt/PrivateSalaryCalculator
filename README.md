@@ -22,17 +22,21 @@ All core functionality for an "Indian Salary Calculator" app — with
 
 ## Screenshots
 
-> These are UI previews rendered from the app's actual layout and theme. Replace the
-> files in [`docs/`](docs/) with real device captures anytime. Real device captures are
-> tracked in [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87).
+> These are real Compose renders captured by the screenshot test on the JVM
+> (Robolectric, phone/light theme), not hand-drawn mockups. Regenerate them with
+> `./gradlew testDebugUnitTest` and download the `screenshot-captures` CI artifact.
+> Physical-device captures are tracked in
+> [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87).
 
 <div align="center">
 
-<img src="docs/screenshot-salary.svg" width="30%" alt="Salary tab" />
-&nbsp;&nbsp;
-<img src="docs/screenshot-tax.svg" width="30%" alt="Income Tax tab" />
-&nbsp;&nbsp;
-<img src="docs/screenshot-settings.svg" width="30%" alt="Settings screen" />
+<img src="docs/screenshot-salary.png" width="23%" alt="Salary tab" />
+&nbsp;
+<img src="docs/screenshot-tax.png" width="23%" alt="Income Tax tab" />
+&nbsp;
+<img src="docs/screenshot-compare.png" width="23%" alt="Compare tab" />
+&nbsp;
+<img src="docs/screenshot-settings.png" width="23%" alt="Settings screen" />
 
 </div>
 
