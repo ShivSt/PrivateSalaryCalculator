@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request template and issue forms for feature requests and bug reports.
 
 ### Changed
-- README screenshot previews redrawn for the current top bar, tabs and Compare screen,
-  with a new Compare preview (#87).
+- README screenshots now use real Compose renders (Salary, Income Tax, Compare and
+  Settings, plus dark-mode Compare and Settings) instead of hand-drawn SVG mockups
+  (#87).
 - The financial year is chosen once from a compact chip in the top bar and shared by
   the Salary, Income Tax and Compare tabs; the duplicate in-card pickers are gone and
   Settings keeps its independent reference year (#104).

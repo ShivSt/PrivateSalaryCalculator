@@ -704,4 +704,28 @@ class ProjectConventionsTest {
                 summaryActions.contains("Button(")
         )
     }
+
+    @Test
+    fun readmeScreenshots_areCommittedPngs() {
+        val readme = repoFile("README.md").readText()
+        val pngMagic = listOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        for (name in listOf(
+            "screenshot-salary",
+            "screenshot-tax",
+            "screenshot-compare",
+            "screenshot-settings",
+            "screenshot-compare-dark",
+            "screenshot-settings-dark"
+        )) {
+            val path = "docs/$name.png"
+            assertTrue("README should show $path", readme.contains(path))
+            val file = repoFile(path)
+            assertTrue("missing $path", file.exists())
+            assertEquals(
+                "$path should be a PNG",
+                pngMagic,
+                file.readBytes().take(8).map { it.toInt() and 0xFF }
+            )
+        }
+    }
 }

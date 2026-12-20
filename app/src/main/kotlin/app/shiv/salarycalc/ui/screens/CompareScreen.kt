@@ -81,13 +81,11 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
         modifier = modifier,
         inputs = {
             CompareAssumptionsCard(assumptions)
-            Spacer(Modifier.height(14.dp))
             OfferEditorCard(
                 title = stringResource(R.string.compare_offer_a),
                 state = offerA,
                 assumptions = assumptions
             )
-            Spacer(Modifier.height(14.dp))
             OfferEditorCard(
                 title = stringResource(R.string.compare_offer_b),
                 state = offerB,
@@ -97,7 +95,6 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
         results = {
             if (hasBothOffers) {
                 ComparisonCard(comparison)
-                Spacer(Modifier.height(14.dp))
                 SectionCard(title = stringResource(R.string.compare_share_summary_title)) {
                     SummaryActions(summary = summary)
                 }
@@ -110,7 +107,6 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
                     )
                 }
             }
-            Spacer(Modifier.height(14.dp))
             WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = hapticReset,

@@ -22,20 +22,26 @@ All core functionality for an "Indian Salary Calculator" app — with
 
 ## Screenshots
 
-> These are UI previews rendered from the app's actual layout and theme, updated for the
-> current screens. Replace the files in [`docs/`](docs/) with real device captures anytime.
-> Real device captures are tracked in
+> These are real Compose renders captured from the app on the JVM (Robolectric,
+> phone; light and dark themes), not hand-drawn mockups. Physical-device captures are
+> tracked in
 > [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87).
 
 <div align="center">
 
-<img src="docs/screenshot-salary.svg" width="23%" alt="Salary tab" />
+<img src="docs/screenshot-salary.png" width="23%" alt="Salary tab (light)" />
 &nbsp;
-<img src="docs/screenshot-tax.svg" width="23%" alt="Income Tax tab" />
+<img src="docs/screenshot-tax.png" width="23%" alt="Income Tax tab (light)" />
 &nbsp;
-<img src="docs/screenshot-compare.svg" width="23%" alt="Compare tab" />
+<img src="docs/screenshot-compare.png" width="23%" alt="Compare tab (light)" />
 &nbsp;
-<img src="docs/screenshot-settings.svg" width="23%" alt="Settings screen" />
+<img src="docs/screenshot-settings.png" width="23%" alt="Settings screen (light)" />
+
+<br /><br />
+
+<img src="docs/screenshot-compare-dark.png" width="23%" alt="Compare tab (dark)" />
+&nbsp;
+<img src="docs/screenshot-settings-dark.png" width="23%" alt="Settings screen (dark)" />
 
 </div>
 
