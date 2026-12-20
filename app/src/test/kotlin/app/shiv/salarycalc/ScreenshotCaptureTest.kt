@@ -86,7 +86,7 @@ class ScreenshotCaptureTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xhdpi-night")
+    @Config(qualifiers = "w411dp-h891dp-night-xhdpi")
     fun compareScreenDark() {
         composeRule.onNodeWithText("Compare").performClick()
         composeRule.waitForIdle()
@@ -99,7 +99,7 @@ class ScreenshotCaptureTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xhdpi-night")
+    @Config(qualifiers = "w411dp-h891dp-night-xhdpi")
     fun settingsScreenDark() {
         composeRule.onNodeWithContentDescription("Open settings").performClick()
         capture("settings-dark")
