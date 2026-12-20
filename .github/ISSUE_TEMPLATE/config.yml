@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/ShivSt/PrivateSalaryCalculator/discussions
+    about: Ask questions, share ideas or discuss the app with the maintainer.
+  - name: Features and known gaps
+    url: https://github.com/ShivSt/PrivateSalaryCalculator/blob/beta/docs/FEATURES.md
+    about: What the app does today, and what is already tracked.
+  - name: Building the app
+    url: https://github.com/ShivSt/PrivateSalaryCalculator/blob/beta/docs/BUILDING.md
+    about: Toolchain, Android Studio and CLI steps, and CI details.
