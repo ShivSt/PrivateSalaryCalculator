@@ -3,13 +3,17 @@ package app.shiv.salarycalc
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -17,6 +21,7 @@ import androidx.compose.ui.test.performTextInput
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -122,5 +127,36 @@ class ComposeSmokeTest {
             ThemeMode.DARK,
             SettingsStore(composeRule.activity).themeMode
         )
+    }
+
+    @Test
+    fun togglingHapticFeedbackInSettings_persistsAndUpdatesSwitch() {
+        val store = SettingsStore(composeRule.activity)
+        assertTrue("haptics should default to on", store.hapticFeedback)
+
+        composeRule.onNodeWithContentDescription("Open settings").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Appearance")
+            .performScrollTo()
+            .performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("haptic_feedback_switch")
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("haptic_feedback_switch")
+            .performScrollTo()
+            .assertIsOn()
+
+        composeRule.onNodeWithTag("haptic_feedback_switch").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("haptic_feedback_switch").assertIsOff()
+        assertFalse(store.hapticFeedback)
+
+        composeRule.onNodeWithTag("haptic_feedback_switch").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("haptic_feedback_switch").assertIsOn()
+        assertTrue(store.hapticFeedback)
     }
 }

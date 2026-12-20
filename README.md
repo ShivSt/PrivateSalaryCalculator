@@ -47,8 +47,8 @@ All core functionality for an "Indian Salary Calculator" app — with
   the device.
 - **No ad SDKs, analytics, crash reporting or telemetry.**
 - **No accounts, no sign-in.** Salary/income figures, HRA/80C entries and offer profiles
-  are never persisted; only theme, dynamic color and screenshot blocking are saved
-  on-device.
+  are never persisted; only theme, dynamic color, haptic feedback and screenshot
+  blocking are saved on-device.
 - **Backups and device-to-device transfer disabled.**
 
 Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
@@ -64,7 +64,8 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
 - **Compare tab:** two in-memory offers side by side with in-hand and tax differences.
 - **Across tabs:** shared FY, regime, age band, professional tax and deductions;
   Copy/Share summary only when you tap it.
-- **Settings:** theme, Material You, screenshot blocking, privacy notes and About.
+- **Settings:** theme, Material You, haptic feedback, screenshot blocking, privacy notes
+  and About.
 
 Full reference: [Features](docs/FEATURES.md).
 

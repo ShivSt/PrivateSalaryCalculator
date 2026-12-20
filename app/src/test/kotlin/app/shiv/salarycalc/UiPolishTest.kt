@@ -24,6 +24,14 @@ class UiPolishTest {
         assertTrue(haptics.contains("LocalHapticFeedback"))
         assertTrue(haptics.contains("performHapticFeedback"))
         assertTrue(haptics.contains("HapticFeedbackType.Confirm"))
+        assertTrue(
+            "haptics should respect the Settings toggle via a CompositionLocal",
+            haptics.contains("LocalHapticsEnabled")
+        )
+        assertTrue(
+            "MainActivity should provide the persisted haptic preference",
+            src("MainActivity.kt").contains("LocalHapticsEnabled provides")
+        )
 
         // Controls across tabs and choosers are wired through the shared haptic helpers.
         assertTrue(src("MainActivity.kt").contains("rememberHapticClick"))

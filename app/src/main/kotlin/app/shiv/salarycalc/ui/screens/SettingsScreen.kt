@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +59,8 @@ fun SettingsScreen(
     onThemeChange: (ThemeMode) -> Unit,
     dynamicColor: Boolean = false,
     onDynamicColorChange: (Boolean) -> Unit = {},
+    hapticFeedback: Boolean = true,
+    onHapticFeedbackChange: (Boolean) -> Unit = {},
     blockScreenshots: Boolean = false,
     onBlockScreenshotsChange: (Boolean) -> Unit = {}
 ) {
@@ -83,6 +86,13 @@ fun SettingsScreen(
                     onCheckedChange = onDynamicColorChange
                 )
             }
+            LabeledSwitch(
+                label = stringResource(R.string.about_haptic_feedback),
+                description = stringResource(R.string.about_haptic_feedback_desc),
+                checked = hapticFeedback,
+                onCheckedChange = onHapticFeedbackChange,
+                switchModifier = Modifier.testTag("haptic_feedback_switch")
+            )
             LabeledSwitch(
                 label = stringResource(R.string.about_block_screenshots),
                 description = stringResource(R.string.about_block_screenshots_desc),

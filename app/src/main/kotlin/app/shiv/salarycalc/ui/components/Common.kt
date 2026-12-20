@@ -429,7 +429,8 @@ fun LabeledSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     description: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    switchModifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
@@ -449,6 +450,10 @@ fun LabeledSwitch(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = rememberHapticChange(onCheckedChange))
+        Switch(
+            checked = checked,
+            onCheckedChange = rememberHapticChange(onCheckedChange),
+            modifier = switchModifier
+        )
     }
 }

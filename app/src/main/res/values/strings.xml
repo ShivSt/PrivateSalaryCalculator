@@ -249,10 +249,12 @@
 
     <!-- Settings screen -->
     <string name="about_appearance_title">Appearance</string>
-    <string name="about_appearance_subtitle">Theme, dynamic color and screenshot blocking</string>
+    <string name="about_appearance_subtitle">Theme, colors, haptics and screenshot blocking</string>
     <string name="about_theme">Theme</string>
     <string name="about_dynamic_color">Material You dynamic color</string>
     <string name="about_dynamic_color_desc">Use wallpaper-based colors (Android 12+).</string>
+    <string name="about_haptic_feedback">Haptic feedback</string>
+    <string name="about_haptic_feedback_desc">Vibrate on button and option taps</string>
     <string name="about_block_screenshots">Block screenshots</string>
     <string name="about_block_screenshots_desc">Blocks screenshots and screen recording of this app.</string>
     <string name="tax_reference_title">Tax rates &amp; deductions</string>
@@ -285,7 +287,7 @@
     <string name="privacy_point_no_ads">No ads and no ad SDKs</string>
     <string name="privacy_point_no_analytics">No analytics, telemetry or crash trackers</string>
     <string name="privacy_point_no_accounts">No accounts and no sign-in</string>
-    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance and privacy preferences (theme, dynamic color, block screenshots) are</string>
+    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance, haptic and privacy preferences (theme, dynamic color, haptic feedback, block screenshots) are saved</string>
     <string name="privacy_point_memory_only">Offer-comparison profiles and HRA/80C helper entries stay in memory only, like the main calculator</string>
     <string name="privacy_point_copy_share">Copy and Share happen only when you tap those buttons — nothing is sent automatically</string>
     <string name="privacy_point_previews">App-switcher previews hide your figures; screenshots stay allowed unless you turn on Block screenshots</string>

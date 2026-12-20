@@ -86,6 +86,8 @@ and Compare.
   deductions, Privacy first, What it does, Disclaimer and About.
 - **Appearance**: Light / Dark / System theme.
 - **Material You dynamic color** toggle on Android 12+ (off by default).
+- **Haptic feedback** switch (on by default): subtle ticks on button, tab, switch and
+  option taps; turn it off to disable them immediately. No vibration permission is used.
 - **Block screenshots** switch (off by default): applies/removes `FLAG_SECURE`
   immediately to block screenshots and screen recording, and also blanks the
   app-switcher preview.

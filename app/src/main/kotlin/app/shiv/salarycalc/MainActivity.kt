@@ -46,6 +46,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import app.shiv.salarycalc.settings.SettingsStore
+import app.shiv.salarycalc.ui.components.LocalHapticsEnabled
 import app.shiv.salarycalc.ui.components.TooltipIconButton
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.screens.CompareScreen
@@ -96,33 +98,41 @@ class MainActivity : ComponentActivity() {
         setContent {
             var themeMode by remember { mutableStateOf(store.themeMode) }
             var dynamicColor by remember { mutableStateOf(store.dynamicColor) }
+            var hapticsEnabled by remember { mutableStateOf(store.hapticFeedback) }
             var blockCapture by remember { mutableStateOf(store.blockScreenshots) }
             val darkTheme = when (themeMode) {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
-                Surface(color = MaterialTheme.colorScheme.background) {
-                    AppScaffold(
-                        themeMode = themeMode,
-                        onThemeChange = {
-                            themeMode = it
-                            store.themeMode = it
-                        },
-                        dynamicColor = dynamicColor,
-                        onDynamicColorChange = {
-                            dynamicColor = it
-                            store.dynamicColor = it
-                        },
-                        blockScreenshots = blockCapture,
-                        onBlockScreenshotsChange = { enabled ->
-                            blockCapture = enabled
-                            blockScreenshots = enabled
-                            store.blockScreenshots = enabled
-                            applyScreenshotFlags()
-                        }
-                    )
+            CompositionLocalProvider(LocalHapticsEnabled provides hapticsEnabled) {
+                SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
+                    Surface(color = MaterialTheme.colorScheme.background) {
+                        AppScaffold(
+                            themeMode = themeMode,
+                            onThemeChange = {
+                                themeMode = it
+                                store.themeMode = it
+                            },
+                            dynamicColor = dynamicColor,
+                            onDynamicColorChange = {
+                                dynamicColor = it
+                                store.dynamicColor = it
+                            },
+                            hapticFeedback = hapticsEnabled,
+                            onHapticFeedbackChange = {
+                                hapticsEnabled = it
+                                store.hapticFeedback = it
+                            },
+                            blockScreenshots = blockCapture,
+                            onBlockScreenshotsChange = { enabled ->
+                                blockCapture = enabled
+                                blockScreenshots = enabled
+                                store.blockScreenshots = enabled
+                                applyScreenshotFlags()
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -165,6 +175,8 @@ private fun AppScaffold(
     onThemeChange: (ThemeMode) -> Unit,
     dynamicColor: Boolean,
     onDynamicColorChange: (Boolean) -> Unit,
+    hapticFeedback: Boolean,
+    onHapticFeedbackChange: (Boolean) -> Unit,
     blockScreenshots: Boolean,
     onBlockScreenshotsChange: (Boolean) -> Unit
 ) {
@@ -284,6 +296,8 @@ private fun AppScaffold(
                             onThemeChange = onThemeChange,
                             dynamicColor = dynamicColor,
                             onDynamicColorChange = onDynamicColorChange,
+                            hapticFeedback = hapticFeedback,
+                            onHapticFeedbackChange = onHapticFeedbackChange,
                             blockScreenshots = blockScreenshots,
                             onBlockScreenshotsChange = onBlockScreenshotsChange
                         )
