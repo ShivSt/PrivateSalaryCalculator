@@ -22,10 +22,9 @@ All core functionality for an "Indian Salary Calculator" app — with
 
 ## Screenshots
 
-> These are real Compose renders captured by the screenshot test on the JVM
-> (Robolectric, phone/light theme), not hand-drawn mockups. Regenerate them with
-> `./gradlew testDebugUnitTest` and download the `screenshot-captures` CI artifact.
-> Physical-device captures are tracked in
+> These are real Compose renders captured from the app on the JVM (Robolectric,
+> phone; light and dark themes), not hand-drawn mockups. Physical-device captures are
+> tracked in
 > [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87).
 
 <div align="center">
