@@ -6,9 +6,9 @@ import app.shiv.salarycalc.ui.theme.ThemeMode
 /**
  * Tiny on-device settings store backed by SharedPreferences.
  *
- * IMPORTANT: this saves ONLY appearance and privacy preferences (theme, dynamic color,
- * screenshot blocking). No salary, income, or any other user-entered value is ever
- * persisted. There is no network access.
+ * IMPORTANT: this saves ONLY appearance, haptic and privacy preferences (theme, dynamic
+ * color, haptic feedback, screenshot blocking). No salary, income, or any other
+ * user-entered value is ever persisted. There is no network access.
  */
 class SettingsStore(context: Context) {
 
@@ -30,6 +30,13 @@ class SettingsStore(context: Context) {
             prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, value).apply()
         }
 
+    /** Haptic ticks on buttons and option taps (issue #99). On by default. */
+    var hapticFeedback: Boolean
+        get() = prefs.getBoolean(KEY_HAPTIC_FEEDBACK, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_HAPTIC_FEEDBACK, value).apply()
+        }
+
     /** Block screenshots and screen recording with FLAG_SECURE. Off by default. */
     var blockScreenshots: Boolean
         get() = prefs.getBoolean(KEY_BLOCK_SCREENSHOTS, false)
@@ -40,6 +47,7 @@ class SettingsStore(context: Context) {
     private companion object {
         const val KEY_THEME = "theme_mode"
         const val KEY_DYNAMIC_COLOR = "dynamic_color"
+        const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
         const val KEY_BLOCK_SCREENSHOTS = "block_screenshots"
     }
 }

@@ -47,8 +47,8 @@ All core functionality for an "Indian Salary Calculator" app — with
   the device.
 - **No ad SDKs, analytics, crash reporting or telemetry.**
 - **No accounts, no sign-in.** Salary/income figures, HRA/80C entries and offer profiles
-  are never persisted; only theme, dynamic color and screenshot blocking are saved
-  on-device.
+  are never persisted; only theme, dynamic color, haptic feedback and screenshot
+  blocking are saved on-device.
 - **Backups and device-to-device transfer disabled.**
 
 Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
@@ -61,10 +61,12 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
   NPS 80CCD(2), gross and take-home, with adjustable assumptions and enforced caps.
 - **Income Tax tab:** FY and regime selection, detailed breakup, 87A rebate and
   surcharge relief, plus HRA and 80C helper calculators.
-- **Compare tab:** two in-memory offers side by side with in-hand and tax differences.
+- **Compare tab:** two in-memory offers side by side with in-hand and tax differences,
+  plus a Copy/Share summary once both offers have a CTC.
 - **Across tabs:** shared FY, regime, age band, professional tax and deductions;
-  Copy/Share summary only when you tap it.
-- **Settings:** theme, Material You, screenshot blocking, privacy notes and About.
+  Copy/Share summary on Salary, Tax and Compare only when you tap it.
+- **Settings:** theme, Material You, haptic feedback, screenshot blocking, privacy notes
+  and About.
 
 Full reference: [Features](docs/FEATURES.md).
 

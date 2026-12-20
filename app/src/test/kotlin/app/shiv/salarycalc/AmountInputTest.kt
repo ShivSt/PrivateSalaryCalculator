@@ -1,6 +1,7 @@
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.ui.isMalformedAmount
+import app.shiv.salarycalc.ui.mapSanitizedOffset
 import app.shiv.salarycalc.ui.sanitizeAmountInput
 import app.shiv.salarycalc.ui.toAmount
 import app.shiv.salarycalc.ui.toAmountOrNull
@@ -46,6 +47,17 @@ class AmountInputTest {
         assertEquals("1.23", cleaned)
         assertEquals(1.23, cleaned.toAmount(), 1e-9)
         assertFalse(cleaned.isMalformedAmount())
+    }
+
+    @Test
+    fun sanitizedOffset_mapsCaretThroughDroppedCharacters() {
+        assertEquals(3, mapSanitizedOffset("12,3", 4))
+        assertEquals(2, mapSanitizedOffset("12,3", 2))
+        assertEquals(4, mapSanitizedOffset("1.2.3", 5))
+        assertEquals(3, mapSanitizedOffset("1.2.3", 3))
+        assertEquals(2, mapSanitizedOffset("12", 2))
+        assertEquals(5, mapSanitizedOffset("12.3456", 7))
+        assertEquals(10, mapSanitizedOffset("123456789012", 12))
     }
 
     @Test

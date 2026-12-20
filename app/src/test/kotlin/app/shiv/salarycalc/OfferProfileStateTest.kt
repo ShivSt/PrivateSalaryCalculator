@@ -4,6 +4,7 @@ import app.shiv.salarycalc.logic.OfferComparer
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxDeductions
+import androidx.compose.runtime.saveable.SaverScope
 import app.shiv.salarycalc.ui.state.OfferProfileState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,6 +20,7 @@ class OfferProfileStateTest {
             basicPercent = 40f,
             regime = Regime.OLD,
             metro = false,
+            employerNps = "50000",
             d80c = "100000",
             d80d = "25000",
             dNps1b = "50000",
@@ -31,6 +33,7 @@ class OfferProfileStateTest {
         assertEquals(0.40, profile.basicPercentOfCtc, 0.0001)
         assertEquals(Regime.OLD, profile.regime)
         assertFalse(profile.metro)
+        assertEquals(50_000.0, profile.employerNps80CCD2, 0.01)
         assertEquals(100_000.0, profile.deductions.section80C, 0.01)
         assertEquals(25_000.0, profile.deductions.section80D, 0.01)
         assertEquals(50_000.0, profile.deductions.nps80CCD1B, 0.01)
@@ -142,12 +145,22 @@ class OfferProfileStateTest {
     }
 
     @Test
+    fun saver_roundTripsEmployerNps() {
+        val saver = OfferProfileState.saver()
+        val state = OfferProfileState(ctc = "2000000", employerNps = "50000")
+        val saved = with(saver) { SaverScope { true }.save(state) }
+        val restored = requireNotNull(saver.restore(requireNotNull(saved)))
+        assertEquals("50000", restored.employerNps)
+    }
+
+    @Test
     fun reset_restoresDefaults() {
         val state = OfferProfileState(
             ctc = "1000000",
             basicPercent = 60f,
             regime = Regime.OLD,
             metro = false,
+            employerNps = "50000",
             d80c = "50000",
             d80d = "10000",
             dNps1b = "5000",
@@ -161,6 +174,7 @@ class OfferProfileStateTest {
         assertEquals(defaults.basicPercent, state.basicPercent)
         assertEquals(defaults.regime, state.regime)
         assertEquals(defaults.metro, state.metro)
+        assertEquals(defaults.employerNps, state.employerNps)
         assertEquals(defaults.d80c, state.d80c)
         assertEquals(defaults.d80d, state.d80d)
         assertEquals(defaults.dNps1b, state.dNps1b)

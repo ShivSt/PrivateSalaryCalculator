@@ -46,6 +46,9 @@ class PrivacyConfigTest {
             .findAll(src)
             .map { it.groupValues[1] }
             .toSet()
-        assertEquals(setOf("theme_mode", "dynamic_color", "block_screenshots"), keys)
+        assertEquals(
+            setOf("theme_mode", "dynamic_color", "haptic_feedback", "block_screenshots"),
+            keys
+        )
     }
 }

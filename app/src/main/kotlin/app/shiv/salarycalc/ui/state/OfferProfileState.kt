@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
+import app.shiv.salarycalc.logic.InputLimits
+import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxDeductions
@@ -23,6 +25,7 @@ class OfferProfileState(
     basicPercent: Float = 50f,
     regime: Regime = Regime.NEW,
     metro: Boolean = true,
+    employerNps: String = "",
     d80c: String = "",
     d80d: String = "",
     dNps1b: String = "",
@@ -34,6 +37,7 @@ class OfferProfileState(
     var basicPercent by mutableStateOf(basicPercent)
     var regime by mutableStateOf(regime)
     var metro by mutableStateOf(metro)
+    var employerNps by mutableStateOf(employerNps)
     var d80c by mutableStateOf(d80c)
     var d80d by mutableStateOf(d80d)
     var dNps1b by mutableStateOf(dNps1b)
@@ -46,6 +50,7 @@ class OfferProfileState(
         basicPercent = 50f
         regime = Regime.NEW
         metro = true
+        employerNps = ""
         d80c = ""
         d80d = ""
         dNps1b = ""
@@ -54,33 +59,46 @@ class OfferProfileState(
         dOther = ""
     }
 
-    fun toOfferProfile(): OfferProfile = OfferProfile(
-        annualCtc = ctc.toAmount(),
-        basicPercentOfCtc = basicPercent / 100.0,
-        regime = regime,
-        metro = metro,
-        // Hidden Old-regime entries are preserved on this state object, but only passed
-        // to the calculator when this offer is actually on the Old Regime.
-        deductions = if (regime == Regime.OLD) {
-            TaxDeductions(
-                section80C = d80c.toAmount(),
-                section80D = d80d.toAmount(),
-                nps80CCD1B = dNps1b.toAmount(),
-                homeLoanInterest = dHome.toAmount(),
-                hraExemption = dHra.toAmount(),
-                otherDeductions = dOther.toAmount()
-            )
-        } else {
-            TaxDeductions()
-        }
-    )
+    fun toOfferProfile(): OfferProfile {
+        val ctcAmount = ctc.toAmount()
+        val basic = ctcAmount * basicPercent / 100.0
+        // Match the Salary tab: the field is clamped to the 80CCD(2) cap for this
+        // offer's regime. (Compare still uses the latest FY until the shared FY wiring.)
+        val maxEmployerNps = InputLimits.employerNpsCap(
+            basic = basic,
+            regime = regime,
+            financialYear = FinancialYear.latest
+        )
+        return OfferProfile(
+            annualCtc = ctcAmount,
+            basicPercentOfCtc = basicPercent / 100.0,
+            regime = regime,
+            metro = metro,
+            employerNps80CCD2 = employerNps.toAmount().coerceAtMost(maxEmployerNps),
+            // Hidden Old-regime entries are preserved on this state object, but only passed
+            // to the calculator when this offer is actually on the Old Regime.
+            deductions = if (regime == Regime.OLD) {
+                TaxDeductions(
+                    section80C = d80c.toAmount(),
+                    section80D = d80d.toAmount(),
+                    nps80CCD1B = dNps1b.toAmount(),
+                    homeLoanInterest = dHome.toAmount(),
+                    hraExemption = dHra.toAmount(),
+                    otherDeductions = dOther.toAmount()
+                )
+            } else {
+                TaxDeductions()
+            }
+        )
+    }
 
     companion object {
         fun saver(): Saver<OfferProfileState, Any> = listSaver(
             save = { s ->
                 listOf(
                     s.ctc, s.basicPercent, s.regime.name, s.metro,
-                    s.d80c, s.d80d, s.dNps1b, s.dHome, s.dHra, s.dOther
+                    s.d80c, s.d80d, s.dNps1b, s.dHome, s.dHra, s.dOther,
+                    s.employerNps
                 )
             },
             restore = { v ->
@@ -94,7 +112,8 @@ class OfferProfileState(
                     dNps1b = v[6] as String,
                     dHome = v[7] as String,
                     dHra = v[8] as String,
-                    dOther = v[9] as String
+                    dOther = v[9] as String,
+                    employerNps = v.getOrNull(10) as? String ?: ""
                 )
             }
         )

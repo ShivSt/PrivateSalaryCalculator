@@ -56,12 +56,18 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
 ## Compare tab
 
 - Two in-memory offer profiles (**Offer A** / **Offer B**) with CTC, basic % of CTC,
-  regime and metro/non-metro. The deductions card stays visible for both regimes like
-  the Salary tab: on New Regime the Old-regime fields are hidden behind an explanatory
-  note, and any hidden entries are preserved in memory but never passed to the
-  calculation.
+  regime, metro/non-metro and employer NPS 80CCD(2). Employer NPS works on both regimes
+  and is capped at 14% (New) or 10% (Old) of basic, matching the Salary tab. The
+  deductions card stays visible for both regimes like the Salary tab: on New Regime the
+  Old-regime fields are hidden behind an explanatory note, and any hidden entries are
+  preserved in memory but never passed to the calculation.
 - Side-by-side **monthly and annual in-hand** and **income tax**, with the yearly/monthly
   take-home difference and tax difference (B − A).
+- **Copy summary** / **Share summary** appear once both offers have a CTC. The shared
+  plain text includes the financial year, both offers' key inputs (CTC, basic %, regime,
+  metro, employer NPS and any deductions entered), their monthly/annual in-hand and
+  income tax, the verdict, B − A differences and the estimate disclaimer. On Android 13+
+  copied text is marked sensitive so it stays out of clipboard previews.
 - Profiles live only in memory and the saved-instance-state bundle — never written to
   disk, preferences or backups.
 
@@ -73,9 +79,9 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
 - Each tab keeps its own inputs, scroll position and expanded cards when you switch
   back and forth. This lives in memory and the system's saved-instance state only —
   nothing is written to disk or backups.
-- **Copy summary** / **Share summary** buttons on both calculator tabs open the system
-  clipboard or share sheet only when tapped — nothing is shared automatically and no
-  network permission is added.
+- **Copy summary** / **Share summary** buttons on the Salary, Income Tax and Compare tabs
+  open the system clipboard or share sheet only when tapped — nothing is shared
+  automatically and no network permission is added.
 
 ## Settings
 
@@ -86,6 +92,8 @@ and Compare.
   deductions, Privacy first, What it does, Disclaimer and About.
 - **Appearance**: Light / Dark / System theme.
 - **Material You dynamic color** toggle on Android 12+ (off by default).
+- **Haptic feedback** switch (on by default): subtle ticks on button, tab, switch and
+  option taps; turn it off to disable them immediately. No vibration permission is used.
 - **Block screenshots** switch (off by default): applies/removes `FLAG_SECURE`
   immediately to block screenshots and screen recording, and also blanks the
   app-switcher preview.
@@ -116,10 +124,8 @@ the header in step with that tab's scroll position.
 The following Compare-tab limitations are tracked as open issues and are not yet
 implemented:
 
-- [Employer NPS 80CCD(2) is not exposed on the Compare tab (#96)](https://github.com/ShivSt/PrivateSalaryCalculator/issues/96).
 - [Compare always uses the latest financial year, ignoring the shared FY selection (#103)](https://github.com/ShivSt/PrivateSalaryCalculator/issues/103).
 - [Compare hardcodes PF cap, gratuity, professional tax, age band and PF-in-80C assumptions (#105)](https://github.com/ShivSt/PrivateSalaryCalculator/issues/105).
-- [Compare has no Copy/Share summary actions (#106)](https://github.com/ShivSt/PrivateSalaryCalculator/issues/106).
 
 Real device screenshots are tracked in [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87);
 the previews linked from the [README](../README.md#screenshots) are layout renders.

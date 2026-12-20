@@ -9,9 +9,8 @@ evidence; the [README](../README.md) has a short summary.
 - **No analytics / crash / telemetry** libraries.
 - **No accounts, no sign-in.** Your salary/income figures, HRA/80C helper entries and
   offer-comparison profiles are **never** persisted — the only values saved on-device
-  are your appearance and privacy preferences (theme, dynamic color, block screenshots).
-  A planned haptic-feedback preference (#99) would add one more boolean of the same kind;
-  no salary or tax figures would be saved.
+  are your appearance, haptic and privacy preferences (theme, dynamic color, haptic
+  feedback, block screenshots). No salary or tax figures are saved.
 - **Backups disabled.** `android:allowBackup="false"` turns off Auto Backup, and
   [`data_extraction_rules.xml`](../app/src/main/res/xml/data_extraction_rules.xml)
   excludes every data domain — including the `sharedpref` file that holds those
@@ -21,11 +20,11 @@ evidence; the [README](../README.md) has a short summary.
 ## What is stored on the device
 
 [`SettingsStore`](../app/src/main/kotlin/app/shiv/salarycalc/settings/SettingsStore.kt)
-uses a private `SharedPreferences` file (`app_settings`) for exactly three keys:
-`theme_mode`, `dynamic_color` and `block_screenshots`. Nothing else is written to app
-storage. Everything you type into a calculator stays in memory and, at most, in the
-system's saved-instance-state bundle — clearing the app from Recents or a cold start
-resets it.
+uses a private `SharedPreferences` file (`app_settings`) for exactly four keys:
+`theme_mode`, `dynamic_color`, `haptic_feedback` and `block_screenshots`. Nothing else
+is written to app storage. Everything you type into a calculator stays in memory and,
+at most, in the system's saved-instance-state bundle — clearing the app from Recents or
+a cold start resets it.
 
 ## What is never stored
 
@@ -33,6 +32,12 @@ resets it.
 - HRA calculator and itemised 80C tracker entries.
 - Offer A / Offer B comparison profiles.
 - Any identifier, account or device information.
+
+## Haptic feedback
+
+**Haptic feedback** (on by default) adds subtle ticks on button, tab, switch and option
+taps through Compose's `LocalHapticFeedback`. Turning it off stops them immediately; no
+`VIBRATE` permission is declared or needed.
 
 ## Screenshots and app-switcher previews
 
@@ -44,10 +49,11 @@ resets it.
 
 ## Clipboard and sharing
 
-**Copy summary** and **Share summary** run only when you tap them. Copy uses the system
-clipboard and marks the entry sensitive on Android 13+ so the figures are hidden from the
-clipboard preview; Share opens the system chooser via `ACTION_SEND`. Nothing is shared
-automatically, and no network permission is added. The About screen's **View source on
+**Copy summary** and **Share summary** on the Salary, Income Tax and Compare tabs run
+only when you tap them. Copy uses the system clipboard and marks the entry sensitive on
+Android 13+ so the figures are hidden from the clipboard preview; Share opens the system
+chooser via `ACTION_SEND`. Nothing is shared automatically, and no network permission is
+added. The About screen's **View source on
 GitHub** link opens your browser when tapped; the app itself still has no `INTERNET`
 permission.
 

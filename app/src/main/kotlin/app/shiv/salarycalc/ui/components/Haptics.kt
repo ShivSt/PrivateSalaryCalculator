@@ -2,8 +2,15 @@ package app.shiv.salarycalc.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+
+/**
+ * Whether button and option taps should tick (issue #99). Defaults to on and is hoisted
+ * from [app.shiv.salarycalc.settings.SettingsStore] in MainActivity.
+ */
+val LocalHapticsEnabled = staticCompositionLocalOf { true }
 
 /**
  * Wraps a click handler so buttons, tabs and option choosers give a subtle haptic tick
@@ -13,9 +20,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 @Composable
 fun rememberHapticClick(onClick: () -> Unit): () -> Unit {
     val hapticFeedback = LocalHapticFeedback.current
-    return remember(hapticFeedback, onClick) {
+    val enabled = LocalHapticsEnabled.current
+    return remember(hapticFeedback, enabled, onClick) {
         {
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+            if (enabled) {
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+            }
             onClick()
         }
     }
@@ -25,9 +35,12 @@ fun rememberHapticClick(onClick: () -> Unit): () -> Unit {
 @Composable
 fun <T> rememberHapticChange(onChange: (T) -> Unit): (T) -> Unit {
     val hapticFeedback = LocalHapticFeedback.current
-    return remember(hapticFeedback, onChange) {
+    val enabled = LocalHapticsEnabled.current
+    return remember(hapticFeedback, enabled, onChange) {
         { value ->
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+            if (enabled) {
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+            }
             onChange(value)
         }
     }

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.ui.buildCompareSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
@@ -41,6 +43,7 @@ import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.StatTile
+import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
@@ -62,6 +65,8 @@ fun CompareScreen(modifier: Modifier = Modifier) {
     val profileB = offerB.toOfferProfile()
     val hasBothOffers = profileA.annualCtc > 0 && profileB.annualCtc > 0
     val comparison = remember(profileA, profileB) { OfferComparer.compare(profileA, profileB) }
+    val context = LocalContext.current
+    val summary = remember(context, comparison) { buildCompareSummary(context, comparison) }
     val hapticReset = rememberHapticClick {
         offerA.reset()
         offerB.reset()
@@ -77,6 +82,10 @@ fun CompareScreen(modifier: Modifier = Modifier) {
         results = {
             if (hasBothOffers) {
                 ComparisonCard(comparison)
+                Spacer(Modifier.height(14.dp))
+                SectionCard(title = stringResource(R.string.compare_share_summary_title)) {
+                    SummaryActions(summary = summary)
+                }
             } else {
                 SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
                     Text(
@@ -132,6 +141,8 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
     val max80CCD1B = InputLimits.section80CCD1BCap(fy)
     val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
     val maxHra = if (salaryHra > 0.0) salaryHra else InputLimits.MAX_ANNUAL_AMOUNT
+    val maxEmployerNps = InputLimits.employerNpsCap(basic, state.regime, fy)
+    val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
 
     SectionCard(title = title) {
         AmountField(
@@ -178,8 +189,20 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
                 else R.string.compare_deductions_subtitle_new
             )
         ) {
+            AmountField(
+                label = stringResource(R.string.salary_employer_nps_label),
+                value = state.employerNps,
+                onValueChange = { state.employerNps = it },
+                supporting = stringResource(
+                    R.string.salary_employer_nps_supporting,
+                    employerNpsRatePercent,
+                    formatInr(maxEmployerNps)
+                ),
+                maxValue = maxEmployerNps
+            )
             AnimatedVisibility(visible = state.regime == Regime.OLD) {
                 Column {
+                    Spacer(Modifier.height(8.dp))
                     AmountField(
                         label = stringResource(R.string.label_80c_excluding_pf),
                         value = state.d80c,
