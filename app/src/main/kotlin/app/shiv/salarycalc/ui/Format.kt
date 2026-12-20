@@ -28,6 +28,9 @@ const val MAX_AMOUNT_DECIMALS = 2
 private val AMOUNT_PATTERN = Regex("""^(?:\d+(?:\.\d*)?|\.\d+)$""")
 private val PLAIN_AMOUNT_PATTERN = Regex("""^\d*(?:\.\d*)?$""")
 
+/** True when [raw] is plain digits with an optional decimal point, so it can be grouped. */
+internal fun isPlainAmountInput(raw: String): Boolean = PLAIN_AMOUNT_PATTERN.matches(raw)
+
 /**
  * Cleans raw keyboard/paste input for amount fields: digits and at most one decimal point,
  * capped at 10 integer digits and 2 decimal places. Extra dots and non-numeric characters
@@ -67,11 +70,44 @@ fun sanitizeAmountInput(raw: String): String {
  * else is returned unchanged so malformed input stays visible with its error state.
  */
 fun formatAmountInput(raw: String): String {
-    if (raw.isEmpty() || !PLAIN_AMOUNT_PATTERN.matches(raw)) return raw
+    if (raw.isEmpty() || !isPlainAmountInput(raw)) return raw
     val dot = raw.indexOf('.')
     val integerPart = if (dot >= 0) raw.substring(0, dot) else raw
     val fractionPart = if (dot >= 0) raw.substring(dot) else ""
     return groupIndian(integerPart) + fractionPart
+}
+
+/**
+ * Maps a caret/selection boundary from [raw] into the result of [sanitizeAmountInput] on
+ * [raw]. Characters dropped by sanitisation (stray commas, extra dots or digits, etc.)
+ * do not move the caret past the characters that remain before it.
+ */
+fun mapSanitizedOffset(raw: String, offset: Int): Int {
+    var seenDot = false
+    var integerDigits = 0
+    var fractionDigits = 0
+    var kept = 0
+    val end = offset.coerceIn(0, raw.length)
+    for (i in 0 until end) {
+        when (val ch = raw[i]) {
+            in '0'..'9' -> if (!seenDot) {
+                if (integerDigits < MAX_AMOUNT_INTEGER_DIGITS) {
+                    integerDigits++
+                    kept++
+                }
+            } else {
+                if (fractionDigits < MAX_AMOUNT_DECIMALS) {
+                    fractionDigits++
+                    kept++
+                }
+            }
+            '.' -> if (!seenDot) {
+                seenDot = true
+                kept++
+            }
+        }
+    }
+    return kept
 }
 
 private fun groupIndian(digits: String): String {

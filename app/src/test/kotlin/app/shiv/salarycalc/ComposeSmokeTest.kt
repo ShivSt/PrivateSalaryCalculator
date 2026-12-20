@@ -2,6 +2,7 @@ package app.shiv.salarycalc
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import app.shiv.salarycalc.settings.SettingsStore
+import app.shiv.salarycalc.ui.formatAmountInput
 import app.shiv.salarycalc.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,6 +76,48 @@ class ComposeSmokeTest {
         composeRule.onNodeWithText("ANNUAL IN-HAND").assertExists()
         composeRule.onNodeWithText("Enter your annual CTC to see the full breakdown.")
             .assertDoesNotExist()
+    }
+
+    @Test
+    fun typingAmountDigitsOneByOne_keepsCaretAtEndAndShowsGrouping() {
+        val raw = "1234567"
+        val field = composeRule.onNode(
+            hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
+        )
+        for ((index, digit) in raw.withIndex()) {
+            field.performTextInput(digit.toString())
+            composeRule.waitForIdle()
+            val prefix = raw.substring(0, index + 1)
+            val config = field.fetchSemanticsNode().config
+            assertEquals(
+                formatAmountInput(prefix),
+                config.getOrNull(SemanticsProperties.EditableText)?.text
+            )
+            assertEquals(
+                "caret should stay at the end after ${prefix.length} digits",
+                TextRange(prefix.length),
+                config.getOrNull(SemanticsProperties.TextSelectionRange)
+            )
+        }
+    }
+
+    @Test
+    fun pastingGroupedAmount_sanitizesAndKeepsCaretAtEnd() {
+        val field = composeRule.onNode(
+            hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
+        )
+        field.performTextInput("12,34,567")
+        composeRule.waitForIdle()
+        val config = field.fetchSemanticsNode().config
+        assertEquals(
+            "12,34,567",
+            config.getOrNull(SemanticsProperties.EditableText)?.text
+        )
+        assertEquals(
+            "pasted commas should be dropped from the raw value before the caret",
+            TextRange(7),
+            config.getOrNull(SemanticsProperties.TextSelectionRange)
+        )
     }
 
     @Test
