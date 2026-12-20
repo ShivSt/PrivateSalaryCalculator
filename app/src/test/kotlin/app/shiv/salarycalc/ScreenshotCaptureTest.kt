@@ -84,4 +84,24 @@ class ScreenshotCaptureTest {
         composeRule.onNodeWithContentDescription("Open settings").performClick()
         capture("settings")
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xhdpi-night")
+    fun compareScreenDark() {
+        composeRule.onNodeWithText("Compare").performClick()
+        composeRule.waitForIdle()
+        val ctcFields = composeRule.onAllNodes(
+            hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
+        )
+        ctcFields[0].performScrollTo().performTextInput("1200000")
+        ctcFields[1].performScrollTo().performTextInput("1800000")
+        capture("compare-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xhdpi-night")
+    fun settingsScreenDark() {
+        composeRule.onNodeWithContentDescription("Open settings").performClick()
+        capture("settings-dark")
+    }
 }
