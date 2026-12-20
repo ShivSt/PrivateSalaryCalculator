@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,17 +43,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
+import app.shiv.salarycalc.ui.IndianAmountVisualTransformation
 import app.shiv.salarycalc.ui.amountToInputText
 import app.shiv.salarycalc.ui.capAmountInput
-import app.shiv.salarycalc.ui.formatAmountInput
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.isMalformedAmount
+import app.shiv.salarycalc.ui.mapSanitizedOffset
 import app.shiv.salarycalc.ui.toAmountOrNull
 
 /** Corner radius used across the app's cards — generous, Cashew-like. */
@@ -401,12 +405,35 @@ fun AmountField(
         }
     }
 
+    // Keep selection in the ungrouped text while the visual transformation adds commas.
+    // The local TextFieldValue preserves caret/selection between recompositions; if the
+    // parent changes `value` externally (reset, preset, clamp), move the caret to the end.
+    var fieldValue by remember {
+        mutableStateOf(TextFieldValue(value, TextRange(value.length)))
+    }
+    val displayValue = if (fieldValue.text == value) {
+        fieldValue
+    } else {
+        TextFieldValue(value, TextRange(value.length))
+    }
+
     OutlinedTextField(
-        value = formatAmountInput(value),
+        value = displayValue,
         onValueChange = { new ->
-            val capped = capAmountInput(new, maxValue)
+            val capped = capAmountInput(new.text, maxValue)
             maxWarning = capped.clamped
-            onValueChange(capped.text)
+            val nextText = capped.text
+            val nextSelection = if (capped.clamped) {
+                TextRange(nextText.length)
+            } else {
+                val start = mapSanitizedOffset(new.text, new.selection.start)
+                    .coerceIn(0, nextText.length)
+                val end = mapSanitizedOffset(new.text, new.selection.end)
+                    .coerceIn(0, nextText.length)
+                TextRange(start, end)
+            }
+            fieldValue = TextFieldValue(nextText, nextSelection)
+            if (nextText != value) onValueChange(nextText)
         },
         label = { Text(label) },
         prefix = { Text(resolvedPrefix) },
@@ -414,6 +441,7 @@ fun AmountField(
         isError = malformed || maxWarning,
         shape = TileShape,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        visualTransformation = IndianAmountVisualTransformation,
         supportingText = if (supportingMessage != null) {
             { Text(supportingMessage) }
         } else {
@@ -429,7 +457,8 @@ fun LabeledSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     description: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    switchModifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
@@ -449,6 +478,10 @@ fun LabeledSwitch(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = rememberHapticChange(onCheckedChange))
+        Switch(
+            checked = checked,
+            onCheckedChange = rememberHapticChange(onCheckedChange),
+            modifier = switchModifier
+        )
     }
 }

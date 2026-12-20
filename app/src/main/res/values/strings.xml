@@ -10,12 +10,22 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="tooltip_reset_inputs">Reset all calculator inputs</string>
+    <string name="tooltip_reset_salary_inputs">Clear the Salary tab inputs</string>
+    <string name="tooltip_reset_tax_inputs">Clear the Income Tax tab inputs</string>
+    <string name="reset_salary_inputs">Reset Salary inputs</string>
+    <string name="reset_tax_inputs">Reset Income Tax inputs</string>
     <string name="tooltip_settings">Open settings</string>
     <string name="tooltip_back">Back</string>
 
+    <!-- Launcher shortcuts (long-press the app icon) -->
+    <string name="shortcut_salary_long">Open Salary</string>
+    <string name="shortcut_tax_long">Open Income Tax</string>
+    <string name="shortcut_compare_long">Open Compare</string>
+
     <!-- Shared labels and values -->
     <string name="label_financial_year">Financial year</string>
+    <string name="label_reference_financial_year">Reference financial year</string>
+    <string name="fy_selector_content_description">Financial year, FY %1$s</string>
     <string name="label_tax_regime">Tax regime</string>
     <string name="label_age_group">Age group</string>
     <string name="regime_new">New Regime</string>
@@ -63,8 +73,8 @@
 
     <!-- Copy and share actions -->
     <string name="summary_copied_button">Copied to clipboard</string>
-    <string name="summary_copy_button">Copy summary</string>
-    <string name="summary_share_button">Share summary</string>
+    <string name="summary_copy_button">Copy</string>
+    <string name="summary_share_button">Share</string>
     <string name="summary_copied_note">Copied. Your figures leave the app only because you chose to copy them.</string>
     <string name="summary_privacy_note">Nothing is shared automatically — your figures leave the app only when you choose Copy or Share.</string>
     <string name="summary_clip_label">Salary estimate</string>
@@ -128,7 +138,7 @@
     <string name="salary_take_home_note_nps_excess">%1$s above the cap is taxable.</string>
     <string name="salary_take_home_note_pf80c">Employee PF of %1$s is counted toward 80C; 80C deduction applied: %2$s (capped at %3$s).</string>
     <string name="salary_take_home_note_80c">Section 80C deduction applied: %1$s (capped at %2$s).</string>
-    <string name="salary_share_estimate_title">Share estimate</string>
+    <string name="salary_share_estimate_title">Share estimate summary</string>
     <string name="salary_empty_prompt">Enter your annual CTC to see the full breakdown.</string>
     <string name="salary_regime_check_title">Regime check</string>
     <string name="salary_regime_selected">%1$s (selected)</string>
@@ -143,7 +153,7 @@
     <string name="salary_regime_note_new">Old-regime comparison uses the deductions currently entered. Switch to Old Regime to add or change them.</string>
 
     <!-- Income Tax tab -->
-    <string name="tax_fy_regime_title">Financial year &amp; regime</string>
+    <string name="tax_fy_regime_title">Tax regime</string>
     <string name="tax_income_details_title">Income details</string>
     <string name="tax_income_label">Annual income (gross salary)</string>
     <string name="tax_income_supporting">Total salary income before deductions</string>
@@ -229,10 +239,10 @@
     <string name="compare_memory_note">Both offers stay in memory only — nothing is saved to disk or backups.</string>
     <string name="compare_ctc_supporting">Total annual package for this offer</string>
     <string name="compare_deductions_subtitle_old">Old-regime deductions · tap to open</string>
-    <string name="compare_deductions_subtitle_new">New Regime · Old-regime deductions don\'t apply</string>
+    <string name="compare_deductions_subtitle_new">New Regime · employer NPS applies; other deductions hidden</string>
     <string name="compare_80c_supporting">PPF, ELSS, life insurance… Employee PF %1$s is added automatically; 80C total is capped at ₹1,50,000 (max entry %2$s)</string>
     <string name="compare_80d_label">Section 80D (max ₹25,000)</string>
-    <string name="compare_new_regime_note">No itemised deductions under the New Regime — only the standard deduction is applied automatically. Old-regime fields (80C, 80D, NPS 80CCD(1B), home-loan interest, HRA exemption) are hidden and not used in the calculation. Switch to Old Regime to enter them.</string>
+    <string name="compare_new_regime_note">Employer NPS 80CCD(2) above is deductible in both regimes. Other deductions (80C, 80D, NPS 80CCD(1B), home-loan interest, HRA exemption) don\'t apply under the New Regime and are hidden; switch to Old Regime to enter them.</string>
     <string name="compare_tile_a_monthly">OFFER A MONTHLY</string>
     <string name="compare_tile_b_monthly">OFFER B MONTHLY</string>
     <string name="compare_verdict_b_more">Offer B leaves %1$s more per year (%2$s/month) in hand than Offer A.</string>
@@ -245,17 +255,26 @@
     <string name="compare_row_monthly_diff">Monthly in-hand difference (B - A)</string>
     <string name="compare_row_annual_diff">Annual in-hand difference (B - A)</string>
     <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
-    <string name="compare_note" formatted="false">Uses the same financial year, PF settings and ₹2,400/year professional tax as the main calculator; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
+    <string name="compare_note">Uses the financial year from the top bar and the PF cap, gratuity, professional-tax, PF-in-80C and age-band settings from the Salary tab; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
+
+    <!-- Compare tab assumptions (#103, #105) -->
+    <string name="compare_assumptions_title">Assumptions</string>
+    <string name="compare_assumptions_subtitle">Referenced from the top bar and Salary tab · tap to view</string>
+    <string name="compare_assumptions_note">The financial year comes from the top bar; the other settings come from the Salary tab and apply to both offers. Change them there; Compare has no separate controls.</string>
+    <string name="value_on">On</string>
+    <string name="value_off">Off</string>
+    <string name="compare_share_summary_title">Share comparison</string>
 
     <!-- Settings screen -->
     <string name="about_appearance_title">Appearance</string>
-    <string name="about_appearance_subtitle">Theme, dynamic color and screenshot blocking</string>
+    <string name="about_appearance_subtitle">Theme, colors, haptics and screenshot blocking</string>
     <string name="about_theme">Theme</string>
     <string name="about_dynamic_color">Material You dynamic color</string>
-    <string name="about_dynamic_color_desc">Use wallpaper-based colors (Android 12+). Off by default.</string>
+    <string name="about_dynamic_color_desc">Use wallpaper-based colors (Android 12+).</string>
+    <string name="about_haptic_feedback">Haptic feedback</string>
+    <string name="about_haptic_feedback_desc">Vibrate on button and option taps</string>
     <string name="about_block_screenshots">Block screenshots</string>
-    <string name="about_block_screenshots_desc">Blocks screenshots and screen recording of this app. Off by default.</string>
-    <string name="about_screenshot_note">When Block screenshots is on, the app-switcher preview is blanked as well. When it is off, in-app screenshots stay allowed; on Android 13+ the app-switcher preview still hides your salary figures.</string>
+    <string name="about_block_screenshots_desc">Blocks screenshots and screen recording of this app.</string>
     <string name="tax_reference_title">Tax rates &amp; deductions</string>
     <string name="tax_reference_subtitle">View slabs, rebates and deduction limits</string>
     <string name="tax_ref_sub_income_slabs">Income tax slabs</string>
@@ -286,7 +305,7 @@
     <string name="privacy_point_no_ads">No ads and no ad SDKs</string>
     <string name="privacy_point_no_analytics">No analytics, telemetry or crash trackers</string>
     <string name="privacy_point_no_accounts">No accounts and no sign-in</string>
-    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance and privacy preferences (theme, dynamic color, block screenshots) are</string>
+    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance, haptic and privacy preferences (theme, dynamic color, haptic feedback, block screenshots) are saved</string>
     <string name="privacy_point_memory_only">Offer-comparison profiles and HRA/80C helper entries stay in memory only, like the main calculator</string>
     <string name="privacy_point_copy_share">Copy and Share happen only when you tap those buttons — nothing is sent automatically</string>
     <string name="privacy_point_previews">App-switcher previews hide your figures; screenshots stay allowed unless you turn on Block screenshots</string>
@@ -295,7 +314,14 @@
     <string name="privacy_point_deps">Open, auditable dependencies (AndroidX + Jetpack Compose only)</string>
     <string name="about_features_title">What it does</string>
     <string name="about_features_subtitle">What this app can do</string>
-    <string name="about_features_body">• Break your CTC into Basic, HRA, allowances, PF, gratuity and employer NPS\n• Switch the breakdown between annual and monthly figures\n• Estimate monthly and annual take-home pay\n• Compare the New vs Old tax regime\n• Choose the financial year (FY 2025-26, 2026-27)\n• Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA\n• Work out your HRA exemption and track your 80C investments\n• Compare two job offers side by side (kept in memory only)</string>
+    <string name="feature_point_ctc_breakdown">Break your CTC into Basic, HRA, allowances, PF, gratuity and employer NPS</string>
+    <string name="feature_point_annual_monthly">Switch the breakdown between annual and monthly figures</string>
+    <string name="feature_point_take_home">Estimate monthly and annual take-home pay</string>
+    <string name="feature_point_regime_compare">Compare the New vs Old tax regime</string>
+    <string name="feature_point_financial_year">Choose the financial year (FY 2025-26, 2026-27)</string>
+    <string name="feature_point_deductions">Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA</string>
+    <string name="feature_point_hra_80c_helpers">Work out your HRA exemption and track your 80C investments</string>
+    <string name="feature_point_offer_compare">Compare two job offers side by side (kept in memory only)</string>
     <string name="about_disclaimer_title">Disclaimer</string>
     <string name="about_disclaimer_subtitle">Estimator only — not financial or tax advice</string>
     <string name="about_disclaimer_body">This is an estimator to help you understand your salary and taxes. Actual figures depend on your employer\'s structure and your full tax situation. It is not financial or tax advice. For filing, consult a qualified professional or the Income Tax Department\'s official utility.</string>
@@ -326,5 +352,19 @@
     <string name="summary_total_tax_annual">Total tax (annual): %1$s</string>
     <string name="summary_per_month">Per month: %1$s</string>
     <string name="summary_effective_rate_gross">Effective rate on gross: %1$s%%</string>
+    <string name="summary_compare_title">Offer comparison — FY %1$s</string>
+    <string name="summary_compare_basic_percent">Basic salary: %1$s%% of CTC</string>
+    <string name="summary_compare_regime">Tax regime: %1$s</string>
+    <string name="summary_compare_city">City: %1$s</string>
+    <string name="summary_compare_metro">Metro</string>
+    <string name="summary_compare_non_metro">Non-metro</string>
+    <string name="summary_compare_employer_nps">Employer NPS 80CCD(2): %1$s</string>
+    <string name="summary_compare_section_80c">Section 80C: %1$s</string>
+    <string name="summary_compare_section_80d">Section 80D: %1$s</string>
+    <string name="summary_compare_nps_80ccd1b">NPS 80CCD(1B): %1$s</string>
+    <string name="summary_compare_home_loan">Home loan interest: %1$s</string>
+    <string name="summary_compare_hra">HRA exemption: %1$s</string>
+    <string name="summary_compare_other_deductions">Other deductions: %1$s</string>
+    <string name="summary_compare_income_tax">Income tax (annual): %1$s</string>
     <string name="summary_disclaimer">Estimate only — not tax advice.</string>
 </resources>

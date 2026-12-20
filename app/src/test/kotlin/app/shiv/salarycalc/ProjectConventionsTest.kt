@@ -14,6 +14,20 @@ class ProjectConventionsTest {
         return candidates.firstOrNull { it.exists() } ?: candidates.last()
     }
 
+    /**
+     * README plus every Markdown page in docs/. Documentation checks read the whole set
+     * so a section can move between pages without breaking a convention test.
+     */
+    private fun docCorpus(): String {
+        val docsDir = listOf(File("../docs"), File("docs")).first { it.isDirectory }
+        return buildString {
+            append(repoFile("README.md").readText()).append('\n')
+            docsDir.listFiles { f -> f.isFile && f.extension == "md" }
+                ?.sortedBy { it.name }
+                ?.forEach { append(it.readText()).append('\n') }
+        }
+    }
+
     @Test
     fun androidIdentifier_usesAppShivNamespaceAndKotlinSourceRoots() {
         val gradle = repoFile("app/build.gradle.kts").readText()
@@ -134,11 +148,23 @@ class ProjectConventionsTest {
     }
 
     @Test
-    fun topBar_usesCollapsingLargeBannerForEveryDestination() {
+    fun topBar_usesContinuousCollapsingBannerForEveryDestination() {
         val main = repoFile(
             "app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt"
         ).readText()
-        assertTrue("top bar should use the large Material 3 banner", main.contains("LargeTopAppBar("))
+        assertFalse(
+            "the Material large app bar swaps layouts instead of scaling continuously",
+            main.contains("LargeTopAppBar(")
+        )
+        assertFalse(
+            "the top bar must sit on the normal background, not a primary-colored frame",
+            main.contains("containerColor = MaterialTheme.colorScheme.primary")
+        )
+        assertTrue("top bar should use the custom collapsing header", main.contains("CollapsingTitleTopBar("))
+        assertTrue(
+            "expanded title should start at 2x the compact title size",
+            main.contains("EXPANDED_TITLE_SCALE = 2f")
+        )
         assertTrue(
             "banner should collapse smoothly and re-expand at the top",
             main.contains("exitUntilCollapsedScrollBehavior")
@@ -154,6 +180,50 @@ class ProjectConventionsTest {
             "each tab and Settings should keep its own banner scroll state",
             4,
             behaviorCalls
+        )
+    }
+
+    @Test
+    fun settings_featuresRenderAsIndependentBulletRows() {
+        val settings = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SettingsScreen.kt"
+        ).readText()
+        assertFalse(
+            "What it does should not use the old single text blob",
+            settings.contains("about_features_body")
+        )
+        assertTrue(settings.contains("BulletPoint(stringResource(R.string.feature_point_"))
+
+        val strings = repoFile("app/src/main/res/values/strings.xml").readText()
+        val featureKeys = Regex("""name="(feature_point_[a-z0-9_]+)"""").findAll(strings)
+            .map { it.groupValues[1] }
+            .toList()
+        assertEquals(
+            "every feature should have its own string resource",
+            8,
+            featureKeys.size
+        )
+        assertFalse("feature strings should not contain literal bullet characters", strings.contains("•"))
+        assertFalse("feature strings should not rely on embedded newlines", strings.contains("\\n"))
+    }
+
+    @Test
+    fun settings_opensAndClosesWithHorizontalSlideTransition() {
+        val main = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt"
+        ).readText()
+        assertTrue("Settings should be animated", main.contains("AnimatedVisibility("))
+        assertTrue(
+            "Settings should slide in from the right",
+            main.contains("slideInHorizontally(")
+        )
+        assertTrue(
+            "Settings should slide out to the right",
+            main.contains("slideOutHorizontally(")
+        )
+        assertTrue(
+            "Settings content should be keyed separately so state survives the transition",
+            main.contains("SaveableStateProvider(\"settings\")")
         )
     }
 
@@ -369,7 +439,7 @@ class ProjectConventionsTest {
 
     @Test
     fun readme_documentsBetaIntegrationBranchModel() {
-        val readme = repoFile("README.md").readText()
+        val readme = docCorpus()
         assertTrue(readme.contains("## Branch model"))
         assertTrue(readme.contains("Feature and fix PRs target `beta`"))
         assertTrue(readme.contains("`main` is release-only"))
@@ -378,16 +448,37 @@ class ProjectConventionsTest {
 
     @Test
     fun readmeAndReleaseDocs_coverCiBadgesApkDownloadAndBranchProtection() {
-        val readme = repoFile("README.md").readText()
+        val readme = docCorpus()
         assertTrue(
             "README should show the Android CI workflow badge",
             readme.contains("actions/workflows/android.yml/badge.svg")
         )
         assertTrue(
-            "README should show the Android Release workflow badge",
-            readme.contains("actions/workflows/release.yml/badge.svg")
+            "README should show the release version badge",
+            readme.contains("img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator")
         )
-        assertTrue(readme.contains("### Continuous integration"))
+        assertTrue(
+            "README should offer Obtainium for one-tap installs and updates",
+            readme.contains(
+                "apps.obtainium.imranr.dev/redirect?r=obtainium://add/" +
+                    "https://github.com/ShivSt/PrivateSalaryCalculator"
+            )
+        )
+        assertTrue(
+            "README download badges should be the hosted PNG button images",
+            readme.contains("docs/get-it-on-github.png") &&
+                readme.contains("docs/get-it-on-obtainium.png")
+        )
+        assertTrue(
+            "download badges should sit below the status chips",
+            readme.indexOf("github/v/release") < readme.indexOf("docs/get-it-on-github.png")
+        )
+        assertTrue(
+            "download badge assets should exist",
+            repoFile("docs/get-it-on-github.png").exists() &&
+                repoFile("docs/get-it-on-obtainium.png").exists()
+        )
+        assertTrue(readme.contains("## Continuous integration"))
         assertTrue(readme.contains("JDK 17"))
         assertTrue(readme.contains("Gradle wrapper"))
         assertTrue(readme.contains("./gradlew testDebugUnitTest"))
@@ -400,7 +491,7 @@ class ProjectConventionsTest {
         assertTrue(readme.contains("releases/latest"))
         assertTrue(readme.contains("PrivateSalaryCalc.apk"))
         assertTrue(readme.contains("release-android"))
-        assertTrue(readme.contains("docs/RELEASING.md#release-signing"))
+        assertTrue(readme.contains("#release-signing"))
         assertFalse(readme.contains("app-release.apk"))
         assertFalse(readme.contains("app-debug.apk"))
 
@@ -566,5 +657,75 @@ class ProjectConventionsTest {
             "workflow should document the fork-PR limitation",
             workflow.contains("fork", ignoreCase = true)
         )
+    }
+
+    @Test
+    fun financialYearSelector_livesInTopBar_andEachTabKeepsItsOwnReset() {
+        val main = repoFile("app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt").readText()
+        assertTrue(main.contains("CompactDropdownSelector("))
+        assertTrue(main.contains("calculatorState.fy"))
+        assertFalse("Reset should no longer sit in the top bar", main.contains("RestartAlt"))
+        assertFalse(main.contains("calculatorState.reset()"))
+
+        val salary = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SalaryScreen.kt"
+        ).readText()
+        val tax = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/TaxScreen.kt"
+        ).readText()
+        assertFalse(
+            "Salary tab should not duplicate the top-bar FY picker",
+            salary.contains("FinancialYear.entries")
+        )
+        assertFalse(
+            "Income Tax tab should not duplicate the top-bar FY picker",
+            tax.contains("FinancialYear.entries")
+        )
+        assertTrue(salary.contains("state.resetSalaryInputs()"))
+        assertTrue(salary.contains("R.string.reset_salary_inputs"))
+        assertTrue(tax.contains("state.resetTaxInputs()"))
+        assertTrue(tax.contains("R.string.reset_tax_inputs"))
+
+        val settings = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SettingsScreen.kt"
+        ).readText()
+        assertTrue(
+            "Settings should keep its independent reference year",
+            settings.contains("R.string.label_reference_financial_year")
+        )
+
+        val summaryActions = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/components/SummaryActions.kt"
+        ).readText()
+        assertTrue(
+            "Copy and Share should share one row",
+            summaryActions.contains("Row(") &&
+                summaryActions.contains("OutlinedButton(") &&
+                summaryActions.contains("Button(")
+        )
+    }
+
+    @Test
+    fun readmeScreenshots_areCommittedPngs() {
+        val readme = repoFile("README.md").readText()
+        val pngMagic = listOf(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        for (name in listOf(
+            "screenshot-salary",
+            "screenshot-tax",
+            "screenshot-compare",
+            "screenshot-settings",
+            "screenshot-compare-dark",
+            "screenshot-settings-dark"
+        )) {
+            val path = "docs/$name.png"
+            assertTrue("README should show $path", readme.contains(path))
+            val file = repoFile(path)
+            assertTrue("missing $path", file.exists())
+            assertEquals(
+                "$path should be a PNG",
+                pngMagic,
+                file.readBytes().take(8).map { it.toInt() and 0xFF }
+            )
+        }
     }
 }

@@ -1,0 +1,37 @@
+name: Request a feature
+description: Suggest an idea or improvement
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Check the [features reference](https://github.com/ShivSt/PrivateSalaryCalculator/blob/beta/docs/FEATURES.md) first in case it already exists.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the use case or the gap you hit.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should the app do differently?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy impact
+      description: The app declares no permissions and never stores salary, tax or offer figures.
+      options:
+        - label: This can be built without new permissions, network access or storing figures
+        - label: This would need a permission, network access or stored figures (explain above)

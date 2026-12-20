@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static launcher shortcuts (#107): long-pressing the app icon offers Salary,
+  Income Tax and Compare and opens the app directly on that tab. The tab index
+  extra is read by MainActivity.requestedTabIndex(). Nothing is stored, no
+  permission is needed and no background work runs.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <shortcut
+      android:enabled="true"
+      android:icon="@drawable/ic_shortcut_salary"
+      android:shortcutId="salary"
+      android:shortcutLongLabel="@string/shortcut_salary_long"
+      android:shortcutShortLabel="@string/tab_salary">
+    <intent
+        android:action="app.shiv.salarycalc.action.OPEN_TAB"
+        android:targetClass="app.shiv.salarycalc.MainActivity"
+        android:targetPackage="app.shiv.salarycalc">
+      <extra
+          android:name="app.shiv.salarycalc.extra.TAB_INDEX"
+          android:value="0" />
+    </intent>
+  </shortcut>
+
+  <shortcut
+      android:enabled="true"
+      android:icon="@drawable/ic_shortcut_tax"
+      android:shortcutId="tax"
+      android:shortcutLongLabel="@string/shortcut_tax_long"
+      android:shortcutShortLabel="@string/tab_tax">
+    <intent
+        android:action="app.shiv.salarycalc.action.OPEN_TAB"
+        android:targetClass="app.shiv.salarycalc.MainActivity"
+        android:targetPackage="app.shiv.salarycalc">
+      <extra
+          android:name="app.shiv.salarycalc.extra.TAB_INDEX"
+          android:value="1" />
+    </intent>
+  </shortcut>
+
+  <shortcut
+      android:enabled="true"
+      android:icon="@drawable/ic_shortcut_compare"
+      android:shortcutId="compare"
+      android:shortcutLongLabel="@string/shortcut_compare_long"
+      android:shortcutShortLabel="@string/tab_compare">
+    <intent
+        android:action="app.shiv.salarycalc.action.OPEN_TAB"
+        android:targetClass="app.shiv.salarycalc.MainActivity"
+        android:targetPackage="app.shiv.salarycalc">
+      <extra
+          android:name="app.shiv.salarycalc.extra.TAB_INDEX"
+          android:value="2" />
+    </intent>
+  </shortcut>
+
+</shortcuts>

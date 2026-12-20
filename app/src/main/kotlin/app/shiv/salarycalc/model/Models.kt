@@ -77,6 +77,20 @@ data class SalaryInputs(
     val deductions: TaxDeductions = TaxDeductions()
 )
 
+/**
+ * Settings shared by every tab (Salary, Income Tax and Compare): financial year, PF
+ * assumptions, professional tax, age band and whether employee PF counts toward 80C.
+ * Compare inherits these instead of keeping its own copies (#103, #105).
+ */
+data class SalaryAssumptions(
+    val financialYear: FinancialYear = FinancialYear.latest,
+    val pfCappedAt15k: Boolean = false,
+    val includeGratuity: Boolean = false,
+    val professionalTaxAnnual: Double = 2400.0,
+    val ageBand: AgeBand = AgeBand.BELOW_60,
+    val includeEmployeePfIn80C: Boolean = true
+)
+
 /** Full salary breakup + take-home. */
 data class SalaryResult(
     val annualCtc: Double,
