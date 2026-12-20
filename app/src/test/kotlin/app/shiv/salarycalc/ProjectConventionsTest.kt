@@ -148,11 +148,23 @@ class ProjectConventionsTest {
     }
 
     @Test
-    fun topBar_usesCollapsingLargeBannerForEveryDestination() {
+    fun topBar_usesContinuousCollapsingBannerForEveryDestination() {
         val main = repoFile(
             "app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt"
         ).readText()
-        assertTrue("top bar should use the large Material 3 banner", main.contains("LargeTopAppBar("))
+        assertFalse(
+            "the Material large app bar swaps layouts instead of scaling continuously",
+            main.contains("LargeTopAppBar(")
+        )
+        assertFalse(
+            "the top bar must sit on the normal background, not a primary-colored frame",
+            main.contains("containerColor = MaterialTheme.colorScheme.primary")
+        )
+        assertTrue("top bar should use the custom collapsing header", main.contains("CollapsingTitleTopBar("))
+        assertTrue(
+            "expanded title should start at 2x the compact title size",
+            main.contains("EXPANDED_TITLE_SCALE = 2f")
+        )
         assertTrue(
             "banner should collapse smoothly and re-expand at the top",
             main.contains("exitUntilCollapsedScrollBehavior")
