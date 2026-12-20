@@ -132,6 +132,8 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
     val max80CCD1B = InputLimits.section80CCD1BCap(fy)
     val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
     val maxHra = if (salaryHra > 0.0) salaryHra else InputLimits.MAX_ANNUAL_AMOUNT
+    val maxEmployerNps = InputLimits.employerNpsCap(basic, state.regime, fy)
+    val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
 
     SectionCard(title = title) {
         AmountField(
@@ -178,8 +180,20 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
                 else R.string.compare_deductions_subtitle_new
             )
         ) {
+            AmountField(
+                label = stringResource(R.string.salary_employer_nps_label),
+                value = state.employerNps,
+                onValueChange = { state.employerNps = it },
+                supporting = stringResource(
+                    R.string.salary_employer_nps_supporting,
+                    employerNpsRatePercent,
+                    formatInr(maxEmployerNps)
+                ),
+                maxValue = maxEmployerNps
+            )
             AnimatedVisibility(visible = state.regime == Regime.OLD) {
                 Column {
+                    Spacer(Modifier.height(8.dp))
                     AmountField(
                         label = stringResource(R.string.label_80c_excluding_pf),
                         value = state.d80c,

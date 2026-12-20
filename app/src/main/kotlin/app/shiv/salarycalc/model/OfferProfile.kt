@@ -10,6 +10,7 @@ data class OfferProfile(
     val basicPercentOfCtc: Double = 0.50,
     val regime: Regime = Regime.NEW,
     val metro: Boolean = true,
+    val employerNps80CCD2: Double = 0.0,
     val deductions: TaxDeductions = TaxDeductions()
 ) {
     fun toSalaryInputs(): SalaryInputs = SalaryInputs(
@@ -17,8 +18,12 @@ data class OfferProfile(
         basicPercentOfCtc = basicPercentOfCtc,
         metro = metro,
         regime = regime,
+        // Employer NPS 80CCD(2) is part of CTC and deductible in both regimes, so it must
+        // flow through SalaryInputs.employerNps80CCD2 (SalaryCalculator overrides
+        // TaxDeductions.nps80CCD2 from this value).
+        employerNps80CCD2 = employerNps80CCD2,
         // Old-regime-only deductions are stripped so stale hidden values can never
-        // affect a New-regime comparison. Employer NPS 80CCD(2) still applies.
+        // affect a New-regime comparison.
         deductions = if (regime == Regime.OLD) deductions else deductions.copy(
             section80C = 0.0,
             section80D = 0.0,

@@ -229,10 +229,10 @@
     <string name="compare_memory_note">Both offers stay in memory only — nothing is saved to disk or backups.</string>
     <string name="compare_ctc_supporting">Total annual package for this offer</string>
     <string name="compare_deductions_subtitle_old">Old-regime deductions · tap to open</string>
-    <string name="compare_deductions_subtitle_new">New Regime · Old-regime deductions don\'t apply</string>
+    <string name="compare_deductions_subtitle_new">New Regime · employer NPS applies; other deductions hidden</string>
     <string name="compare_80c_supporting">PPF, ELSS, life insurance… Employee PF %1$s is added automatically; 80C total is capped at ₹1,50,000 (max entry %2$s)</string>
     <string name="compare_80d_label">Section 80D (max ₹25,000)</string>
-    <string name="compare_new_regime_note">No itemised deductions under the New Regime — only the standard deduction is applied automatically. Old-regime fields (80C, 80D, NPS 80CCD(1B), home-loan interest, HRA exemption) are hidden and not used in the calculation. Switch to Old Regime to enter them.</string>
+    <string name="compare_new_regime_note">Employer NPS 80CCD(2) above is deductible in both regimes. Other deductions (80C, 80D, NPS 80CCD(1B), home-loan interest, HRA exemption) don\'t apply under the New Regime and are hidden; switch to Old Regime to enter them.</string>
     <string name="compare_tile_a_monthly">OFFER A MONTHLY</string>
     <string name="compare_tile_b_monthly">OFFER B MONTHLY</string>
     <string name="compare_verdict_b_more">Offer B leaves %1$s more per year (%2$s/month) in hand than Offer A.</string>

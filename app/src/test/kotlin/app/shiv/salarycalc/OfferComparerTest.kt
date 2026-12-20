@@ -9,6 +9,7 @@ import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxDeductions
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
+import app.shiv.salarycalc.ui.state.OfferProfileState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -169,6 +170,42 @@ class OfferComparerTest {
     }
 
     @Test
+    fun compare_employerNps_matchesSalaryTabUnderBothRegimesAndCaps() {
+        for (regime in Regime.entries) {
+            for (nps in listOf("0", "50000", "250000")) {
+                val label = "regime=$regime nps=$nps"
+                val offerState = OfferProfileState(
+                    ctc = "2000000",
+                    basicPercent = 50f,
+                    regime = regime,
+                    employerNps = nps
+                )
+                val compared = OfferComparer.evaluate(offerState.toOfferProfile()).result
+                val salaryState = CalculatorState(
+                    ctc = "2000000",
+                    basicPercent = 50f,
+                    regime = regime,
+                    employerNps = nps
+                )
+                val salaryTab = SalaryCalculator.calculate(
+                    CalculatorProjections.salaryInputs(salaryState)
+                )
+
+                assertEquals("$label employerNps", salaryTab.employerNps, compared.employerNps, eps)
+                assertEquals(
+                    "$label npsApplied",
+                    salaryTab.nps80CCD2Applied,
+                    compared.nps80CCD2Applied,
+                    eps
+                )
+                assertEquals("$label incomeTax", salaryTab.incomeTax, compared.incomeTax, eps)
+                assertEquals("$label annualInHand", salaryTab.annualInHand, compared.annualInHand, eps)
+                assertEquals("$label monthlyInHand", salaryTab.monthlyInHand, compared.monthlyInHand, eps)
+            }
+        }
+    }
+
+    @Test
     fun compareScreen_keepsDeductionsCardVisible_hidingOldOnlyFieldsOnNewRegime() {
         val file = listOf(
             File("../app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
@@ -193,7 +230,7 @@ class OfferComparerTest {
         val strings = resources.readText()
         assertTrue(
             strings.contains(
-                "name=\"compare_new_regime_note\">No itemised deductions under the New Regime"
+                "name=\"compare_new_regime_note\">Employer NPS 80CCD(2) above is deductible"
             )
         )
         assertTrue(
