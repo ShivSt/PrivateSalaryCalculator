@@ -1,5 +1,6 @@
 package app.shiv.salarycalc
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -47,6 +48,7 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -82,11 +84,20 @@ class MainActivity : ComponentActivity() {
     private var blockScreenshots = false
     private var inBackground = false
 
+    // Tab requested by a launcher shortcut; the UI opens it and clears it again.
+    private var requestedTab by mutableStateOf<Int?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = SettingsStore(this)
         blockScreenshots = store.blockScreenshots
+
+        // Only a fresh launch should jump to a shortcut tab. After a configuration
+        // change or process restore, rememberSaveable keeps the tab the user was on.
+        if (savedInstanceState == null) {
+            requestedTab = intent.requestedTabIndex()
+        }
 
         // Android 13+: keep salary/tax figures out of the app-switcher preview without
         // blocking deliberate in-app screenshots (issue #46).
@@ -109,6 +120,8 @@ class MainActivity : ComponentActivity() {
                 SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
                     Surface(color = MaterialTheme.colorScheme.background) {
                         AppScaffold(
+                            requestedTab = requestedTab,
+                            onRequestedTabHandled = { requestedTab = null },
                             themeMode = themeMode,
                             onThemeChange = {
                                 themeMode = it
@@ -144,6 +157,14 @@ class MainActivity : ComponentActivity() {
         applyScreenshotFlags()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // The activity is reused (singleTop), so a shortcut tapped while the app is
+        // already running arrives here instead of in onCreate.
+        setIntent(intent)
+        requestedTab = intent.requestedTabIndex()
+    }
+
     override fun onPause() {
         // Android 12 and below have no "hide in Recents only" API, so fall back to
         // FLAG_SECURE while the app is in the background. It is cleared in onResume
@@ -168,9 +189,30 @@ class MainActivity : ComponentActivity() {
 
 private data class Tab(@StringRes val titleRes: Int, val icon: ImageVector)
 
+/** Launcher-shortcut intent contract, shared with `res/xml/shortcuts.xml` (#107). */
+private const val ACTION_OPEN_TAB = "app.shiv.salarycalc.action.OPEN_TAB"
+private const val EXTRA_TAB_INDEX = "app.shiv.salarycalc.extra.TAB_INDEX"
+
+/**
+ * Tab requested by a launcher shortcut (0 Salary, 1 Income Tax, 2 Compare), or null
+ * for a normal launch. The shortcut XML sends the index as an extra, and Android may
+ * deliver it as an int or a string, so both are accepted.
+ */
+private fun Intent.requestedTabIndex(): Int? {
+    if (action != ACTION_OPEN_TAB) return null
+    val index = when (val value = extras?.get(EXTRA_TAB_INDEX)) {
+        is Int -> value
+        is String -> value.toIntOrNull()
+        else -> null
+    }
+    return index?.takeIf { it in 0..2 }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppScaffold(
+    requestedTab: Int?,
+    onRequestedTabHandled: () -> Unit,
     themeMode: ThemeMode,
     onThemeChange: (ThemeMode) -> Unit,
     dynamicColor: Boolean,
@@ -187,8 +229,17 @@ private fun AppScaffold(
             Tab(R.string.tab_compare, Icons.Filled.CompareArrows)
         )
     }
-    var selected by rememberSaveable { mutableIntStateOf(0) }
+    var selected by rememberSaveable { mutableIntStateOf(requestedTab ?: 0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+
+    // A shortcut opens its tab on cold start and again whenever one is tapped while
+    // the app is already running (onNewIntent). It also closes Settings.
+    LaunchedEffect(requestedTab) {
+        val tab = requestedTab ?: return@LaunchedEffect
+        selected = tab
+        showSettings = false
+        onRequestedTabHandled()
+    }
     // In-memory only (saved-instance-state at most): shared inputs for both calculator tabs.
     val calculatorState = rememberCalculatorState()
     // Keeps each tab's rememberSaveable UI state (scroll position, expanded cards) per tab.
