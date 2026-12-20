@@ -153,7 +153,7 @@
     <string name="salary_regime_note_new">Old-regime comparison uses the deductions currently entered. Switch to Old Regime to add or change them.</string>
 
     <!-- Income Tax tab -->
-    <string name="tax_fy_regime_title">Financial year &amp; regime</string>
+    <string name="tax_fy_regime_title">Tax regime</string>
     <string name="tax_income_details_title">Income details</string>
     <string name="tax_income_label">Annual income (gross salary)</string>
     <string name="tax_income_supporting">Total salary income before deductions</string>
