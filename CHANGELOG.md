@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Launcher shortcuts for the Salary, Income Tax and Compare tabs (#107): long-pressing
   the app icon jumps straight to a tab on cold and warm starts. Static shortcuts only —
   no new permissions, no stored data and no background work.
+- Contributor onboarding: `CONTRIBUTING.md` (branch model, privacy guardrails, changelog
+  rule and good first issues), `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), a pull
+  request template and issue forms for feature requests and bug reports.
 
 ### Changed
 - README is now a short landing page with a documentation index; detailed content lives
