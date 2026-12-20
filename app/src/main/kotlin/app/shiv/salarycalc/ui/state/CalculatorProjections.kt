@@ -4,6 +4,7 @@ import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.logic.TaxCalculator
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.SalaryInputs
 import app.shiv.salarycalc.model.TaxDeductions
 import app.shiv.salarycalc.model.TaxResult
@@ -55,38 +56,54 @@ object CalculatorProjections {
         state.proTax.toAmount().coerceAtMost(InputLimits.PROFESSIONAL_TAX_MAX)
 
     /**
+     * Settings shared with the Compare tab (#103, #105): the same values the Salary and
+     * Income Tax tabs use, so Compare can never drift into its own defaults.
+     */
+    fun salaryAssumptions(state: CalculatorState): SalaryAssumptions = SalaryAssumptions(
+        financialYear = state.fy,
+        pfCappedAt15k = state.pfCapped,
+        includeGratuity = state.gratuity,
+        professionalTaxAnnual = professionalTaxInput(state),
+        ageBand = state.ageBand,
+        includeEmployeePfIn80C = state.pfIn80c
+    )
+
+    /**
      * HRA exemption cannot exceed actual HRA received. Once the Salary-tab CTC is known
      * that HRA is the cap; before then a generous ceiling keeps standalone entry possible.
      */
     fun hraExemptionInputCap(state: CalculatorState): Double =
         salaryHra(state).takeIf { it > 0.0 } ?: InputLimits.MAX_ANNUAL_AMOUNT
 
-    fun salaryInputs(state: CalculatorState): SalaryInputs = SalaryInputs(
-        annualCtc = salaryCtc(state),
-        basicPercentOfCtc = state.basicPercent / 100.0,
-        metro = state.metro,
-        pfCappedAt15k = state.pfCapped,
-        includeGratuity = state.gratuity,
-        professionalTaxAnnual = professionalTaxInput(state),
-        employerNps80CCD2 = state.employerNps.toAmount()
-            .coerceAtMost(salaryEmployerNpsCap(state)),
-        financialYear = state.fy,
-        regime = state.regime,
-        ageBand = state.ageBand,
-        includeEmployeePfIn80C = state.pfIn80c,
-        deductions = TaxDeductions(
-            section80C = state.d80c.toAmount().coerceAtMost(section80CInputCap(state)),
-            section80D = state.d80d.toAmount()
-                .coerceAtMost(InputLimits.section80DCap(state.ageBand, state.fy)),
-            nps80CCD1B = state.dNps1b.toAmount()
-                .coerceAtMost(InputLimits.section80CCD1BCap(state.fy)),
-            homeLoanInterest = state.dHome.toAmount()
-                .coerceAtMost(InputLimits.homeLoanInterestCap(state.fy)),
-            hraExemption = state.dHra.toAmount().coerceAtMost(hraExemptionInputCap(state)),
-            otherDeductions = state.dOther.toAmount()
-                .coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
+    fun salaryInputs(state: CalculatorState): SalaryInputs {
+        val assumptions = salaryAssumptions(state)
+        return SalaryInputs(
+            annualCtc = salaryCtc(state),
+            basicPercentOfCtc = state.basicPercent / 100.0,
+            metro = state.metro,
+            pfCappedAt15k = assumptions.pfCappedAt15k,
+            includeGratuity = assumptions.includeGratuity,
+            professionalTaxAnnual = assumptions.professionalTaxAnnual,
+            employerNps80CCD2 = state.employerNps.toAmount()
+                .coerceAtMost(salaryEmployerNpsCap(state)),
+            financialYear = assumptions.financialYear,
+            regime = state.regime,
+            ageBand = assumptions.ageBand,
+            includeEmployeePfIn80C = assumptions.includeEmployeePfIn80C,
+            deductions = TaxDeductions(
+                section80C = state.d80c.toAmount().coerceAtMost(section80CInputCap(state)),
+                section80D = state.d80d.toAmount()
+                    .coerceAtMost(InputLimits.section80DCap(state.ageBand, state.fy)),
+                nps80CCD1B = state.dNps1b.toAmount()
+                    .coerceAtMost(InputLimits.section80CCD1BCap(state.fy)),
+                homeLoanInterest = state.dHome.toAmount()
+                    .coerceAtMost(InputLimits.homeLoanInterestCap(state.fy)),
+                hraExemption = state.dHra.toAmount().coerceAtMost(hraExemptionInputCap(state)),
+                otherDeductions = state.dOther.toAmount()
+                    .coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
+            )
         )
-    )
+    }
 
     fun taxDeductions(
         state: CalculatorState,

@@ -63,6 +63,10 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
   preserved in memory but never passed to the calculation.
 - Side-by-side **monthly and annual in-hand** and **income tax**, with the yearly/monthly
   take-home difference and tax difference (B − A).
+- Evaluated with the same **financial year, PF cap, gratuity, professional tax,
+  PF-in-80C and age band** as the Salary tab, listed in a collapsible **Assumptions**
+  card. Only CTC, basic %, metro city, tax regime and regime-specific deductions are
+  entered per offer.
 - **Copy summary** / **Share summary** appear once both offers have a CTC. The shared
   plain text includes the financial year, both offers' key inputs (CTC, basic %, regime,
   metro, employer NPS and any deductions entered), their monthly/annual in-hand and
@@ -127,12 +131,6 @@ the top. Each destination keeps its own banner and scroll state, so switching ta
 the header in step with that tab's scroll position.
 
 ## Known gaps and planned work
-
-The following Compare-tab limitations are tracked as open issues and are not yet
-implemented:
-
-- [Compare always uses the latest financial year, ignoring the shared FY selection (#103)](https://github.com/ShivSt/PrivateSalaryCalculator/issues/103).
-- [Compare hardcodes PF cap, gratuity, professional tax, age band and PF-in-80C assumptions (#105)](https://github.com/ShivSt/PrivateSalaryCalculator/issues/105).
 
 Real device screenshots are tracked in [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87);
 the previews linked from the [README](../README.md#screenshots) are layout renders.

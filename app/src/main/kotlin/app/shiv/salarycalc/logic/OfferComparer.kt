@@ -1,6 +1,7 @@
 package app.shiv.salarycalc.logic
 
 import app.shiv.salarycalc.model.OfferProfile
+import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.SalaryResult
 
 /** An offer profile together with its calculated salary/tax result. */
@@ -21,9 +22,15 @@ data class OfferComparison(
 
 /** Pure side-by-side offer comparison (issue #23), built on [SalaryCalculator]. */
 object OfferComparer {
-    fun evaluate(profile: OfferProfile): OfferResult =
-        OfferResult(profile, SalaryCalculator.calculate(profile.toSalaryInputs()))
+    fun evaluate(profile: OfferProfile, assumptions: SalaryAssumptions): OfferResult =
+        OfferResult(profile, SalaryCalculator.calculate(profile.toSalaryInputs(assumptions)))
 
-    fun compare(offerA: OfferProfile, offerB: OfferProfile): OfferComparison =
-        OfferComparison(evaluate(offerA), evaluate(offerB))
+    fun compare(
+        offerA: OfferProfile,
+        offerB: OfferProfile,
+        assumptions: SalaryAssumptions
+    ): OfferComparison = OfferComparison(
+        evaluate(offerA, assumptions),
+        evaluate(offerB, assumptions)
+    )
 }

@@ -59,7 +59,8 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
 - **Income Tax tab:** FY and regime selection, detailed breakup, 87A rebate and
   surcharge relief, plus HRA and 80C helper calculators.
 - **Compare tab:** two in-memory offers side by side with in-hand and tax differences,
-  plus a Copy/Share summary once both offers have a CTC.
+  using the Salary tab's financial year, PF, gratuity, professional tax, 80C and age-band
+  assumptions, plus a Copy/Share summary once both offers have a CTC.
 - **Across tabs:** shared FY, regime, age band, professional tax and deductions;
   Copy/Share summary on Salary, Tax and Compare only when you tap it.
 - **Launcher shortcuts:** long-press the app icon to jump straight to Salary, Income Tax

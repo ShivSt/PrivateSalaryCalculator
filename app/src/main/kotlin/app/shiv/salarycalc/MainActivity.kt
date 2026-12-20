@@ -321,7 +321,7 @@ private fun AppScaffold(
                 when (selected) {
                     0 -> SalaryScreen(calculatorState, Modifier.fillMaxSize())
                     1 -> TaxScreen(calculatorState, Modifier.fillMaxSize())
-                    else -> CompareScreen(Modifier.fillMaxSize())
+                    else -> CompareScreen(calculatorState, Modifier.fillMaxSize())
                 }
             }
             AnimatedVisibility(
