@@ -296,7 +296,14 @@
     <string name="privacy_point_deps">Open, auditable dependencies (AndroidX + Jetpack Compose only)</string>
     <string name="about_features_title">What it does</string>
     <string name="about_features_subtitle">What this app can do</string>
-    <string name="about_features_body">• Break your CTC into Basic, HRA, allowances, PF, gratuity and employer NPS\n• Switch the breakdown between annual and monthly figures\n• Estimate monthly and annual take-home pay\n• Compare the New vs Old tax regime\n• Choose the financial year (FY 2025-26, 2026-27)\n• Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA\n• Work out your HRA exemption and track your 80C investments\n• Compare two job offers side by side (kept in memory only)</string>
+    <string name="feature_point_ctc_breakdown">Break your CTC into Basic, HRA, allowances, PF, gratuity and employer NPS</string>
+    <string name="feature_point_annual_monthly">Switch the breakdown between annual and monthly figures</string>
+    <string name="feature_point_take_home">Estimate monthly and annual take-home pay</string>
+    <string name="feature_point_regime_compare">Compare the New vs Old tax regime</string>
+    <string name="feature_point_financial_year">Choose the financial year (FY 2025-26, 2026-27)</string>
+    <string name="feature_point_deductions">Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA</string>
+    <string name="feature_point_hra_80c_helpers">Work out your HRA exemption and track your 80C investments</string>
+    <string name="feature_point_offer_compare">Compare two job offers side by side (kept in memory only)</string>
     <string name="about_disclaimer_title">Disclaimer</string>
     <string name="about_disclaimer_subtitle">Estimator only — not financial or tax advice</string>
     <string name="about_disclaimer_body">This is an estimator to help you understand your salary and taxes. Actual figures depend on your employer\'s structure and your full tax situation. It is not financial or tax advice. For filing, consult a qualified professional or the Income Tax Department\'s official utility.</string>

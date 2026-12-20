@@ -184,6 +184,30 @@ class ProjectConventionsTest {
     }
 
     @Test
+    fun settings_featuresRenderAsIndependentBulletRows() {
+        val settings = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/screens/SettingsScreen.kt"
+        ).readText()
+        assertFalse(
+            "What it does should not use the old single text blob",
+            settings.contains("about_features_body")
+        )
+        assertTrue(settings.contains("BulletPoint(stringResource(R.string.feature_point_"))
+
+        val strings = repoFile("app/src/main/res/values/strings.xml").readText()
+        val featureKeys = Regex("""name="(feature_point_[a-z0-9_]+)"""").findAll(strings)
+            .map { it.groupValues[1] }
+            .toList()
+        assertEquals(
+            "every feature should have its own string resource",
+            8,
+            featureKeys.size
+        )
+        assertFalse("feature strings should not contain literal bullet characters", strings.contains("•"))
+        assertFalse("feature strings should not rely on embedded newlines", strings.contains("\\n"))
+    }
+
+    @Test
     fun settings_opensAndClosesWithHorizontalSlideTransition() {
         val main = repoFile(
             "app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt"

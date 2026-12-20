@@ -113,17 +113,17 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(10.dp))
-            PrivacyPoint(stringResource(R.string.privacy_point_no_internet))
-            PrivacyPoint(stringResource(R.string.privacy_point_no_ads))
-            PrivacyPoint(stringResource(R.string.privacy_point_no_analytics))
-            PrivacyPoint(stringResource(R.string.privacy_point_no_accounts))
-            PrivacyPoint(stringResource(R.string.privacy_point_no_figures_saved))
-            PrivacyPoint(stringResource(R.string.privacy_point_memory_only))
-            PrivacyPoint(stringResource(R.string.privacy_point_copy_share))
-            PrivacyPoint(stringResource(R.string.privacy_point_previews))
-            PrivacyPoint(stringResource(R.string.privacy_point_no_backups))
-            PrivacyPoint(stringResource(R.string.privacy_point_on_device))
-            PrivacyPoint(stringResource(R.string.privacy_point_deps))
+            BulletPoint(stringResource(R.string.privacy_point_no_internet))
+            BulletPoint(stringResource(R.string.privacy_point_no_ads))
+            BulletPoint(stringResource(R.string.privacy_point_no_analytics))
+            BulletPoint(stringResource(R.string.privacy_point_no_accounts))
+            BulletPoint(stringResource(R.string.privacy_point_no_figures_saved))
+            BulletPoint(stringResource(R.string.privacy_point_memory_only))
+            BulletPoint(stringResource(R.string.privacy_point_copy_share))
+            BulletPoint(stringResource(R.string.privacy_point_previews))
+            BulletPoint(stringResource(R.string.privacy_point_no_backups))
+            BulletPoint(stringResource(R.string.privacy_point_on_device))
+            BulletPoint(stringResource(R.string.privacy_point_deps))
         }
 
         ExpandableSectionCard(
@@ -131,10 +131,14 @@ fun SettingsScreen(
             subtitle = stringResource(R.string.about_features_subtitle),
             initiallyExpanded = false
         ) {
-            Text(
-                stringResource(R.string.about_features_body),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            BulletPoint(stringResource(R.string.feature_point_ctc_breakdown))
+            BulletPoint(stringResource(R.string.feature_point_annual_monthly))
+            BulletPoint(stringResource(R.string.feature_point_take_home))
+            BulletPoint(stringResource(R.string.feature_point_regime_compare))
+            BulletPoint(stringResource(R.string.feature_point_financial_year))
+            BulletPoint(stringResource(R.string.feature_point_deductions))
+            BulletPoint(stringResource(R.string.feature_point_hra_80c_helpers))
+            BulletPoint(stringResource(R.string.feature_point_offer_compare))
         }
 
         ExpandableSectionCard(
@@ -380,8 +384,9 @@ private fun pct(rate: Double): String {
     return stringResource(R.string.tax_ref_percent, formatted)
 }
 
+/** Check-icon bullet row shared by the Privacy first and What it does sections. */
 @Composable
-private fun PrivacyPoint(text: String) {
+private fun BulletPoint(text: String) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         verticalAlignment = Alignment.Top
