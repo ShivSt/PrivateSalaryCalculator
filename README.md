@@ -56,13 +56,15 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
 
 - **Salary tab:** CTC → Basic, HRA, special allowance, employer PF, gratuity, employer
   NPS 80CCD(2), gross and take-home, with adjustable assumptions and enforced caps.
-- **Income Tax tab:** FY and regime selection, detailed breakup, 87A rebate and
-  surcharge relief, plus HRA and 80C helper calculators.
+- **Income Tax tab:** regime selection (the financial year is shared from the top
+  bar), detailed breakup, 87A rebate and surcharge relief, plus HRA and 80C helper
+  calculators.
 - **Compare tab:** two in-memory offers side by side with in-hand and tax differences,
-  using the Salary tab's financial year, PF, gratuity, professional tax, 80C and age-band
-  assumptions, plus a Copy/Share summary once both offers have a CTC.
-- **Across tabs:** shared FY, regime, age band, professional tax and deductions;
-  Copy/Share summary on Salary, Tax and Compare only when you tap it.
+  using the top-bar financial year and the Salary tab's PF, gratuity, professional tax,
+  80C and age-band assumptions, plus a Copy/Share summary once both offers have a CTC.
+- **Across tabs:** one financial year chosen in the top bar, plus shared regime, age
+  band, professional tax and deductions; Copy/Share summary on Salary, Tax and Compare
+  only when you tap it.
 - **Launcher shortcuts:** long-press the app icon to jump straight to Salary, Income Tax
   or Compare.
 - **Settings:** theme, Material You, haptic feedback, screenshot blocking, privacy notes

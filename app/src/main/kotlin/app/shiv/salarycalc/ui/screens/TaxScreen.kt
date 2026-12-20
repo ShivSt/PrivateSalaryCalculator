@@ -8,10 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -28,7 +33,6 @@ import app.shiv.salarycalc.logic.HraCalculator
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.Section80CTracker
 import app.shiv.salarycalc.model.AgeBand
-import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxResult
 import app.shiv.salarycalc.ui.buildTaxSummary
@@ -36,13 +40,13 @@ import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.CardShape
 import app.shiv.salarycalc.ui.components.ChipChooser
-import app.shiv.salarycalc.ui.components.DropdownSelector
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.SummaryActions
+import app.shiv.salarycalc.ui.components.WithTooltip
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatDecimal
@@ -71,6 +75,8 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     val maxHraExemption = CalculatorProjections.hraExemptionInputCap(state)
     val maxAmount = InputLimits.MAX_ANNUAL_AMOUNT
     val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
+    val hapticReset = rememberHapticClick { state.resetTaxInputs() }
+    val resetTooltip = stringResource(R.string.tooltip_reset_tax_inputs)
 
     val selectedRes = CalculatorProjections.taxResult(state)
     val otherRes = CalculatorProjections.taxResult(
@@ -89,16 +95,6 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         modifier = modifier,
         inputs = {
             SectionCard(title = stringResource(R.string.tax_fy_regime_title)) {
-                DropdownSelector(
-                    label = stringResource(R.string.label_financial_year),
-                    options = FinancialYear.entries,
-                    selected = state.fy,
-                    onSelected = { state.fy = it },
-                    optionLabel = {
-                        stringResource(R.string.fy_option, it.label, it.assessmentYear)
-                    }
-                )
-                Spacer(Modifier.height(14.dp))
                 Text(
                     stringResource(R.string.label_tax_regime),
                     style = MaterialTheme.typography.labelSmall,
@@ -342,6 +338,21 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+
+            WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = hapticReset,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.RestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.reset_tax_inputs))
                 }
             }
 

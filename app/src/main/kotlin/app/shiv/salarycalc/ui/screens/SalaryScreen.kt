@@ -9,8 +9,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,13 +35,11 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.AgeBand
-import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.ui.buildSalarySummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.ChipChooser
-import app.shiv.salarycalc.ui.components.DropdownSelector
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.ResultRow
@@ -43,6 +47,8 @@ import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.StatTile
 import app.shiv.salarycalc.ui.components.SummaryActions
+import app.shiv.salarycalc.ui.components.WithTooltip
+import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
@@ -90,6 +96,8 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         if (state.metro) R.string.salary_metro else R.string.salary_non_metro
     )
     val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
+    val hapticReset = rememberHapticClick { state.resetSalaryInputs() }
+    val resetTooltip = stringResource(R.string.tooltip_reset_salary_inputs)
 
     AdaptiveTwoPane(
         modifier = modifier,
@@ -116,14 +124,6 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     },
                     onSelected = { (_, amount) -> state.ctc = amount.toLong().toString() },
                     label = { stringResource(it.first) }
-                )
-                Spacer(Modifier.height(14.dp))
-                DropdownSelector(
-                    label = stringResource(R.string.label_financial_year),
-                    options = FinancialYear.entries,
-                    selected = state.fy,
-                    onSelected = { state.fy = it },
-                    optionLabel = { stringResource(R.string.fy_option_short, it.label) }
                 )
                 Spacer(Modifier.height(14.dp))
                 Text(
@@ -569,6 +569,21 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+
+            WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = hapticReset,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.RestartAlt,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.reset_salary_inputs))
                 }
             }
 

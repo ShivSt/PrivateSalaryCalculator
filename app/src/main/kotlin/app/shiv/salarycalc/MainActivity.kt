@@ -32,8 +32,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -67,7 +67,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.settings.SettingsStore
+import app.shiv.salarycalc.ui.components.CompactDropdownSelector
 import app.shiv.salarycalc.ui.components.LocalHapticsEnabled
 import app.shiv.salarycalc.ui.components.TooltipIconButton
 import app.shiv.salarycalc.ui.components.rememberHapticClick
@@ -244,7 +246,6 @@ private fun AppScaffold(
     val calculatorState = rememberCalculatorState()
     // Keeps each tab's rememberSaveable UI state (scroll position, expanded cards) per tab.
     val tabStateHolder = rememberSaveableStateHolder()
-    val resetLabel = stringResource(R.string.tooltip_reset_inputs)
     val settingsLabel = stringResource(R.string.tooltip_settings)
     val backLabel = stringResource(R.string.tooltip_back)
     // One collapsing state per destination (issue #84): each screen opens with the large
@@ -276,15 +277,20 @@ private fun AppScaffold(
                 scrollBehavior = scrollBehavior,
                 actions = {
                     if (!showSettings) {
-                        if (selected == 0 || selected == 1) {
-                            TooltipIconButton(
-                                tooltip = resetLabel,
-                                icon = Icons.Filled.RestartAlt,
-                                contentDescription = resetLabel,
-                                onClick = { calculatorState.reset() },
-                                showBelow = true
+                        CompactDropdownSelector(
+                            options = FinancialYear.entries,
+                            selected = calculatorState.fy,
+                            onSelected = { calculatorState.fy = it },
+                            selectedLabel = { it.shortLabel },
+                            optionLabel = {
+                                stringResource(R.string.fy_option, it.label, it.assessmentYear)
+                            },
+                            leadingIcon = Icons.Filled.CalendarMonth,
+                            contentDescription = stringResource(
+                                R.string.fy_selector_content_description,
+                                calculatorState.fy.label
                             )
-                        }
+                        )
                         TooltipIconButton(
                             tooltip = settingsLabel,
                             icon = Icons.Filled.Settings,

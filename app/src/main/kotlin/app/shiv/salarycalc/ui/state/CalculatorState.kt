@@ -109,30 +109,25 @@ class CalculatorState(
     var c80Other by mutableStateOf(c80Other)
 
     /**
-     * Restores every Salary and Income Tax input to its cold-start default. In-memory only:
-     * nothing is written to storage.
+     * Restores only the Salary tab's own inputs to their cold-start defaults. Shared
+     * settings (financial year, regime, age band, professional tax, deductions, PF-in-80C)
+     * and the Income Tax tab's inputs are kept. In-memory only.
      */
-    fun reset() {
-        // Shared across tabs
-        fy = FinancialYear.latest
-        regime = Regime.NEW
-        ageBand = AgeBand.BELOW_60
-        proTax = "2400"
-        d80c = ""
-        d80d = ""
-        dNps1b = ""
-        dHome = ""
-        dHra = ""
-        dOther = ""
-        pfIn80c = true
-        // Salary tab
+    fun resetSalaryInputs() {
         ctc = ""
         basicPercent = 50f
         metro = true
         pfCapped = false
         gratuity = false
         employerNps = ""
-        // Income Tax tab
+    }
+
+    /**
+     * Restores only the Income Tax tab's own inputs (including the HRA and 80C helpers)
+     * to their cold-start defaults. Shared settings and the Salary tab's inputs are kept.
+     * In-memory only.
+     */
+    fun resetTaxInputs() {
         income = ""
         salaried = true
         dNps2 = ""

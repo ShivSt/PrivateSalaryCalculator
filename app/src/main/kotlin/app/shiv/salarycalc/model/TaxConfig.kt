@@ -17,6 +17,9 @@ enum class FinancialYear(val label: String, val assessmentYear: String) {
     FY_2025_26("2025-26", "2026-27"),
     FY_2026_27("2026-27", "2027-28");
 
+    /** Compact form for the top-bar chip, e.g. "26-27". */
+    val shortLabel: String get() = label.takeLast(5)
+
     companion object {
         /** Most recent year — used as the default selection. */
         val latest: FinancialYear = FY_2026_27

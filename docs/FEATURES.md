@@ -26,15 +26,15 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
   show a warning and clamp the value instead of accepting an impossible entry.
 - **Professional tax** reduces both take-home pay and taxable salary (section 16(iii),
   both regimes) and is shared between the Salary and Income Tax tabs.
-- **Financial year** selector and **New/Old regime** segmented selector.
+- **New/Old regime** segmented selector; the **financial year** is chosen once in the top bar and shared by every tab.
 - Adaptive stat tiles for live monthly & annual in-hand figures, plus an
   **Annual / Monthly** breakdown toggle for the salary structure, PF, professional tax
   and TDS rows.
 
 ## Income Tax tab
 
-- Pick the **financial year** (FY 2025-26 / 2026-27) and the **regime** via a
-  radio-style segmented selector.
+- Pick the **regime** via a radio-style segmented selector; the **financial year**
+  comes from the top bar.
 - **Detailed** breakup for the *selected* regime; a **one-line** comparison for the
   other regime (with the difference) so you can decide at a glance.
 - Deductions are **regime-aware**: the New regime exposes only employer NPS
@@ -63,10 +63,10 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
   preserved in memory but never passed to the calculation.
 - Side-by-side **monthly and annual in-hand** and **income tax**, with the yearly/monthly
   take-home difference and tax difference (B − A).
-- Evaluated with the same **financial year, PF cap, gratuity, professional tax,
-  PF-in-80C and age band** as the Salary tab, listed in a collapsible **Assumptions**
-  card. Only CTC, basic %, metro city, tax regime and regime-specific deductions are
-  entered per offer.
+- Evaluated with the **top-bar financial year** and the same **PF cap, gratuity,
+  professional tax, PF-in-80C and age band** as the Salary tab, listed in a collapsible
+  **Assumptions** card. Only CTC, basic %, metro city, tax regime and regime-specific
+  deductions are entered per offer.
 - **Copy summary** / **Share summary** appear once both offers have a CTC. The shared
   plain text includes the financial year, both offers' key inputs (CTC, basic %, regime,
   metro, employer NPS and any deductions entered), their monthly/annual in-hand and
@@ -77,7 +77,8 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
 
 ## Across tabs
 
-- Financial year, regime, age group, professional tax and the Old-regime deductions
+- Financial year (from the top bar), regime, age group, professional tax and the
+  Old-regime deductions
   (80C + employee-PF toggle, 80D, 80CCD(1B), home-loan interest, HRA, other) are shared
   between the Salary and Income Tax tabs, so the same inputs give the same tax.
 - Each tab keeps its own inputs, scroll position and expanded cards when you switch
@@ -94,6 +95,8 @@ and Compare.
 
 - Every section is collapsible and collapsed by default: Appearance, Tax rates &
   deductions, Privacy first, What it does, Disclaimer and About.
+- **Tax rates & deductions** keeps its own **reference financial year**; changing it
+  only updates the reference card, never the calculator.
 - **Appearance**: Light / Dark / System theme.
 - **Material You dynamic color** toggle on Android 12+ (off by default).
 - **Haptic feedback** switch (on by default): subtle ticks on button, tab, switch and

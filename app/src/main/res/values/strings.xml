@@ -10,7 +10,10 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="tooltip_reset_inputs">Reset all calculator inputs</string>
+    <string name="tooltip_reset_salary_inputs">Clear the Salary tab inputs</string>
+    <string name="tooltip_reset_tax_inputs">Clear the Income Tax tab inputs</string>
+    <string name="reset_salary_inputs">Reset Salary inputs</string>
+    <string name="reset_tax_inputs">Reset Income Tax inputs</string>
     <string name="tooltip_settings">Open settings</string>
     <string name="tooltip_back">Back</string>
 
@@ -21,6 +24,8 @@
 
     <!-- Shared labels and values -->
     <string name="label_financial_year">Financial year</string>
+    <string name="label_reference_financial_year">Reference financial year</string>
+    <string name="fy_selector_content_description">Financial year, FY %1$s</string>
     <string name="label_tax_regime">Tax regime</string>
     <string name="label_age_group">Age group</string>
     <string name="regime_new">New Regime</string>
@@ -250,12 +255,12 @@
     <string name="compare_row_monthly_diff">Monthly in-hand difference (B - A)</string>
     <string name="compare_row_annual_diff">Annual in-hand difference (B - A)</string>
     <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
-    <string name="compare_note">Uses the financial year, PF cap, gratuity, professional-tax, PF-in-80C and age-band settings from the Salary tab; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
+    <string name="compare_note">Uses the financial year from the top bar and the PF cap, gratuity, professional-tax, PF-in-80C and age-band settings from the Salary tab; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
 
     <!-- Compare tab assumptions (#103, #105) -->
     <string name="compare_assumptions_title">Assumptions</string>
-    <string name="compare_assumptions_subtitle">Referenced from the Salary tab · tap to view</string>
-    <string name="compare_assumptions_note">These settings come from the Salary tab and apply to both offers. Change them there; Compare has no separate controls.</string>
+    <string name="compare_assumptions_subtitle">Referenced from the top bar and Salary tab · tap to view</string>
+    <string name="compare_assumptions_note">The financial year comes from the top bar; the other settings come from the Salary tab and apply to both offers. Change them there; Compare has no separate controls.</string>
     <string name="value_on">On</string>
     <string name="value_off">Off</string>
     <string name="compare_share_summary_title">Share comparison</string>

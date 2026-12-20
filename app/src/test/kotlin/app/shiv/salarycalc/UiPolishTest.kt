@@ -56,18 +56,22 @@ class UiPolishTest {
 
         val main = src("MainActivity.kt")
         assertTrue(main.contains("TooltipIconButton("))
-        assertTrue(main.contains("R.string.tooltip_reset_inputs"))
         assertTrue(main.contains("R.string.tooltip_settings"))
         assertTrue(main.contains("R.string.tooltip_back"))
         assertFalse(main.contains("tooltip_change_theme"))
         assertFalse(main.contains("contentDescription = \""))
+
+        // Reset moved to the bottom of each calculator tab, so its tooltips live there.
+        assertTrue(src("ui/screens/SalaryScreen.kt").contains("R.string.tooltip_reset_salary_inputs"))
+        assertTrue(src("ui/screens/TaxScreen.kt").contains("R.string.tooltip_reset_tax_inputs"))
 
         val compare = src("ui/screens/CompareScreen.kt")
         assertTrue(compare.contains("WithTooltip("))
         assertTrue(compare.contains("R.string.tooltip_reset_offers"))
 
         val strings = stringsXml()
-        assertTrue(strings.contains("name=\"tooltip_reset_inputs\""))
+        assertTrue(strings.contains("name=\"tooltip_reset_salary_inputs\""))
+        assertTrue(strings.contains("name=\"tooltip_reset_tax_inputs\""))
         assertTrue(strings.contains("name=\"tooltip_settings\""))
         assertTrue(strings.contains("name=\"tooltip_back\""))
         assertTrue(strings.contains("name=\"tooltip_reset_offers\""))

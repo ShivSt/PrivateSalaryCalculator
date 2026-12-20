@@ -229,4 +229,27 @@ class ComposeSmokeTest {
         composeRule.onNodeWithTag("haptic_feedback_switch").assertIsOn()
         assertTrue(store.hapticFeedback)
     }
+
+    @Test
+    fun topBarFinancialYearChip_switchesTheSharedYear() {
+        composeRule.onNodeWithContentDescription("Financial year, FY 2026-27").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("FY 2025-26 (AY 2026-27)").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription("Financial year, FY 2025-26").assertExists()
+    }
+
+    @Test
+    fun salaryReset_keepsTheSelectedFinancialYear() {
+        composeRule.onNodeWithContentDescription("Financial year, FY 2026-27").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("FY 2025-26 (AY 2026-27)").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Reset Salary inputs").performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithContentDescription("Financial year, FY 2025-26").assertExists()
+    }
 }
