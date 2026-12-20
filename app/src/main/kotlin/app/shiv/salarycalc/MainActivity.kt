@@ -8,11 +8,20 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -242,23 +251,43 @@ private fun AppScaffold(
             }
         }
     ) { innerPadding ->
-        val contentModifier = Modifier.padding(innerPadding)
-        tabStateHolder.SaveableStateProvider(if (showSettings) "settings" else selected) {
-            if (showSettings) {
-                SettingsScreen(
-                    modifier = contentModifier,
-                    themeMode = themeMode,
-                    onThemeChange = onThemeChange,
-                    dynamicColor = dynamicColor,
-                    onDynamicColorChange = onDynamicColorChange,
-                    blockScreenshots = blockScreenshots,
-                    onBlockScreenshotsChange = onBlockScreenshotsChange
-                )
-            } else {
+        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+            // The selected tab stays composed underneath Settings so its inputs, scroll
+            // position and expanded cards survive the slide transition (issue #98).
+            tabStateHolder.SaveableStateProvider(selected) {
                 when (selected) {
-                    0 -> SalaryScreen(calculatorState, contentModifier)
-                    1 -> TaxScreen(calculatorState, contentModifier)
-                    else -> CompareScreen(contentModifier)
+                    0 -> SalaryScreen(calculatorState, Modifier.fillMaxSize())
+                    1 -> TaxScreen(calculatorState, Modifier.fillMaxSize())
+                    else -> CompareScreen(Modifier.fillMaxSize())
+                }
+            }
+            AnimatedVisibility(
+                visible = showSettings,
+                modifier = Modifier.fillMaxSize(),
+                enter = slideInHorizontally(
+                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+                    initialOffsetX = { it }
+                ) + fadeIn(animationSpec = tween(durationMillis = 180)),
+                exit = slideOutHorizontally(
+                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                    targetOffsetX = { it }
+                ) + fadeOut(animationSpec = tween(durationMillis = 180))
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    tabStateHolder.SaveableStateProvider("settings") {
+                        SettingsScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            themeMode = themeMode,
+                            onThemeChange = onThemeChange,
+                            dynamicColor = dynamicColor,
+                            onDynamicColorChange = onDynamicColorChange,
+                            blockScreenshots = blockScreenshots,
+                            onBlockScreenshotsChange = onBlockScreenshotsChange
+                        )
+                    }
                 }
             }
         }

@@ -184,6 +184,26 @@ class ProjectConventionsTest {
     }
 
     @Test
+    fun settings_opensAndClosesWithHorizontalSlideTransition() {
+        val main = repoFile(
+            "app/src/main/kotlin/app/shiv/salarycalc/MainActivity.kt"
+        ).readText()
+        assertTrue("Settings should be animated", main.contains("AnimatedVisibility("))
+        assertTrue(
+            "Settings should slide in from the right",
+            main.contains("slideInHorizontally(")
+        )
+        assertTrue(
+            "Settings should slide out to the right",
+            main.contains("slideOutHorizontally(")
+        )
+        assertTrue(
+            "Settings content should be keyed separately so state survives the transition",
+            main.contains("SaveableStateProvider(\"settings\")")
+        )
+    }
+
+    @Test
     fun settingsScreen_readsVersionFromBuildConfig() {
         val gradle = repoFile("app/build.gradle.kts").readText()
         assertTrue(
