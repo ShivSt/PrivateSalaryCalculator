@@ -177,7 +177,7 @@ class ComposeSmokeTest {
     fun compareTab_showsCopyAndShareSummaryOnceBothOffersHaveCtc() {
         composeRule.onNodeWithText("Compare").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Copy summary").assertDoesNotExist()
+        composeRule.onNodeWithText("Copy").assertDoesNotExist()
 
         val ctcFields = composeRule.onAllNodes(
             hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
@@ -187,13 +187,13 @@ class ComposeSmokeTest {
         }
         ctcFields[0].performScrollTo().performTextInput("1200000")
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Copy summary").assertDoesNotExist()
+        composeRule.onNodeWithText("Copy").assertDoesNotExist()
 
         ctcFields[1].performScrollTo().performTextInput("1800000")
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Share comparison").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Copy summary").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Share summary").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Copy").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Share").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(
             composeRule.activity.getString(R.string.summary_privacy_note)
         ).assertExists()

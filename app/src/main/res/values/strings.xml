@@ -73,8 +73,8 @@
 
     <!-- Copy and share actions -->
     <string name="summary_copied_button">Copied to clipboard</string>
-    <string name="summary_copy_button">Copy summary</string>
-    <string name="summary_share_button">Share summary</string>
+    <string name="summary_copy_button">Copy</string>
+    <string name="summary_share_button">Share</string>
     <string name="summary_copied_note">Copied. Your figures leave the app only because you chose to copy them.</string>
     <string name="summary_privacy_note">Nothing is shared automatically — your figures leave the app only when you choose Copy or Share.</string>
     <string name="summary_clip_label">Salary estimate</string>
@@ -138,7 +138,7 @@
     <string name="salary_take_home_note_nps_excess">%1$s above the cap is taxable.</string>
     <string name="salary_take_home_note_pf80c">Employee PF of %1$s is counted toward 80C; 80C deduction applied: %2$s (capped at %3$s).</string>
     <string name="salary_take_home_note_80c">Section 80C deduction applied: %1$s (capped at %2$s).</string>
-    <string name="salary_share_estimate_title">Share estimate</string>
+    <string name="salary_share_estimate_title">Share summary estimate</string>
     <string name="salary_empty_prompt">Enter your annual CTC to see the full breakdown.</string>
     <string name="salary_regime_check_title">Regime check</string>
     <string name="salary_regime_selected">%1$s (selected)</string>
