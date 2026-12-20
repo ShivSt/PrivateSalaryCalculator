@@ -9,12 +9,12 @@
 All core functionality for an "Indian Salary Calculator" app — with
 **zero ads, zero trackers, and no network access whatsoever.**
 
-[![Get it on GitHub](https://img.shields.io/badge/GET_IT_ON-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
-[![Get it on Obtainium](https://img.shields.io/badge/GET_IT_ON-Obtainium-6f42c1?style=for-the-badge&logo=android&logoColor=white)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator)
-
 [![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
 [![Release](https://img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator?label=Release)](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+
+<a href="https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest"><img src="docs/get-it-on-github.png" height="64" alt="Get it on GitHub" /></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator"><img src="docs/get-it-on-obtainium.png" height="64" alt="Get it on Obtainium" /></a>
 
 </div>
 
