@@ -67,7 +67,7 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
   professional tax, PF-in-80C and age band** as the Salary tab, listed in a collapsible
   **Assumptions** card. Only CTC, basic %, metro city, tax regime and regime-specific
   deductions are entered per offer.
-- **Copy** / **Share** appear once both offers have a CTC. The shared
+- **Copy summary** / **Share summary** appear once both offers have a CTC. The shared
   plain text includes the financial year, both offers' key inputs (CTC, basic %, regime,
   metro, employer NPS and any deductions entered), their monthly/annual in-hand and
   income tax, the verdict, B − A differences and the estimate disclaimer. On Android 13+
@@ -84,7 +84,7 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
 - Each tab keeps its own inputs, scroll position and expanded cards when you switch
   back and forth. This lives in memory and the system's saved-instance state only —
   nothing is written to disk or backups.
-- **Copy** / **Share** buttons on the Salary, Income Tax and Compare tabs
+- **Copy summary** / **Share summary** buttons on the Salary, Income Tax and Compare tabs
   open the system clipboard or share sheet only when tapped — nothing is shared
   automatically and no network permission is added.
 

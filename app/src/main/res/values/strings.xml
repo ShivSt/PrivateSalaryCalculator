@@ -138,7 +138,7 @@
     <string name="salary_take_home_note_nps_excess">%1$s above the cap is taxable.</string>
     <string name="salary_take_home_note_pf80c">Employee PF of %1$s is counted toward 80C; 80C deduction applied: %2$s (capped at %3$s).</string>
     <string name="salary_take_home_note_80c">Section 80C deduction applied: %1$s (capped at %2$s).</string>
-    <string name="salary_share_estimate_title">Share summary estimate</string>
+    <string name="salary_share_estimate_title">Share estimate summary</string>
     <string name="salary_empty_prompt">Enter your annual CTC to see the full breakdown.</string>
     <string name="salary_regime_check_title">Regime check</string>
     <string name="salary_regime_selected">%1$s (selected)</string>
