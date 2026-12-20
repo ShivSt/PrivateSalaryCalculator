@@ -31,9 +31,8 @@ import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.OfferComparer
 import app.shiv.salarycalc.logic.OfferComparison
 import app.shiv.salarycalc.logic.SalaryCalculator
-import app.shiv.salarycalc.model.AgeBand
-import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.ui.buildCompareSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
@@ -48,23 +47,28 @@ import app.shiv.salarycalc.ui.components.WithTooltip
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatInr
+import app.shiv.salarycalc.ui.state.CalculatorProjections
+import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.state.OfferProfileState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.toAmount
 
 /**
  * Side-by-side job-offer comparison (issue #23). Two in-memory profiles (CTC, basic %,
- * regime, metro, deductions) are evaluated with the same salary/tax engine as the main
- * calculator. Nothing is written to disk.
+ * regime, metro, deductions) are evaluated with the same salary/tax engine and the same
+ * shared assumptions as the main calculator (#103, #105). Nothing is written to disk.
  */
 @Composable
-fun CompareScreen(modifier: Modifier = Modifier) {
+fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifier) {
+    val assumptions = CalculatorProjections.salaryAssumptions(calculatorState)
     val offerA = rememberSaveable(saver = OfferProfileState.saver()) { OfferProfileState() }
     val offerB = rememberSaveable(saver = OfferProfileState.saver()) { OfferProfileState() }
-    val profileA = offerA.toOfferProfile()
-    val profileB = offerB.toOfferProfile()
+    val profileA = offerA.toOfferProfile(assumptions)
+    val profileB = offerB.toOfferProfile(assumptions)
     val hasBothOffers = profileA.annualCtc > 0 && profileB.annualCtc > 0
-    val comparison = remember(profileA, profileB) { OfferComparer.compare(profileA, profileB) }
+    val comparison = remember(profileA, profileB, assumptions) {
+        OfferComparer.compare(profileA, profileB, assumptions)
+    }
     val context = LocalContext.current
     val summary = remember(context, comparison) { buildCompareSummary(context, comparison) }
     val hapticReset = rememberHapticClick {
@@ -76,8 +80,19 @@ fun CompareScreen(modifier: Modifier = Modifier) {
     AdaptiveTwoPane(
         modifier = modifier,
         inputs = {
-            OfferEditorCard(title = stringResource(R.string.compare_offer_a), state = offerA)
-            OfferEditorCard(title = stringResource(R.string.compare_offer_b), state = offerB)
+            CompareAssumptionsCard(assumptions)
+            Spacer(Modifier.height(14.dp))
+            OfferEditorCard(
+                title = stringResource(R.string.compare_offer_a),
+                state = offerA,
+                assumptions = assumptions
+            )
+            Spacer(Modifier.height(14.dp))
+            OfferEditorCard(
+                title = stringResource(R.string.compare_offer_b),
+                state = offerB,
+                assumptions = assumptions
+            )
         },
         results = {
             if (hasBothOffers) {
@@ -122,22 +137,26 @@ fun CompareScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun OfferEditorCard(title: String, state: OfferProfileState) {
-    val fy = FinancialYear.latest
+private fun OfferEditorCard(
+    title: String,
+    state: OfferProfileState,
+    assumptions: SalaryAssumptions
+) {
+    val fy = assumptions.financialYear
     val ctc = state.ctc.toAmount()
     val basic = ctc * (state.basicPercent / 100.0)
     val employeePf = SalaryCalculator.employeePf(
         annualCtc = ctc,
         basicPercentOfCtc = state.basicPercent / 100.0,
-        pfCappedAt15k = false
+        pfCappedAt15k = assumptions.pfCappedAt15k
     )
     val salaryHra = basic * if (state.metro) 0.50 else 0.40
     val max80C = InputLimits.section80CInputCap(
         employeePf = employeePf,
-        includeEmployeePf = true,
+        includeEmployeePf = assumptions.includeEmployeePfIn80C,
         financialYear = fy
     )
-    val max80D = InputLimits.section80DCap(AgeBand.BELOW_60, fy)
+    val max80D = InputLimits.section80DCap(assumptions.ageBand, fy)
     val max80CCD1B = InputLimits.section80CCD1BCap(fy)
     val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
     val maxHra = if (salaryHra > 0.0) salaryHra else InputLimits.MAX_ANNUAL_AMOUNT
@@ -269,6 +288,71 @@ private fun OfferEditorCard(title: String, state: OfferProfileState) {
         }
     }
 }
+
+@Composable
+private fun CompareAssumptionsCard(assumptions: SalaryAssumptions) {
+    ExpandableSectionCard(
+        title = stringResource(R.string.compare_assumptions_title),
+        subtitle = stringResource(R.string.compare_assumptions_subtitle)
+    ) {
+        AssumptionRow(
+            stringResource(R.string.label_financial_year),
+            stringResource(R.string.fy_option_short, assumptions.financialYear.label)
+        )
+        AssumptionRow(
+            stringResource(R.string.salary_pf_cap_label),
+            onOff(assumptions.pfCappedAt15k)
+        )
+        AssumptionRow(
+            stringResource(R.string.salary_gratuity_label),
+            onOff(assumptions.includeGratuity)
+        )
+        AssumptionRow(
+            stringResource(R.string.professional_tax_annual_label),
+            formatInr(assumptions.professionalTaxAnnual)
+        )
+        AssumptionRow(
+            stringResource(R.string.label_pf_in_80c),
+            onOff(assumptions.includeEmployeePfIn80C)
+        )
+        AssumptionRow(
+            stringResource(R.string.label_age_group),
+            assumptions.ageBand.displayLabel()
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.compare_assumptions_note),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun AssumptionRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+private fun onOff(value: Boolean): String =
+    stringResource(if (value) R.string.value_on else R.string.value_off)
 
 @Composable
 private fun ComparisonCard(comparison: OfferComparison) {

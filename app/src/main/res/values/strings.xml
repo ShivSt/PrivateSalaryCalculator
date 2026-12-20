@@ -250,7 +250,14 @@
     <string name="compare_row_monthly_diff">Monthly in-hand difference (B - A)</string>
     <string name="compare_row_annual_diff">Annual in-hand difference (B - A)</string>
     <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
-    <string name="compare_note" formatted="false">Uses the same financial year, PF settings and ₹2,400/year professional tax as the main calculator; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
+    <string name="compare_note">Uses the financial year, PF cap, gratuity, professional-tax, PF-in-80C and age-band settings from the Salary tab; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
+
+    <!-- Compare tab assumptions (#103, #105) -->
+    <string name="compare_assumptions_title">Assumptions</string>
+    <string name="compare_assumptions_subtitle">Referenced from the Salary tab · tap to view</string>
+    <string name="compare_assumptions_note">These settings come from the Salary tab and apply to both offers. Change them there; Compare has no separate controls.</string>
+    <string name="value_on">On</string>
+    <string name="value_off">Off</string>
     <string name="compare_share_summary_title">Share comparison</string>
 
     <!-- Settings screen -->

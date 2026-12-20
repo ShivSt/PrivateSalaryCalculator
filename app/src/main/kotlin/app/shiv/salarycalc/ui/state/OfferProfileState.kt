@@ -7,9 +7,10 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import app.shiv.salarycalc.logic.InputLimits
-import app.shiv.salarycalc.model.FinancialYear
+import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.TaxDeductions
 import app.shiv.salarycalc.ui.toAmount
 
@@ -59,16 +60,28 @@ class OfferProfileState(
         dOther = ""
     }
 
-    fun toOfferProfile(): OfferProfile {
+    fun toOfferProfile(assumptions: SalaryAssumptions): OfferProfile {
         val ctcAmount = ctc.toAmount()
         val basic = ctcAmount * basicPercent / 100.0
-        // Match the Salary tab: the field is clamped to the 80CCD(2) cap for this
-        // offer's regime. (Compare still uses the latest FY until the shared FY wiring.)
-        val maxEmployerNps = InputLimits.employerNpsCap(
-            basic = basic,
-            regime = regime,
-            financialYear = FinancialYear.latest
+        val fy = assumptions.financialYear
+        // Match the Salary tab: every field is clamped to the same caps, derived from the
+        // shared assumptions (#103, #105) rather than fixed defaults.
+        val employeePf = SalaryCalculator.employeePf(
+            annualCtc = ctcAmount,
+            basicPercentOfCtc = basicPercent / 100.0,
+            pfCappedAt15k = assumptions.pfCappedAt15k
         )
+        val maxEmployerNps = InputLimits.employerNpsCap(basic, regime, fy)
+        val max80C = InputLimits.section80CInputCap(
+            employeePf = employeePf,
+            includeEmployeePf = assumptions.includeEmployeePfIn80C,
+            financialYear = fy
+        )
+        val max80D = InputLimits.section80DCap(assumptions.ageBand, fy)
+        val max80CCD1B = InputLimits.section80CCD1BCap(fy)
+        val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
+        val salaryHra = basic * if (metro) 0.50 else 0.40
+        val maxHra = salaryHra.takeIf { it > 0.0 } ?: InputLimits.MAX_ANNUAL_AMOUNT
         return OfferProfile(
             annualCtc = ctcAmount,
             basicPercentOfCtc = basicPercent / 100.0,
@@ -79,12 +92,12 @@ class OfferProfileState(
             // to the calculator when this offer is actually on the Old Regime.
             deductions = if (regime == Regime.OLD) {
                 TaxDeductions(
-                    section80C = d80c.toAmount(),
-                    section80D = d80d.toAmount(),
-                    nps80CCD1B = dNps1b.toAmount(),
-                    homeLoanInterest = dHome.toAmount(),
-                    hraExemption = dHra.toAmount(),
-                    otherDeductions = dOther.toAmount()
+                    section80C = d80c.toAmount().coerceAtMost(max80C),
+                    section80D = d80d.toAmount().coerceAtMost(max80D),
+                    nps80CCD1B = dNps1b.toAmount().coerceAtMost(max80CCD1B),
+                    homeLoanInterest = dHome.toAmount().coerceAtMost(maxHomeLoan),
+                    hraExemption = dHra.toAmount().coerceAtMost(maxHra),
+                    otherDeductions = dOther.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
                 )
             } else {
                 TaxDeductions()

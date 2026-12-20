@@ -1,8 +1,11 @@
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.logic.OfferComparer
+import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.TaxDeductions
 import androidx.compose.runtime.saveable.SaverScope
 import app.shiv.salarycalc.ui.state.OfferProfileState
@@ -28,13 +31,14 @@ class OfferProfileStateTest {
             dHra = "120000",
             dOther = "10000"
         )
-        val profile = state.toOfferProfile()
+        val profile = state.toOfferProfile(SalaryAssumptions())
         assertEquals(2_000_000.0, profile.annualCtc, 0.01)
         assertEquals(0.40, profile.basicPercentOfCtc, 0.0001)
         assertEquals(Regime.OLD, profile.regime)
         assertFalse(profile.metro)
         assertEquals(50_000.0, profile.employerNps80CCD2, 0.01)
-        assertEquals(100_000.0, profile.deductions.section80C, 0.01)
+        // Employee PF is 12% of 40% of 20L = ₹96,000, so the manual 80C cap is ₹54,000.
+        assertEquals(54_000.0, profile.deductions.section80C, 0.01)
         assertEquals(25_000.0, profile.deductions.section80D, 0.01)
         assertEquals(50_000.0, profile.deductions.nps80CCD1B, 0.01)
         assertEquals(200_000.0, profile.deductions.homeLoanInterest, 0.01)
@@ -57,7 +61,7 @@ class OfferProfileStateTest {
             dOther = "10000"
         )
 
-        val newProfile = state.toOfferProfile()
+        val newProfile = state.toOfferProfile(SalaryAssumptions())
         assertEquals(Regime.NEW, newProfile.regime)
         assertZeroDeductions(newProfile.deductions)
 
@@ -71,8 +75,9 @@ class OfferProfileStateTest {
 
         // Switching back to Old Regime restores the preserved entries for the profile.
         state.regime = Regime.OLD
-        val oldProfile = state.toOfferProfile()
-        assertEquals(100_000.0, oldProfile.deductions.section80C, 0.01)
+        val oldProfile = state.toOfferProfile(SalaryAssumptions())
+        // At 50% basic the employee PF is ₹1.2L, leaving ₹30,000 of manual 80C room.
+        assertEquals(30_000.0, oldProfile.deductions.section80C, 0.01)
         assertEquals(25_000.0, oldProfile.deductions.section80D, 0.01)
         assertEquals(50_000.0, oldProfile.deductions.nps80CCD1B, 0.01)
         assertEquals(200_000.0, oldProfile.deductions.homeLoanInterest, 0.01)
@@ -94,7 +99,7 @@ class OfferProfileStateTest {
             annualCtc = 2_000_000.0,
             regime = Regime.NEW,
             deductions = oldOnly
-        ).toSalaryInputs()
+        ).toSalaryInputs(SalaryAssumptions())
         assertZeroDeductions(newInputs.deductions)
 
         // Employer NPS 80CCD(2) is allowed under both regimes and must not be stripped.
@@ -103,7 +108,7 @@ class OfferProfileStateTest {
             annualCtc = 2_000_000.0,
             regime = Regime.NEW,
             deductions = withEmployerNps
-        ).toSalaryInputs()
+        ).toSalaryInputs(SalaryAssumptions())
         assertEquals(50_000.0, newWithNps.deductions.nps80CCD2, 0.01)
         assertEquals(0.0, newWithNps.deductions.section80C, 0.01)
 
@@ -111,7 +116,7 @@ class OfferProfileStateTest {
             annualCtc = 2_000_000.0,
             regime = Regime.OLD,
             deductions = oldOnly
-        ).toSalaryInputs()
+        ).toSalaryInputs(SalaryAssumptions())
         assertEquals(100_000.0, oldInputs.deductions.section80C, 0.01)
         assertEquals(25_000.0, oldInputs.deductions.section80D, 0.01)
         assertEquals(50_000.0, oldInputs.deductions.nps80CCD1B, 0.01)
@@ -121,18 +126,64 @@ class OfferProfileStateTest {
 
         // Stale Old-regime deductions must not change a New-regime comparison result.
         val clean = OfferComparer.evaluate(
-            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.NEW)
+            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.NEW),
+            SalaryAssumptions()
         ).result
         val withStale = OfferComparer.evaluate(
             OfferProfile(
                 annualCtc = 2_000_000.0,
                 regime = Regime.NEW,
                 deductions = oldOnly
-            )
+            ),
+            SalaryAssumptions()
         ).result
         assertEquals(clean.incomeTax, withStale.incomeTax, 0.01)
         assertEquals(clean.annualInHand, withStale.annualInHand, 0.01)
         assertEquals(0.0, withStale.tax.section80CApplied, 0.01)
+    }
+
+    @Test
+    fun toSalaryInputs_carriesSharedSalaryTabAssumptions() {
+        val assumptions = SalaryAssumptions(
+            financialYear = FinancialYear.FY_2025_26,
+            pfCappedAt15k = true,
+            includeGratuity = true,
+            professionalTaxAnnual = 1200.0,
+            ageBand = AgeBand.SUPER_SENIOR_80_PLUS,
+            includeEmployeePfIn80C = false
+        )
+        val inputs = OfferProfile(annualCtc = 2_000_000.0).toSalaryInputs(assumptions)
+
+        assertEquals(FinancialYear.FY_2025_26, inputs.financialYear)
+        assertTrue(inputs.pfCappedAt15k)
+        assertTrue(inputs.includeGratuity)
+        assertEquals(1200.0, inputs.professionalTaxAnnual, 0.01)
+        assertEquals(AgeBand.SUPER_SENIOR_80_PLUS, inputs.ageBand)
+        assertFalse(inputs.includeEmployeePfIn80C)
+    }
+
+    @Test
+    fun toOfferProfile_clampsDeductionsToSharedAssumptions() {
+        val state = OfferProfileState(
+            ctc = "2000000",
+            regime = Regime.OLD,
+            d80c = "150000",
+            d80d = "50000"
+        )
+        // Below 60: 80D is capped at ₹25,000 and 80C leaves room for employee PF.
+        val below60 = state.toOfferProfile(SalaryAssumptions(ageBand = AgeBand.BELOW_60))
+        assertEquals(25_000.0, below60.deductions.section80D, 0.01)
+        assertEquals(30_000.0, below60.deductions.section80C, 0.01)
+
+        // Senior: 80D cap rises, and excluding PF from 80C frees the full ₹1.5L.
+        val senior = state.toOfferProfile(
+            SalaryAssumptions(
+                ageBand = AgeBand.SENIOR_60_80,
+                includeEmployeePfIn80C = false
+            )
+        )
+        assertEquals(50_000.0, senior.deductions.section80D, 0.01)
+        assertEquals(150_000.0, senior.deductions.section80C, 0.01)
     }
 
     private fun assertZeroDeductions(d: TaxDeductions) {

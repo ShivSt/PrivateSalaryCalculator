@@ -6,6 +6,7 @@ import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.TaxDeductions
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
@@ -35,9 +36,9 @@ class OfferComparerTest {
             metro = false,
             deductions = TaxDeductions(section80C = 100_000.0, section80D = 25_000.0)
         )
-        val comparison = OfferComparer.compare(a, b)
-        val expectedA = SalaryCalculator.calculate(a.toSalaryInputs())
-        val expectedB = SalaryCalculator.calculate(b.toSalaryInputs())
+        val comparison = OfferComparer.compare(a, b, SalaryAssumptions())
+        val expectedA = SalaryCalculator.calculate(a.toSalaryInputs(SalaryAssumptions()))
+        val expectedB = SalaryCalculator.calculate(b.toSalaryInputs(SalaryAssumptions()))
 
         assertEquals(expectedA.annualInHand, comparison.offerA.result.annualInHand, eps)
         assertEquals(expectedB.annualInHand, comparison.offerB.result.annualInHand, eps)
@@ -55,78 +56,110 @@ class OfferComparerTest {
             basicPercentOfCtc = 0.45,
             metro = false
         )
-        val comparison = OfferComparer.compare(a, a)
+        val comparison = OfferComparer.compare(a, a, SalaryAssumptions())
         assertEquals(0.0, comparison.annualInHandDifference, eps)
         assertEquals(0.0, comparison.monthlyInHandDifference, eps)
         assertEquals(0.0, comparison.annualTaxDifference, eps)
     }
 
     @Test
-    fun compare_matchesSalaryTabForIdenticalInputs_acrossIncomeMatrixAndRegimes() {
+    fun compare_matchesSalaryTabForIdenticalInputs_acrossIncomeMatrixRegimesAndAssumptions() {
         val matrix = listOf(
             150_000.0, 250_000.0, 500_000.0, 800_000.0, 1_250_000.0, 1_500_000.0,
             1_800_000.0, 2_000_000.0, 2_500_000.0, 3_000_000.0, 3_500_000.0,
             4_000_000.0, 5_000_000.0, 6_000_000.0, 7_000_000.0, 8_000_000.0,
             10_000_000.0
         )
-        for (ctc in matrix) {
-            for (regime in Regime.entries) {
-                for (metro in listOf(true, false)) {
-                    val label = "ctc=$ctc regime=$regime metro=$metro"
-                    // Deductions fit inside every per-field cap for the whole matrix and
-                    // match the Compare tab's fixed assumptions (FY latest, age below 60,
-                    // pro tax ₹2,400, no PF cap/gratuity/employer NPS, PF included in 80C).
-                    val profile = OfferProfile(
-                        annualCtc = ctc,
-                        basicPercentOfCtc = 0.50,
-                        regime = regime,
-                        metro = metro,
-                        deductions = TaxDeductions(
-                            section80C = 50_000.0,
-                            section80D = 25_000.0,
-                            nps80CCD1B = 50_000.0,
-                            homeLoanInterest = 200_000.0,
-                            hraExemption = 20_000.0,
-                            otherDeductions = 10_000.0
+        // One entry per interesting combination of the Salary-tab settings Compare
+        // inherits (#103, #105): FY, PF cap, gratuity, professional tax, age band and
+        // PF-in-80C.
+        val assumptionSets = listOf(
+            SalaryAssumptions(),
+            SalaryAssumptions(
+                financialYear = FinancialYear.FY_2025_26,
+                pfCappedAt15k = true,
+                includeGratuity = true,
+                professionalTaxAnnual = 2500.0,
+                includeEmployeePfIn80C = false
+            ),
+            SalaryAssumptions(
+                pfCappedAt15k = true,
+                professionalTaxAnnual = 0.0,
+                ageBand = AgeBand.SENIOR_60_80
+            ),
+            SalaryAssumptions(
+                financialYear = FinancialYear.FY_2025_26,
+                includeGratuity = true,
+                professionalTaxAnnual = 1200.0,
+                ageBand = AgeBand.SUPER_SENIOR_80_PLUS,
+                includeEmployeePfIn80C = false
+            ),
+            SalaryAssumptions(
+                pfCappedAt15k = true,
+                includeGratuity = true,
+                ageBand = AgeBand.SUPER_SENIOR_80_PLUS
+            )
+        )
+        for (assumptions in assumptionSets) {
+            for (ctc in matrix) {
+                for (regime in Regime.entries) {
+                    for (metro in listOf(true, false)) {
+                        val label = "ctc=$ctc regime=$regime metro=$metro $assumptions"
+                        // 80D is deliberately above the below-60 cap so the age-band cap
+                        // is exercised; both tabs must clamp it identically.
+                        val profile = OfferProfile(
+                            annualCtc = ctc,
+                            basicPercentOfCtc = 0.50,
+                            regime = regime,
+                            metro = metro,
+                            deductions = TaxDeductions(
+                                section80C = 50_000.0,
+                                section80D = 50_000.0,
+                                nps80CCD1B = 50_000.0,
+                                homeLoanInterest = 200_000.0,
+                                hraExemption = 20_000.0,
+                                otherDeductions = 10_000.0
+                            )
                         )
-                    )
-                    val compared = OfferComparer.evaluate(profile).result
-                    val state = CalculatorState(
-                        fy = FinancialYear.latest,
-                        regime = regime,
-                        ageBand = AgeBand.BELOW_60,
-                        proTax = "2400",
-                        d80c = "50000",
-                        d80d = "25000",
-                        dNps1b = "50000",
-                        dHome = "200000",
-                        dHra = "20000",
-                        dOther = "10000",
-                        pfIn80c = true,
-                        ctc = ctc.toLong().toString(),
-                        basicPercent = 50f,
-                        metro = metro,
-                        pfCapped = false,
-                        gratuity = false,
-                        employerNps = ""
-                    )
-                    val salaryTab = SalaryCalculator.calculate(
-                        CalculatorProjections.salaryInputs(state)
-                    )
+                        val compared = OfferComparer.evaluate(profile, assumptions).result
+                        val state = CalculatorState(
+                            fy = assumptions.financialYear,
+                            regime = regime,
+                            ageBand = assumptions.ageBand,
+                            proTax = assumptions.professionalTaxAnnual.toLong().toString(),
+                            d80c = "50000",
+                            d80d = "50000",
+                            dNps1b = "50000",
+                            dHome = "200000",
+                            dHra = "20000",
+                            dOther = "10000",
+                            pfIn80c = assumptions.includeEmployeePfIn80C,
+                            ctc = ctc.toLong().toString(),
+                            basicPercent = 50f,
+                            metro = metro,
+                            pfCapped = assumptions.pfCappedAt15k,
+                            gratuity = assumptions.includeGratuity,
+                            employerNps = ""
+                        )
+                        val salaryTab = SalaryCalculator.calculate(
+                            CalculatorProjections.salaryInputs(state)
+                        )
 
-                    assertEquals("$label incomeTax", salaryTab.incomeTax, compared.incomeTax, eps)
-                    assertEquals("$label annualInHand", salaryTab.annualInHand, compared.annualInHand, eps)
-                    assertEquals("$label monthlyInHand", salaryTab.monthlyInHand, compared.monthlyInHand, eps)
-                    assertEquals("$label totalDeductions", salaryTab.totalDeductions, compared.totalDeductions, eps)
-                    assertEquals("$label taxableIncome", salaryTab.tax.taxableIncome, compared.tax.taxableIncome, eps)
-                    assertEquals("$label totalTax", salaryTab.tax.totalTax, compared.tax.totalTax, eps)
-                    assertEquals(
-                        "$label section80CApplied",
-                        salaryTab.tax.section80CApplied,
-                        compared.tax.section80CApplied,
-                        eps
-                    )
-                    assertEquals("$label nps", 0.0, compared.nps80CCD2Applied, eps)
+                        assertEquals("$label incomeTax", salaryTab.incomeTax, compared.incomeTax, eps)
+                        assertEquals("$label annualInHand", salaryTab.annualInHand, compared.annualInHand, eps)
+                        assertEquals("$label monthlyInHand", salaryTab.monthlyInHand, compared.monthlyInHand, eps)
+                        assertEquals("$label totalDeductions", salaryTab.totalDeductions, compared.totalDeductions, eps)
+                        assertEquals("$label professionalTax", salaryTab.professionalTax, compared.professionalTax, eps)
+                        assertEquals("$label taxableIncome", salaryTab.tax.taxableIncome, compared.tax.taxableIncome, eps)
+                        assertEquals("$label totalTax", salaryTab.tax.totalTax, compared.tax.totalTax, eps)
+                        assertEquals(
+                            "$label section80CApplied",
+                            salaryTab.tax.section80CApplied,
+                            compared.tax.section80CApplied,
+                            eps
+                        )
+                        assertEquals("$label nps", 0.0, compared.nps80CCD2Applied, eps)
+                    }
                 }
             }
         }
@@ -143,28 +176,32 @@ class OfferComparerTest {
             otherDeductions = 10_000.0
         )
         val newClean = OfferComparer.evaluate(
-            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.NEW)
+            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.NEW),
+            SalaryAssumptions()
         ).result
         val newStale = OfferComparer.evaluate(
             OfferProfile(
                 annualCtc = 2_000_000.0,
                 regime = Regime.NEW,
                 deductions = oldOnly
-            )
+            ),
+            SalaryAssumptions()
         ).result
         assertEquals(newClean.incomeTax, newStale.incomeTax, eps)
         assertEquals(newClean.annualInHand, newStale.annualInHand, eps)
         assertEquals(0.0, newStale.tax.section80CApplied, eps)
 
         val oldNoDeductions = OfferComparer.evaluate(
-            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.OLD)
+            OfferProfile(annualCtc = 2_000_000.0, regime = Regime.OLD),
+            SalaryAssumptions()
         ).result
         val oldWithDeductions = OfferComparer.evaluate(
             OfferProfile(
                 annualCtc = 2_000_000.0,
                 regime = Regime.OLD,
                 deductions = oldOnly
-            )
+            ),
+            SalaryAssumptions()
         ).result
         assertTrue(oldWithDeductions.incomeTax < oldNoDeductions.incomeTax)
         assertEquals(150_000.0, oldWithDeductions.tax.section80CApplied, eps)
@@ -181,7 +218,10 @@ class OfferComparerTest {
                     regime = regime,
                     employerNps = nps
                 )
-                val compared = OfferComparer.evaluate(offerState.toOfferProfile()).result
+                val compared = OfferComparer.evaluate(
+                    offerState.toOfferProfile(SalaryAssumptions()),
+                    SalaryAssumptions()
+                ).result
                 val salaryState = CalculatorState(
                     ctc = "2000000",
                     basicPercent = 50f,
@@ -261,5 +301,34 @@ class OfferComparerTest {
         // Reuse the shared privacy-preserving actions rather than duplicating clipboard/share code.
         assertFalse(src.contains("ClipboardManager"))
         assertFalse(src.contains("ACTION_SEND"))
+    }
+
+    @Test
+    fun compareScreen_inheritsSalaryTabAssumptionsAndShowsThem() {
+        val file = listOf(
+            File("../app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
+            File("app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
+            File("src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt")
+        ).firstOrNull { it.exists() } ?: error("CompareScreen.kt not found")
+        val src = file.readText()
+        assertTrue(src.contains("CalculatorProjections.salaryAssumptions(calculatorState)"))
+        assertTrue(src.contains("CompareAssumptionsCard(assumptions)"))
+        assertTrue(src.contains("pfCappedAt15k = assumptions.pfCappedAt15k"))
+        assertTrue(src.contains("includeEmployeePf = assumptions.includeEmployeePfIn80C"))
+        assertTrue(src.contains("InputLimits.section80DCap(assumptions.ageBand, fy)"))
+        assertTrue(src.contains("remember(profileA, profileB, assumptions)"))
+        assertFalse("Compare must not fall back to the latest FY", src.contains("FinancialYear.latest"))
+        assertFalse("Compare must not hardcode the age band", src.contains("AgeBand.BELOW_60"))
+        assertFalse("Compare must not hardcode PF-in-80C", src.contains("includeEmployeePf = true"))
+
+        val resources = listOf(
+            File("../app/src/main/res/values/strings.xml"),
+            File("app/src/main/res/values/strings.xml"),
+            File("src/main/res/values/strings.xml")
+        ).firstOrNull { it.exists() } ?: error("strings.xml not found")
+        val strings = resources.readText()
+        assertTrue(strings.contains("name=\"compare_assumptions_subtitle\""))
+        assertTrue(strings.contains("Referenced from the Salary tab"))
+        assertTrue(strings.contains("name=\"compare_assumptions_note\""))
     }
 }

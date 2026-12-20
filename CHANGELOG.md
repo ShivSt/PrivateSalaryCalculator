@@ -24,6 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation convention tests read the README plus every `docs/*.md` page, so a
   section can move between pages without breaking CI.
 
+### Fixed
+- Compare now evaluates offers with the same financial year, PF cap, gratuity,
+  professional-tax, PF-in-80C and age-band settings as the Salary tab instead of fixed
+  defaults, so identical inputs give identical take-home and tax on every tab. A
+  collapsible Assumptions card lists the inherited settings (#103, #105).
+
 ## [1.3.0] - 2026-12-19
 
 ### Added

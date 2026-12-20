@@ -6,6 +6,7 @@ import app.shiv.salarycalc.logic.TaxCalculator
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.SalaryInputs
 import app.shiv.salarycalc.model.TaxDeductions
 import app.shiv.salarycalc.ui.buildCompareSummary
@@ -78,7 +79,7 @@ class SummaryTest {
                 otherDeductions = 10_000.0
             )
         )
-        val comparison = OfferComparer.compare(offerA, offerB)
+        val comparison = OfferComparer.compare(offerA, offerB, SalaryAssumptions())
         val resultA = comparison.offerA.result
         val resultB = comparison.offerB.result
         val summary = buildCompareSummary(comparison)
@@ -143,7 +144,7 @@ class SummaryTest {
     fun compareSummary_reportsWhenOfferAIsBetter() {
         val offerA = OfferProfile(annualCtc = 2_000_000.0, regime = Regime.NEW, metro = true)
         val offerB = OfferProfile(annualCtc = 1_200_000.0, regime = Regime.NEW, metro = true)
-        val comparison = OfferComparer.compare(offerA, offerB)
+        val comparison = OfferComparer.compare(offerA, offerB, SalaryAssumptions())
         val summary = buildCompareSummary(comparison)
 
         val diffAnnual = comparison.annualInHandDifference
@@ -176,7 +177,7 @@ class SummaryTest {
             regime = Regime.NEW,
             metro = true
         )
-        val summary = buildCompareSummary(OfferComparer.compare(offerA, offerB))
+        val summary = buildCompareSummary(OfferComparer.compare(offerA, offerB, SalaryAssumptions()))
 
         assertTrue(summary.contains("Both offers give the same estimated take-home."))
         assertFalse(summary.contains("Employer NPS"))
