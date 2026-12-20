@@ -49,10 +49,11 @@ taps through Compose's `LocalHapticFeedback`. Turning it off stops them immediat
 
 ## Clipboard and sharing
 
-**Copy summary** and **Share summary** run only when you tap them. Copy uses the system
-clipboard and marks the entry sensitive on Android 13+ so the figures are hidden from the
-clipboard preview; Share opens the system chooser via `ACTION_SEND`. Nothing is shared
-automatically, and no network permission is added. The About screen's **View source on
+**Copy summary** and **Share summary** on the Salary, Income Tax and Compare tabs run
+only when you tap them. Copy uses the system clipboard and marks the entry sensitive on
+Android 13+ so the figures are hidden from the clipboard preview; Share opens the system
+chooser via `ACTION_SEND`. Nothing is shared automatically, and no network permission is
+added. The About screen's **View source on
 GitHub** link opens your browser when tapped; the app itself still has no `INTERNET`
 permission.
 

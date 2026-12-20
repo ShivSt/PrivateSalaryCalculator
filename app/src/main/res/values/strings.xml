@@ -246,6 +246,7 @@
     <string name="compare_row_annual_diff">Annual in-hand difference (B - A)</string>
     <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
     <string name="compare_note" formatted="false">Uses the same financial year, PF settings and ₹2,400/year professional tax as the main calculator; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
+    <string name="compare_share_summary_title">Share comparison</string>
 
     <!-- Settings screen -->
     <string name="about_appearance_title">Appearance</string>
@@ -334,5 +335,19 @@
     <string name="summary_total_tax_annual">Total tax (annual): %1$s</string>
     <string name="summary_per_month">Per month: %1$s</string>
     <string name="summary_effective_rate_gross">Effective rate on gross: %1$s%%</string>
+    <string name="summary_compare_title">Offer comparison — FY %1$s</string>
+    <string name="summary_compare_basic_percent">Basic salary: %1$s%% of CTC</string>
+    <string name="summary_compare_regime">Tax regime: %1$s</string>
+    <string name="summary_compare_city">City: %1$s</string>
+    <string name="summary_compare_metro">Metro</string>
+    <string name="summary_compare_non_metro">Non-metro</string>
+    <string name="summary_compare_employer_nps">Employer NPS 80CCD(2): %1$s</string>
+    <string name="summary_compare_section_80c">Section 80C: %1$s</string>
+    <string name="summary_compare_section_80d">Section 80D: %1$s</string>
+    <string name="summary_compare_nps_80ccd1b">NPS 80CCD(1B): %1$s</string>
+    <string name="summary_compare_home_loan">Home loan interest: %1$s</string>
+    <string name="summary_compare_hra">HRA exemption: %1$s</string>
+    <string name="summary_compare_other_deductions">Other deductions: %1$s</string>
+    <string name="summary_compare_income_tax">Income tax (annual): %1$s</string>
     <string name="summary_disclaimer">Estimate only — not tax advice.</string>
 </resources>

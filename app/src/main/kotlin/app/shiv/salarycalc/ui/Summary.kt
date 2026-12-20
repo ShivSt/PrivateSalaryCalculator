@@ -2,6 +2,9 @@ package app.shiv.salarycalc.ui
 
 import android.content.Context
 import app.shiv.salarycalc.R
+import app.shiv.salarycalc.logic.OfferComparison
+import app.shiv.salarycalc.logic.OfferResult
+import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryInputs
 import app.shiv.salarycalc.model.SalaryResult
 import app.shiv.salarycalc.model.TaxResult
@@ -119,4 +122,238 @@ fun buildTaxSummary(context: Context, result: TaxResult): String {
     lines.add("")
     lines.add(context.getString(R.string.summary_disclaimer))
     return lines.joinToString("\n")
+}
+
+/**
+ * Plain-text summary of a two-offer comparison, for the user-initiated copy/share actions.
+ * The UI uses the [Context] overload so every label comes from `strings.xml`; this pure
+ * overload keeps the original English output available to JVM unit tests.
+ */
+fun buildCompareSummary(comparison: OfferComparison): String {
+    val lines = mutableListOf(
+        "Offer comparison — FY ${comparison.offerA.result.tax.financialYear.label}",
+        ""
+    )
+    fun addOffer(label: String, offer: OfferResult) {
+        val profile = offer.profile
+        val result = offer.result
+        lines.add(label)
+        lines.add("Annual CTC: ${formatInr(profile.annualCtc)}")
+        lines.add("Basic salary: ${formatBasicPercent(profile.basicPercentOfCtc)}% of CTC")
+        lines.add("Tax regime: ${profile.regime.label}")
+        lines.add("City: ${if (profile.metro) "Metro" else "Non-metro"}")
+        if (profile.employerNps80CCD2 > 0.0) {
+            lines.add("Employer NPS 80CCD(2): ${formatInr(profile.employerNps80CCD2)}")
+        }
+        if (profile.regime == Regime.OLD) {
+            val d = profile.deductions
+            if (d.section80C > 0.0) lines.add("Section 80C: ${formatInr(d.section80C)}")
+            if (d.section80D > 0.0) lines.add("Section 80D: ${formatInr(d.section80D)}")
+            if (d.nps80CCD1B > 0.0) lines.add("NPS 80CCD(1B): ${formatInr(d.nps80CCD1B)}")
+            if (d.homeLoanInterest > 0.0) {
+                lines.add("Home loan interest: ${formatInr(d.homeLoanInterest)}")
+            }
+            if (d.hraExemption > 0.0) lines.add("HRA exemption: ${formatInr(d.hraExemption)}")
+            if (d.otherDeductions > 0.0) {
+                lines.add("Other deductions: ${formatInr(d.otherDeductions)}")
+            }
+        }
+        lines.add("Monthly in-hand: ${formatInr(result.monthlyInHand)}")
+        lines.add("Annual in-hand: ${formatInr(result.annualInHand)}")
+        lines.add("Income tax (annual): ${formatInr(result.incomeTax)}")
+        lines.add("")
+    }
+    addOffer("Offer A", comparison.offerA)
+    addOffer("Offer B", comparison.offerB)
+    lines.add(compareVerdictPlain(comparison))
+    lines.add("")
+    lines.add(
+        "Monthly in-hand difference (B - A): " +
+            formatSignedInr(comparison.monthlyInHandDifference)
+    )
+    lines.add(
+        "Annual in-hand difference (B - A): " +
+            formatSignedInr(comparison.annualInHandDifference)
+    )
+    lines.add(
+        "Annual tax difference (B - A): " +
+            formatSignedInr(comparison.annualTaxDifference)
+    )
+    lines.add("")
+    lines.add("Estimate only — not tax advice.")
+    return lines.joinToString("\n")
+}
+
+/** Localised comparison summary for the Copy / Share actions on the Compare tab. */
+fun buildCompareSummary(context: Context, comparison: OfferComparison): String {
+    val lines = mutableListOf(
+        context.getString(
+            R.string.summary_compare_title,
+            comparison.offerA.result.tax.financialYear.label
+        ),
+        ""
+    )
+    fun addOffer(label: String, offer: OfferResult) {
+        val profile = offer.profile
+        val result = offer.result
+        lines.add(label)
+        lines.add(context.getString(R.string.summary_annual_ctc, formatInr(profile.annualCtc)))
+        lines.add(
+            context.getString(
+                R.string.summary_compare_basic_percent,
+                formatBasicPercent(profile.basicPercentOfCtc)
+            )
+        )
+        lines.add(
+            context.getString(
+                R.string.summary_compare_regime,
+                context.getString(profile.regime.labelRes())
+            )
+        )
+        lines.add(
+            context.getString(
+                R.string.summary_compare_city,
+                context.getString(
+                    if (profile.metro) R.string.summary_compare_metro
+                    else R.string.summary_compare_non_metro
+                )
+            )
+        )
+        if (profile.employerNps80CCD2 > 0.0) {
+            lines.add(
+                context.getString(
+                    R.string.summary_compare_employer_nps,
+                    formatInr(profile.employerNps80CCD2)
+                )
+            )
+        }
+        if (profile.regime == Regime.OLD) {
+            val d = profile.deductions
+            if (d.section80C > 0.0) {
+                lines.add(
+                    context.getString(
+                        R.string.summary_compare_section_80c,
+                        formatInr(d.section80C)
+                    )
+                )
+            }
+            if (d.section80D > 0.0) {
+                lines.add(
+                    context.getString(
+                        R.string.summary_compare_section_80d,
+                        formatInr(d.section80D)
+                    )
+                )
+            }
+            if (d.nps80CCD1B > 0.0) {
+                lines.add(
+                    context.getString(
+                        R.string.summary_compare_nps_80ccd1b,
+                        formatInr(d.nps80CCD1B)
+                    )
+                )
+            }
+            if (d.homeLoanInterest > 0.0) {
+                lines.add(
+                    context.getString(
+                        R.string.summary_compare_home_loan,
+                        formatInr(d.homeLoanInterest)
+                    )
+                )
+            }
+            if (d.hraExemption > 0.0) {
+                lines.add(
+                    context.getString(
+                        R.string.summary_compare_hra,
+                        formatInr(d.hraExemption)
+                    )
+                )
+            }
+            if (d.otherDeductions > 0.0) {
+                lines.add(
+                    context.getString(
+                        R.string.summary_compare_other_deductions,
+                        formatInr(d.otherDeductions)
+                    )
+                )
+            }
+        }
+        lines.add(
+            context.getString(R.string.summary_monthly_in_hand, formatInr(result.monthlyInHand))
+        )
+        lines.add(
+            context.getString(R.string.summary_annual_in_hand, formatInr(result.annualInHand))
+        )
+        lines.add(
+            context.getString(R.string.summary_compare_income_tax, formatInr(result.incomeTax))
+        )
+        lines.add("")
+    }
+    addOffer(context.getString(R.string.compare_offer_a), comparison.offerA)
+    addOffer(context.getString(R.string.compare_offer_b), comparison.offerB)
+    lines.add(compareVerdictLocalized(context, comparison))
+    lines.add("")
+    val monthlyDiffLabel = context.getString(R.string.compare_row_monthly_diff)
+    val annualDiffLabel = context.getString(R.string.compare_row_annual_diff)
+    val taxDiffLabel = context.getString(R.string.compare_row_tax_diff)
+    lines.add(
+        monthlyDiffLabel + ": " +
+            formatSignedInr(context, comparison.monthlyInHandDifference)
+    )
+    lines.add(
+        annualDiffLabel + ": " +
+            formatSignedInr(context, comparison.annualInHandDifference)
+    )
+    lines.add(
+        taxDiffLabel + ": " +
+            formatSignedInr(context, comparison.annualTaxDifference)
+    )
+    lines.add("")
+    lines.add(context.getString(R.string.summary_disclaimer))
+    return lines.joinToString("\n")
+}
+
+private fun formatBasicPercent(fractionOfCtc: Double): String =
+    formatDecimal(fractionOfCtc * 100.0, 1).trimEnd('0').trimEnd('.')
+
+private fun formatSignedInr(value: Double): String = when {
+    value > 0 -> "+ ${formatInr(value)}"
+    value < 0 -> "- ${formatInr(-value)}"
+    else -> formatInr(0.0)
+}
+
+private fun formatSignedInr(context: Context, value: Double): String = when {
+    value > 0 -> context.getString(R.string.value_positive, formatInr(value))
+    value < 0 -> context.getString(R.string.value_negative, formatInr(-value))
+    else -> formatInr(0.0)
+}
+
+private fun compareVerdictPlain(comparison: OfferComparison): String {
+    val diffAnnual = comparison.annualInHandDifference
+    val diffMonthly = comparison.monthlyInHandDifference
+    return when {
+        diffAnnual > 0 -> "Offer B leaves ${formatInr(diffAnnual)} more per year " +
+            "(${formatInr(diffMonthly)}/month) in hand than Offer A."
+        diffAnnual < 0 -> "Offer A leaves ${formatInr(-diffAnnual)} more per year " +
+            "(${formatInr(-diffMonthly)}/month) in hand than Offer B."
+        else -> "Both offers give the same estimated take-home."
+    }
+}
+
+private fun compareVerdictLocalized(context: Context, comparison: OfferComparison): String {
+    val diffAnnual = comparison.annualInHandDifference
+    val diffMonthly = comparison.monthlyInHandDifference
+    return when {
+        diffAnnual > 0 -> context.getString(
+            R.string.compare_verdict_b_more,
+            formatInr(diffAnnual),
+            formatInr(diffMonthly)
+        )
+        diffAnnual < 0 -> context.getString(
+            R.string.compare_verdict_a_more,
+            formatInr(-diffAnnual),
+            formatInr(-diffMonthly)
+        )
+        else -> context.getString(R.string.compare_verdict_same)
+    }
 }

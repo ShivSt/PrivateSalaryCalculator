@@ -11,6 +11,7 @@ import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.state.OfferProfileState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -238,5 +239,27 @@ class OfferComparerTest {
                 "name=\"compare_deductions_subtitle_old\">Old-regime deductions · tap to open"
             )
         )
+    }
+
+    @Test
+    fun compareScreen_showsSummaryActionsOnlyWhenBothOffersHaveCtc() {
+        val file = listOf(
+            File("../app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
+            File("app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
+            File("src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt")
+        ).firstOrNull { it.exists() } ?: error("CompareScreen.kt not found")
+        val src = file.readText()
+        val gatedBlock = Regex(
+            """if \(hasBothOffers\) \{(.*?)\} else \{""",
+            RegexOption.DOT_MATCHES_ALL
+        ).find(src)?.groupValues?.get(1) ?: error("hasBothOffers block not found")
+
+        assertTrue(gatedBlock.contains("ComparisonCard(comparison)"))
+        assertTrue(gatedBlock.contains("SummaryActions(summary = summary)"))
+        assertTrue(gatedBlock.contains("R.string.compare_share_summary_title"))
+        assertTrue(src.contains("buildCompareSummary(context, comparison)"))
+        // Reuse the shared privacy-preserving actions rather than duplicating clipboard/share code.
+        assertFalse(src.contains("ClipboardManager"))
+        assertFalse(src.contains("ACTION_SEND"))
     }
 }

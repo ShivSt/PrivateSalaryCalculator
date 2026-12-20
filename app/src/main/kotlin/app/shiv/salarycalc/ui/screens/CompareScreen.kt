@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +34,7 @@ import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.ui.buildCompareSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
@@ -41,6 +43,7 @@ import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.StatTile
+import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
@@ -62,6 +65,8 @@ fun CompareScreen(modifier: Modifier = Modifier) {
     val profileB = offerB.toOfferProfile()
     val hasBothOffers = profileA.annualCtc > 0 && profileB.annualCtc > 0
     val comparison = remember(profileA, profileB) { OfferComparer.compare(profileA, profileB) }
+    val context = LocalContext.current
+    val summary = remember(context, comparison) { buildCompareSummary(context, comparison) }
     val hapticReset = rememberHapticClick {
         offerA.reset()
         offerB.reset()
@@ -77,6 +82,10 @@ fun CompareScreen(modifier: Modifier = Modifier) {
         results = {
             if (hasBothOffers) {
                 ComparisonCard(comparison)
+                Spacer(Modifier.height(14.dp))
+                SectionCard(title = stringResource(R.string.compare_share_summary_title)) {
+                    SummaryActions(summary = summary)
+                }
             } else {
                 SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
                     Text(

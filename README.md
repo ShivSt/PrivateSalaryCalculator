@@ -61,9 +61,10 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
   NPS 80CCD(2), gross and take-home, with adjustable assumptions and enforced caps.
 - **Income Tax tab:** FY and regime selection, detailed breakup, 87A rebate and
   surcharge relief, plus HRA and 80C helper calculators.
-- **Compare tab:** two in-memory offers side by side with in-hand and tax differences.
+- **Compare tab:** two in-memory offers side by side with in-hand and tax differences,
+  plus a Copy/Share summary once both offers have a CTC.
 - **Across tabs:** shared FY, regime, age band, professional tax and deductions;
-  Copy/Share summary only when you tap it.
+  Copy/Share summary on Salary, Tax and Compare only when you tap it.
 - **Settings:** theme, Material You, haptic feedback, screenshot blocking, privacy notes
   and About.
 
