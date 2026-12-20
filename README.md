@@ -9,15 +9,12 @@
 All core functionality for an "Indian Salary Calculator" app — with
 **zero ads, zero trackers, and no network access whatsoever.**
 
+[![Get it on GitHub](https://img.shields.io/badge/GET_IT_ON-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
+[![Get it on Obtainium](https://img.shields.io/badge/GET_IT_ON-Obtainium-6f42c1?style=for-the-badge&logo=android&logoColor=white)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator)
+
 [![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
-[![Android Release](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/release.yml/badge.svg)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/release.yml)
-![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)
-![Min SDK](https://img.shields.io/badge/minSdk-24-0E7C66)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
-![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)
-![No Trackers](https://img.shields.io/badge/Trackers-0-2E7D32)
-![Ads](https://img.shields.io/badge/Ads-None-2E7D32)
-![License](https://img.shields.io/badge/License-MIT-blue)
+[![Release](https://img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator?label=Release)](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
+[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 </div>
 
@@ -113,6 +110,10 @@ On Windows use `gradlew.bat`. Full steps, output paths and requirements:
 
 Every release publishes a single asset,
 - **[PrivateSalaryCalc.apk](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)**
+
+To install and auto-update straight from these releases, add
+`https://github.com/ShivSt/PrivateSalaryCalculator` in
+[Obtainium](https://github.com/ImranR98/Obtainium) (or tap the Obtainium badge above).
 
 
 ---
