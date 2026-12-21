@@ -247,21 +247,28 @@ class OfferComparerTest {
     }
 
     @Test
-    fun compareScreen_keepsDeductionsCardVisible_hidingOldOnlyFieldsOnNewRegime() {
+    fun compareDeductionsSection_hidesOldOnlyFieldsOnNewRegime() {
         val file = listOf(
             File("../app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
             File("app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
             File("src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt")
         ).firstOrNull { it.exists() } ?: error("CompareScreen.kt not found")
         val src = file.readText()
-        assertTrue(src.contains("ExpandableSectionCard("))
+        assertTrue(src.contains("DeductionsSection("))
         assertTrue(src.contains("R.string.deductions_title"))
-        // Old-regime amount fields are gated inside the card rather than the whole card
-        // being hidden on the New Regime.
-        assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.OLD)"))
-        assertTrue(src.contains("AnimatedVisibility(visible = state.regime == Regime.NEW)"))
         assertTrue(src.contains("R.string.compare_new_regime_note"))
         assertTrue(src.contains("R.string.compare_deductions_subtitle_old"))
+
+        // Old-regime amount fields are gated inside the shared card rather than the whole
+        // card being hidden on the New Regime.
+        val section = listOf(
+            File("../app/src/main/kotlin/app/shiv/salarycalc/ui/components/fields/DeductionsSection.kt"),
+            File("app/src/main/kotlin/app/shiv/salarycalc/ui/components/fields/DeductionsSection.kt"),
+            File("src/main/kotlin/app/shiv/salarycalc/ui/components/fields/DeductionsSection.kt")
+        ).firstOrNull { it.exists() } ?: error("DeductionsSection.kt not found")
+        val sectionSrc = section.readText()
+        assertTrue(sectionSrc.contains("AnimatedVisibility(visible = regime == Regime.OLD)"))
+        assertTrue(sectionSrc.contains("AnimatedVisibility(visible = regime == Regime.NEW)"))
 
         val resources = listOf(
             File("../app/src/main/res/values/strings.xml"),

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -29,10 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
-import app.shiv.salarycalc.logic.HraCalculator
 import app.shiv.salarycalc.logic.InputLimits
-import app.shiv.salarycalc.logic.Section80CTracker
-import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.model.TaxResult
@@ -40,22 +36,25 @@ import app.shiv.salarycalc.ui.buildTaxSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.CardShape
-import app.shiv.salarycalc.ui.components.ChipChooser
-import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
-import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
+import app.shiv.salarycalc.ui.components.fields.AgeBandChooser
+import app.shiv.salarycalc.ui.components.fields.DeductionAmount
+import app.shiv.salarycalc.ui.components.fields.DeductionsSection
+import app.shiv.salarycalc.ui.components.fields.PfIn80CToggle
+import app.shiv.salarycalc.ui.components.fields.RegimeSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatCompactInr
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
+import app.shiv.salarycalc.ui.sections.tax.HraCalculatorSection
+import app.shiv.salarycalc.ui.sections.tax.Section80CTrackerSection
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
-import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -102,17 +101,10 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         modifier = modifier,
         inputs = {
             SectionCard(title = stringResource(R.string.tax_fy_regime_title)) {
-                Text(
-                    stringResource(R.string.label_tax_regime),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(6.dp))
-                SegmentedSelector(
-                    options = listOf(Regime.NEW, Regime.OLD),
+                RegimeSelector(
                     selected = state.regime,
                     onSelected = { state.regime = it },
-                    label = { it.displayLabel() }
+                    showLabel = false
                 )
             }
 
@@ -184,30 +176,22 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                 AnimatedVisibility(visible = state.regime == Regime.OLD) {
                     Column {
                         Spacer(Modifier.height(4.dp))
-                        Text(
-                            stringResource(R.string.label_age_group),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        ChipChooser(
-                            options = AgeBand.entries,
+                        AgeBandChooser(
                             selected = state.ageBand,
-                            onSelected = { state.ageBand = it },
-                            label = { it.displayLabel() }
+                            onSelected = { state.ageBand = it }
                         )
                     }
                 }
             }
 
-            ExpandableSectionCard(
+            DeductionsSection(
                 title = stringResource(R.string.deductions_title),
-                initiallyExpanded = true
-            ) {
-                AmountField(
-                    stringResource(R.string.tax_employer_nps_label),
-                    state.dNps2,
-                    { state.dNps2 = it },
+                initiallyExpanded = true,
+                regime = state.regime,
+                employerNps = DeductionAmount(
+                    label = stringResource(R.string.tax_employer_nps_label),
+                    value = state.dNps2,
+                    onValueChange = { state.dNps2 = it },
                     supporting = if (npsBasic > 0.0) {
                         stringResource(
                             R.string.tax_employer_nps_supporting_known,
@@ -221,124 +205,102 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         )
                     },
                     maxValue = maxEmployerNps
-                )
-                AnimatedVisibility(visible = state.regime == Regime.OLD) {
-                    Column {
-                        Spacer(Modifier.height(10.dp))
-                        AmountField(
-                            label = if (state.pfIn80c) {
-                                stringResource(R.string.label_80c_excluding_pf)
-                            } else {
-                                stringResource(
-                                    R.string.label_80c_max,
-                                    formatInr(InputLimits.section80CCap(state.fy))
-                                )
-                            },
-                            value = state.d80c,
-                            onValueChange = { state.d80c = it },
-                            supporting = if (state.pfIn80c) {
-                                stringResource(
-                                    R.string.supporting_80c_with_pf,
-                                    formatInr(employeePf),
-                                    formatInr(max80C),
-                                    formatInr(InputLimits.section80CCap(state.fy))
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.supporting_80c_plain,
-                                    formatInr(max80C)
-                                )
-                            },
-                            maxValue = max80C
+                ),
+                section80C = DeductionAmount(
+                    label = if (state.pfIn80c) {
+                        stringResource(R.string.label_80c_excluding_pf)
+                    } else {
+                        stringResource(
+                            R.string.label_80c_max,
+                            formatInr(InputLimits.section80CCap(state.fy))
                         )
-                        Spacer(Modifier.height(4.dp))
-                        LabeledSwitch(
-                            label = stringResource(R.string.label_pf_in_80c),
-                            description = if (employeePf > 0) {
-                                stringResource(
-                                    R.string.desc_pf_in_80c_tax_with_pf,
-                                    formatInr(employeePf),
-                                    formatInr(InputLimits.section80CCap(state.fy))
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.desc_pf_in_80c_tax_no_pf,
-                                    formatInr(InputLimits.section80CCap(state.fy))
-                                )
-                            },
-                            checked = state.pfIn80c,
-                            onCheckedChange = { state.pfIn80c = it }
+                    },
+                    value = state.d80c,
+                    onValueChange = { state.d80c = it },
+                    supporting = if (state.pfIn80c) {
+                        stringResource(
+                            R.string.supporting_80c_with_pf,
+                            formatInr(employeePf),
+                            formatInr(max80C),
+                            formatInr(InputLimits.section80CCap(state.fy))
                         )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            label = stringResource(R.string.label_80d, formatInr(max80D)),
-                            value = state.d80d,
-                            onValueChange = { state.d80d = it },
-                            supporting = stringResource(R.string.supporting_80d),
-                            maxValue = max80D
+                    } else {
+                        stringResource(R.string.supporting_80c_plain, formatInr(max80C))
+                    },
+                    maxValue = max80C
+                ),
+                pfIn80C = PfIn80CToggle(
+                    checked = state.pfIn80c,
+                    onCheckedChange = { state.pfIn80c = it },
+                    supporting = if (employeePf > 0) {
+                        stringResource(
+                            R.string.desc_pf_in_80c_tax_with_pf,
+                            formatInr(employeePf),
+                            formatInr(InputLimits.section80CCap(state.fy))
                         )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(
-                                R.string.label_nps_80ccd1b,
-                                formatInr(max80CCD1B)
-                            ),
-                            state.dNps1b,
-                            { state.dNps1b = it },
-                            maxValue = max80CCD1B
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(
-                                R.string.label_home_loan_interest,
-                                formatInr(maxHomeLoan)
-                            ),
-                            state.dHome,
-                            { state.dHome = it },
-                            maxValue = maxHomeLoan
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(R.string.label_hra_exemption),
-                            state.dHra,
-                            { state.dHra = it },
-                            supporting = if (salaryHra > 0.0) {
-                                stringResource(
-                                    R.string.supporting_hra_with_hra,
-                                    formatInr(salaryHra)
-                                )
-                            } else {
-                                stringResource(R.string.supporting_hra_unknown_tax)
-                            },
-                            maxValue = maxHraExemption
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(R.string.label_other_deductions_tax),
-                            state.dOther,
-                            { state.dOther = it },
-                            maxValue = maxAmount
+                    } else {
+                        stringResource(
+                            R.string.desc_pf_in_80c_tax_no_pf,
+                            formatInr(InputLimits.section80CCap(state.fy))
                         )
                     }
-                }
-                AnimatedVisibility(visible = state.regime == Regime.NEW) {
-                    Text(
-                        stringResource(R.string.tax_new_regime_note),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
-                }
-            }
+                ),
+                section80D = DeductionAmount(
+                    label = stringResource(R.string.label_80d, formatInr(max80D)),
+                    value = state.d80d,
+                    onValueChange = { state.d80d = it },
+                    supporting = stringResource(R.string.supporting_80d),
+                    maxValue = max80D
+                ),
+                nps80CCD1B = DeductionAmount(
+                    label = stringResource(
+                        R.string.label_nps_80ccd1b,
+                        formatInr(max80CCD1B)
+                    ),
+                    value = state.dNps1b,
+                    onValueChange = { state.dNps1b = it },
+                    maxValue = max80CCD1B
+                ),
+                homeLoanInterest = DeductionAmount(
+                    label = stringResource(
+                        R.string.label_home_loan_interest,
+                        formatInr(maxHomeLoan)
+                    ),
+                    value = state.dHome,
+                    onValueChange = { state.dHome = it },
+                    maxValue = maxHomeLoan
+                ),
+                hraExemption = DeductionAmount(
+                    label = stringResource(R.string.label_hra_exemption),
+                    value = state.dHra,
+                    onValueChange = { state.dHra = it },
+                    supporting = if (salaryHra > 0.0) {
+                        stringResource(
+                            R.string.supporting_hra_with_hra,
+                            formatInr(salaryHra)
+                        )
+                    } else {
+                        stringResource(R.string.supporting_hra_unknown_tax)
+                    },
+                    maxValue = maxHraExemption
+                ),
+                otherDeductions = DeductionAmount(
+                    label = stringResource(R.string.label_other_deductions_tax),
+                    value = state.dOther,
+                    onValueChange = { state.dOther = it },
+                    maxValue = maxAmount
+                ),
+                newRegimeNote = stringResource(R.string.tax_new_regime_note)
+            )
 
             AnimatedVisibility(visible = state.regime == Regime.OLD) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    HraCalculatorCard(
+                    HraCalculatorSection(
                         state = state,
                         salaryBasic = salaryBasic,
                         salaryHra = salaryHra
                     )
-                    Section80CTrackerCard(state = state, employeePf = employeePf)
+                    Section80CTrackerSection(state = state, employeePf = employeePf)
                 }
             }
         },
@@ -398,317 +360,6 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
             Spacer(Modifier.height(24.dp))
         }
     )
-}
-
-@Composable
-private fun HraCalculatorCard(
-    state: CalculatorState,
-    salaryBasic: Double,
-    salaryHra: Double
-) {
-    val rentPaid = state.hraRent.toAmount()
-    val basicSalary = state.hraBasic.toAmount()
-    val hraReceived = state.hraReceived.toAmount()
-    val salaryCfg = TaxData.config(state.fy).salary
-    val breakdown = remember(rentPaid, basicSalary, hraReceived, state.hraMetro, state.fy) {
-        HraCalculator.breakdown(
-            rentPaid = rentPaid,
-            basicSalary = basicSalary,
-            hraReceived = hraReceived,
-            metro = state.hraMetro,
-            financialYear = state.fy
-        )
-    }
-    val hasInputs = rentPaid > 0 && basicSalary > 0
-    val hapticFill = rememberHapticClick {
-        state.hraBasic = salaryBasic.roundToLong().toString()
-        state.hraReceived = salaryHra.roundToLong().toString()
-        state.hraMetro = state.metro
-    }
-    val hapticUseExemption = rememberHapticClick {
-        val cap = CalculatorProjections.hraExemptionInputCap(state)
-        val applied = minOf(breakdown.exemption, cap)
-        state.dHra = applied.roundToLong().toString()
-    }
-    ExpandableSectionCard(
-        title = stringResource(R.string.hra_card_title),
-        subtitle = if (hasInputs) {
-            stringResource(
-                R.string.hra_card_subtitle_estimated,
-                formatInr(breakdown.exemption)
-            )
-        } else {
-            stringResource(R.string.hra_card_subtitle_open)
-        }
-    ) {
-        Text(
-            stringResource(
-                R.string.hra_card_intro,
-                (salaryCfg.hraMetroPercent * 100).roundToInt(),
-                (salaryCfg.hraNonMetroPercent * 100).roundToInt(),
-                (salaryCfg.hraRentBasicPercent * 100).roundToInt()
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            label = stringResource(R.string.label_rent_paid),
-            value = state.hraRent,
-            onValueChange = { state.hraRent = it },
-            maxValue = InputLimits.MAX_ANNUAL_AMOUNT
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            label = stringResource(R.string.label_basic_salary_annual),
-            value = state.hraBasic,
-            onValueChange = { state.hraBasic = it },
-            supporting = stringResource(R.string.supporting_basic_da),
-            maxValue = InputLimits.MAX_ANNUAL_AMOUNT
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            label = stringResource(R.string.label_hra_received_annual),
-            value = state.hraReceived,
-            onValueChange = { state.hraReceived = it },
-            supporting = stringResource(R.string.supporting_hra_component),
-            maxValue = InputLimits.MAX_ANNUAL_AMOUNT
-        )
-        if (salaryBasic > 0) {
-            Spacer(Modifier.height(6.dp))
-            OutlinedButton(
-                onClick = hapticFill,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.button_fill_hra_from_salary))
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        LabeledSwitch(
-            label = stringResource(R.string.label_metro_city),
-            description = stringResource(
-                R.string.desc_metro_hra,
-                (salaryCfg.hraMetroPercent * 100).roundToInt(),
-                (salaryCfg.hraNonMetroPercent * 100).roundToInt()
-            ),
-            checked = state.hraMetro,
-            onCheckedChange = { state.hraMetro = it }
-        )
-        if (hasInputs) {
-            Spacer(Modifier.height(4.dp))
-            HorizontalDivider(
-                Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
-            )
-            ResultRow(
-                stringResource(R.string.hra_result_actual),
-                formatInr(breakdown.actualHraReceived)
-            )
-            ResultRow(
-                stringResource(
-                    if (state.hraMetro) R.string.hra_result_50_metro
-                    else R.string.hra_result_40_nonmetro,
-                    (
-                        (if (state.hraMetro) salaryCfg.hraMetroPercent
-                        else salaryCfg.hraNonMetroPercent) * 100
-                        ).roundToInt()
-                ),
-                formatInr(breakdown.percentOfBasic)
-            )
-            ResultRow(
-                stringResource(
-                    R.string.hra_result_rent_minus_10,
-                    (salaryCfg.hraRentBasicPercent * 100).roundToInt()
-                ),
-                formatInr(breakdown.rentMinusTenPercentOfBasic)
-            )
-            HorizontalDivider(
-                Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
-            )
-            ResultRow(
-                stringResource(R.string.hra_result_exempt_lowest),
-                formatInr(breakdown.exemption),
-                emphasize = true,
-                valueColor = LocalSalaryCalcColors.current.positive
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = hapticUseExemption,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = breakdown.exemption > 0
-            ) {
-                Text(
-                    stringResource(
-                        R.string.button_use_hra_as_exemption,
-                        formatInr(breakdown.exemption)
-                    )
-                )
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.hra_update_note),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun Section80CTrackerCard(state: CalculatorState, employeePf: Double) {
-    val cap80C = InputLimits.section80CCap(state.fy)
-    val ppf = state.c80Ppf.toAmount()
-    val elss = state.c80Elss.toAmount()
-    val life = state.c80Life.toAmount()
-    val tuition = state.c80Tuition.toAmount()
-    val homePrincipal = state.c80HomePrincipal.toAmount()
-    val other = state.c80Other.toAmount()
-    val summary = remember(
-        employeePf, state.pfIn80c, ppf, elss, life, tuition, homePrincipal, other, cap80C
-    ) {
-        Section80CTracker.summarize(
-            employeePf = employeePf,
-            includeEmployeePf = state.pfIn80c,
-            ppf = ppf,
-            elss = elss,
-            lifeInsurance = life,
-            tuitionFees = tuition,
-            homeLoanPrincipal = homePrincipal,
-            other = other,
-            cap = cap80C
-        )
-    }
-    val capPercent = if (summary.cap > 0) summary.eligible / summary.cap * 100.0 else 0.0
-    val hapticUseTotal = rememberHapticClick {
-        val value = if (state.pfIn80c) summary.nonEmployeePfTotal else summary.total
-        val capped = minOf(value, CalculatorProjections.section80CInputCap(state))
-        state.d80c = capped.roundToLong().toString()
-    }
-    ExpandableSectionCard(
-        title = stringResource(R.string.tracker_title),
-        subtitle = if (summary.total > 0) {
-            stringResource(
-                R.string.tracker_subtitle_progress,
-                formatInr(summary.total),
-                formatInr(summary.cap)
-            )
-        } else {
-            stringResource(R.string.tracker_subtitle_empty)
-        }
-    ) {
-        Text(
-            stringResource(R.string.tracker_intro, formatInr(summary.cap)),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(8.dp))
-        ResultRow(
-            stringResource(R.string.tracker_employee_pf_row),
-            if (state.pfIn80c) {
-                formatInr(employeePf)
-            } else {
-                stringResource(
-                    R.string.tracker_employee_pf_excluded,
-                    formatInr(employeePf)
-                )
-            }
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_ppf_annual),
-            state.c80Ppf,
-            { state.c80Ppf = it },
-            maxValue = cap80C
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_elss_annual),
-            state.c80Elss,
-            { state.c80Elss = it },
-            maxValue = cap80C
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_life_insurance_annual),
-            state.c80Life,
-            { state.c80Life = it },
-            maxValue = cap80C
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_tuition_fees_annual),
-            state.c80Tuition,
-            { state.c80Tuition = it },
-            maxValue = cap80C
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_home_loan_principal_annual),
-            state.c80HomePrincipal,
-            { state.c80HomePrincipal = it },
-            supporting = stringResource(R.string.supporting_home_loan_principal),
-            maxValue = cap80C
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_other_80c),
-            state.c80Other,
-            { state.c80Other = it },
-            maxValue = cap80C
-        )
-        Spacer(Modifier.height(4.dp))
-        HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
-        )
-        ResultRow(
-            stringResource(R.string.tracker_total_row),
-            formatInr(summary.total),
-            emphasize = true
-        )
-        ResultRow(
-            stringResource(
-                if (summary.withinCap) R.string.tracker_remaining_room
-                else R.string.tracker_over_cap
-            ),
-            formatInr(if (summary.withinCap) summary.remaining else summary.overCap),
-            valueColor = if (summary.withinCap) LocalSalaryCalcColors.current.positive
-            else MaterialTheme.colorScheme.error
-        )
-        ResultRow(
-            stringResource(R.string.tracker_eligible_capped),
-            formatInr(summary.eligible)
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            stringResource(
-                R.string.tracker_percent_used,
-                formatDecimal(capPercent, 0),
-                formatInr(summary.cap)
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(8.dp))
-        Button(
-            onClick = hapticUseTotal,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = summary.total > 0
-        ) {
-            Text(stringResource(R.string.button_use_total_as_80c))
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            if (state.pfIn80c) {
-                stringResource(R.string.tracker_use_total_note_pf)
-            } else {
-                stringResource(R.string.tracker_use_total_note_plain, formatInr(cap80C))
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
 }
 
 @Composable
