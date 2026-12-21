@@ -17,7 +17,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,8 +33,6 @@ import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
-import app.shiv.salarycalc.model.AgeBand
-import app.shiv.salarycalc.model.AppDefaults
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.buildSalarySummary
@@ -50,6 +47,13 @@ import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.StatTile
 import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
+import app.shiv.salarycalc.ui.components.fields.AgeBandChooser
+import app.shiv.salarycalc.ui.components.fields.BasicPercentSlider
+import app.shiv.salarycalc.ui.components.fields.DeductionAmount
+import app.shiv.salarycalc.ui.components.fields.DeductionsSection
+import app.shiv.salarycalc.ui.components.fields.MetroCitySwitch
+import app.shiv.salarycalc.ui.components.fields.PfIn80CToggle
+import app.shiv.salarycalc.ui.components.fields.RegimeSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatDecimal
@@ -131,32 +135,16 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     label = { stringResource(it.first) }
                 )
                 Spacer(Modifier.height(14.dp))
-                Text(
-                    stringResource(R.string.label_tax_regime),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(6.dp))
-                SegmentedSelector(
-                    options = listOf(Regime.NEW, Regime.OLD),
+                RegimeSelector(
                     selected = state.regime,
-                    onSelected = { state.regime = it },
-                    label = { it.displayLabel() }
+                    onSelected = { state.regime = it }
                 )
                 AnimatedVisibility(visible = state.regime == Regime.OLD) {
                     Column {
                         Spacer(Modifier.height(10.dp))
-                        Text(
-                            stringResource(R.string.label_age_group),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        ChipChooser(
-                            options = AgeBand.entries,
+                        AgeBandChooser(
                             selected = state.ageBand,
-                            onSelected = { state.ageBand = it },
-                            label = { it.displayLabel() }
+                            onSelected = { state.ageBand = it }
                         )
                     }
                 }
@@ -170,25 +158,14 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     metroLabel
                 )
             ) {
-                Text(
-                    stringResource(R.string.salary_basic_percent, state.basicPercent.toInt()),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Slider(
+                BasicPercentSlider(
                     value = state.basicPercent,
-                    onValueChange = { state.basicPercent = it },
-                    valueRange = AppDefaults.BASIC_PERCENT_MIN..AppDefaults.BASIC_PERCENT_MAX,
-                    steps = AppDefaults.BASIC_PERCENT_STEPS
+                    onValueChange = { state.basicPercent = it }
                 )
-                LabeledSwitch(
-                    label = stringResource(R.string.label_metro_city),
-                    description = stringResource(
-                        R.string.desc_metro_hra,
-                        (salaryCfg.hraMetroPercent * 100).roundToInt(),
-                        (salaryCfg.hraNonMetroPercent * 100).roundToInt()
-                    ),
+                MetroCitySwitch(
                     checked = state.metro,
-                    onCheckedChange = { state.metro = it }
+                    onCheckedChange = { state.metro = it },
+                    financialYear = state.fy
                 )
                 LabeledSwitch(
                     label = stringResource(
@@ -226,11 +203,11 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                 )
             }
 
-            ExpandableSectionCard(
+            DeductionsSection(
                 title = stringResource(R.string.deductions_title),
-                initiallyExpanded = true
-            ) {
-                AmountField(
+                initiallyExpanded = true,
+                regime = state.regime,
+                employerNps = DeductionAmount(
                     label = stringResource(R.string.salary_employer_nps_label),
                     value = state.employerNps,
                     onValueChange = { state.employerNps = it },
@@ -240,108 +217,86 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         formatInr(maxEmployerNps)
                     ),
                     maxValue = maxEmployerNps
-                )
-                AnimatedVisibility(visible = state.regime == Regime.OLD) {
-                    Column {
-                        Spacer(Modifier.height(10.dp))
-                        AmountField(
-                            label = if (state.pfIn80c) {
-                                stringResource(R.string.label_80c_excluding_pf)
-                            } else {
-                                stringResource(
-                                    R.string.label_80c_max,
-                                    formatInr(InputLimits.section80CCap(state.fy))
-                                )
-                            },
-                            value = state.d80c,
-                            onValueChange = { state.d80c = it },
-                            supporting = if (state.pfIn80c) {
-                                stringResource(
-                                    R.string.supporting_80c_with_pf,
-                                    formatInr(result.employeePf),
-                                    formatInr(max80C),
-                                    formatInr(InputLimits.section80CCap(state.fy))
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.supporting_80c_plain,
-                                    formatInr(max80C)
-                                )
-                            },
-                            maxValue = max80C
+                ),
+                section80C = DeductionAmount(
+                    label = if (state.pfIn80c) {
+                        stringResource(R.string.label_80c_excluding_pf)
+                    } else {
+                        stringResource(
+                            R.string.label_80c_max,
+                            formatInr(InputLimits.section80CCap(state.fy))
                         )
-                        Spacer(Modifier.height(4.dp))
-                        LabeledSwitch(
-                            label = stringResource(R.string.label_pf_in_80c),
-                            description = stringResource(
-                                R.string.desc_pf_in_80c_salary,
-                                formatInr(result.employeePf),
-                                formatInr(InputLimits.section80CCap(state.fy))
-                            ),
-                            checked = state.pfIn80c,
-                            onCheckedChange = { state.pfIn80c = it }
+                    },
+                    value = state.d80c,
+                    onValueChange = { state.d80c = it },
+                    supporting = if (state.pfIn80c) {
+                        stringResource(
+                            R.string.supporting_80c_with_pf,
+                            formatInr(result.employeePf),
+                            formatInr(max80C),
+                            formatInr(InputLimits.section80CCap(state.fy))
                         )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            label = stringResource(R.string.label_80d, formatInr(max80D)),
-                            value = state.d80d,
-                            onValueChange = { state.d80d = it },
-                            supporting = stringResource(R.string.supporting_80d),
-                            maxValue = max80D
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(
-                                R.string.label_nps_80ccd1b,
-                                formatInr(max80CCD1B)
-                            ),
-                            state.dNps1b,
-                            { state.dNps1b = it },
-                            maxValue = max80CCD1B
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(
-                                R.string.label_home_loan_interest,
-                                formatInr(maxHomeLoan)
-                            ),
-                            state.dHome,
-                            { state.dHome = it },
-                            maxValue = maxHomeLoan
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(R.string.label_hra_exemption),
-                            state.dHra,
-                            { state.dHra = it },
-                            supporting = if (result.hra > 0.0) {
-                                stringResource(
-                                    R.string.supporting_hra_with_hra,
-                                    formatInr(result.hra)
-                                )
-                            } else {
-                                stringResource(R.string.supporting_hra_unknown_salary)
-                            },
-                            maxValue = maxHraExemption
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        AmountField(
-                            stringResource(R.string.label_other_deductions_salary),
-                            state.dOther,
-                            { state.dOther = it },
-                            maxValue = maxAmount
-                        )
-                    }
-                }
-                AnimatedVisibility(visible = state.regime == Regime.NEW) {
-                    Text(
-                        stringResource(R.string.salary_new_regime_note),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp)
+                    } else {
+                        stringResource(R.string.supporting_80c_plain, formatInr(max80C))
+                    },
+                    maxValue = max80C
+                ),
+                pfIn80C = PfIn80CToggle(
+                    checked = state.pfIn80c,
+                    onCheckedChange = { state.pfIn80c = it },
+                    supporting = stringResource(
+                        R.string.desc_pf_in_80c_salary,
+                        formatInr(result.employeePf),
+                        formatInr(InputLimits.section80CCap(state.fy))
                     )
-                }
-            }
+                ),
+                section80D = DeductionAmount(
+                    label = stringResource(R.string.label_80d, formatInr(max80D)),
+                    value = state.d80d,
+                    onValueChange = { state.d80d = it },
+                    supporting = stringResource(R.string.supporting_80d),
+                    maxValue = max80D
+                ),
+                nps80CCD1B = DeductionAmount(
+                    label = stringResource(
+                        R.string.label_nps_80ccd1b,
+                        formatInr(max80CCD1B)
+                    ),
+                    value = state.dNps1b,
+                    onValueChange = { state.dNps1b = it },
+                    maxValue = max80CCD1B
+                ),
+                homeLoanInterest = DeductionAmount(
+                    label = stringResource(
+                        R.string.label_home_loan_interest,
+                        formatInr(maxHomeLoan)
+                    ),
+                    value = state.dHome,
+                    onValueChange = { state.dHome = it },
+                    maxValue = maxHomeLoan
+                ),
+                hraExemption = DeductionAmount(
+                    label = stringResource(R.string.label_hra_exemption),
+                    value = state.dHra,
+                    onValueChange = { state.dHra = it },
+                    supporting = if (result.hra > 0.0) {
+                        stringResource(
+                            R.string.supporting_hra_with_hra,
+                            formatInr(result.hra)
+                        )
+                    } else {
+                        stringResource(R.string.supporting_hra_unknown_salary)
+                    },
+                    maxValue = maxHraExemption
+                ),
+                otherDeductions = DeductionAmount(
+                    label = stringResource(R.string.label_other_deductions_salary),
+                    value = state.dOther,
+                    onValueChange = { state.dOther = it },
+                    maxValue = maxAmount
+                ),
+                newRegimeNote = stringResource(R.string.salary_new_regime_note)
+            )
         },
         results = {
             if (hasCtc) {
