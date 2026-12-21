@@ -4,10 +4,10 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
+import app.shiv.salarycalc.model.AppDefaults
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryAssumptions
@@ -24,9 +24,9 @@ import app.shiv.salarycalc.ui.toAmount
 @Stable
 class OfferProfileState(
     ctc: String = "",
-    basicPercent: Float = 50f,
+    basicPercent: Float = AppDefaults.BASIC_PERCENT,
     regime: Regime = Regime.NEW,
-    metro: Boolean = true,
+    metro: Boolean = AppDefaults.METRO,
     employerNps: String = "",
     d80c: String = "",
     d80d: String = "",
@@ -48,17 +48,18 @@ class OfferProfileState(
     var dOther by mutableStateOf(dOther)
 
     fun reset() {
-        ctc = ""
-        basicPercent = 50f
-        regime = Regime.NEW
-        metro = true
-        employerNps = ""
-        d80c = ""
-        d80d = ""
-        dNps1b = ""
-        dHome = ""
-        dHra = ""
-        dOther = ""
+        val defaults = defaults()
+        ctc = defaults.ctc
+        basicPercent = defaults.basicPercent
+        regime = defaults.regime
+        metro = defaults.metro
+        employerNps = defaults.employerNps
+        d80c = defaults.d80c
+        d80d = defaults.d80d
+        dNps1b = defaults.dNps1b
+        dHome = defaults.dHome
+        dHra = defaults.dHra
+        dOther = defaults.dOther
     }
 
     fun toOfferProfile(assumptions: SalaryAssumptions): OfferProfile {
@@ -111,29 +112,77 @@ class OfferProfileState(
     }
 
     companion object {
-        fun saver(): Saver<OfferProfileState, Any> = listSaver(
+        /** Cold-start values, shared by construction and [reset]. */
+        fun defaults(): OfferProfileState = OfferProfileState()
+
+        /**
+         * Keyed saver: fields are stored by name, so adding one cannot shift the others.
+         * The restore path still accepts the positional list written by older versions.
+         */
+        fun saver(): Saver<OfferProfileState, Any> = Saver(
             save = { s ->
-                listOf(
-                    s.ctc, s.basicPercent, s.regime.name, s.metro,
-                    s.d80c, s.d80d, s.dNps1b, s.dHome, s.dHra, s.dOther,
-                    s.employerNps
+                mapOf(
+                    KEY_CTC to s.ctc,
+                    KEY_BASIC_PERCENT to s.basicPercent,
+                    KEY_REGIME to s.regime.name,
+                    KEY_METRO to s.metro,
+                    KEY_EMPLOYER_NPS to s.employerNps,
+                    KEY_80C to s.d80c,
+                    KEY_80D to s.d80d,
+                    KEY_NPS_1B to s.dNps1b,
+                    KEY_HOME to s.dHome,
+                    KEY_HRA to s.dHra,
+                    KEY_OTHER to s.dOther
                 )
             },
-            restore = { v ->
-                OfferProfileState(
-                    ctc = v[0] as String,
-                    basicPercent = v[1] as Float,
-                    regime = Regime.valueOf(v[2] as String),
-                    metro = v[3] as Boolean,
-                    d80c = v[4] as String,
-                    d80d = v[5] as String,
-                    dNps1b = v[6] as String,
-                    dHome = v[7] as String,
-                    dHra = v[8] as String,
-                    dOther = v[9] as String,
-                    employerNps = v.getOrNull(10) as? String ?: ""
-                )
+            restore = { saved ->
+                when (saved) {
+                    is Map<*, *> -> OfferProfileState(
+                        ctc = saved[KEY_CTC] as? String ?: "",
+                        basicPercent = saved[KEY_BASIC_PERCENT] as? Float
+                            ?: AppDefaults.BASIC_PERCENT,
+                        regime = (saved[KEY_REGIME] as? String)
+                            ?.let { Regime.valueOf(it) } ?: Regime.NEW,
+                        metro = saved[KEY_METRO] as? Boolean ?: AppDefaults.METRO,
+                        employerNps = saved[KEY_EMPLOYER_NPS] as? String ?: "",
+                        d80c = saved[KEY_80C] as? String ?: "",
+                        d80d = saved[KEY_80D] as? String ?: "",
+                        dNps1b = saved[KEY_NPS_1B] as? String ?: "",
+                        dHome = saved[KEY_HOME] as? String ?: "",
+                        dHra = saved[KEY_HRA] as? String ?: "",
+                        dOther = saved[KEY_OTHER] as? String ?: ""
+                    )
+                    // Saved-instance state written by a version that used listSaver.
+                    is List<*> -> fromLegacyList(saved)
+                    else -> null
+                }
             }
         )
+
+        private fun fromLegacyList(v: List<*>): OfferProfileState = OfferProfileState(
+            ctc = v[0] as String,
+            basicPercent = v[1] as Float,
+            regime = Regime.valueOf(v[2] as String),
+            metro = v[3] as Boolean,
+            d80c = v[4] as String,
+            d80d = v[5] as String,
+            dNps1b = v[6] as String,
+            dHome = v[7] as String,
+            dHra = v[8] as String,
+            dOther = v[9] as String,
+            employerNps = v.getOrNull(10) as? String ?: ""
+        )
+
+        private const val KEY_CTC = "ctc"
+        private const val KEY_BASIC_PERCENT = "basicPercent"
+        private const val KEY_REGIME = "regime"
+        private const val KEY_METRO = "metro"
+        private const val KEY_EMPLOYER_NPS = "employerNps"
+        private const val KEY_80C = "d80c"
+        private const val KEY_80D = "d80d"
+        private const val KEY_NPS_1B = "dNps1b"
+        private const val KEY_HOME = "dHome"
+        private const val KEY_HRA = "dHra"
+        private const val KEY_OTHER = "dOther"
     }
 }
