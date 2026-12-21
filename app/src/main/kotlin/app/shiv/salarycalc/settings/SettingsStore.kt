@@ -46,9 +46,9 @@ class SettingsStore(context: Context) {
      * the app unblocked on the next launch. The value is a single boolean, so the
      * synchronous write is negligible.
      */
-    @SuppressLint("ApplySharedPref")
     var blockScreenshots: Boolean
         get() = prefs.getBoolean(KEY_BLOCK_SCREENSHOTS, false)
+        @SuppressLint("ApplySharedPref")
         set(value) {
             prefs.edit().putBoolean(KEY_BLOCK_SCREENSHOTS, value).commit()
         }
