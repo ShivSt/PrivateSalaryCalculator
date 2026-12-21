@@ -101,10 +101,25 @@ class UiPolishTest {
             "ui/components/Common.kt",
             "ui/components/Choosers.kt",
             "ui/components/SummaryActions.kt",
+            "ui/components/fields/AgeBandChooser.kt",
+            "ui/components/fields/BasicPercentSlider.kt",
+            "ui/components/fields/DeductionsSection.kt",
+            "ui/components/fields/MetroCitySwitch.kt",
+            "ui/components/fields/RegimeSelector.kt",
             "ui/screens/SettingsScreen.kt",
             "ui/screens/CompareScreen.kt",
             "ui/screens/SalaryScreen.kt",
-            "ui/screens/TaxScreen.kt"
+            "ui/screens/TaxScreen.kt",
+            "ui/sections/compare/CompareAssumptionsSection.kt",
+            "ui/sections/compare/CompareResultsSection.kt",
+            "ui/sections/compare/OfferEditorSection.kt",
+            "ui/sections/salary/SalaryInputSections.kt",
+            "ui/sections/salary/SalaryRegimeCheckSection.kt",
+            "ui/sections/salary/SalaryResultsSection.kt",
+            "ui/sections/tax/HraSection.kt",
+            "ui/sections/tax/Section80cTrackerSection.kt",
+            "ui/sections/tax/TaxInputsSection.kt",
+            "ui/sections/tax/TaxResultsSection.kt"
         )
         val literalText = Regex("""\bText\(\s*"[^"]+""")
         val literalContentDescription = Regex("""contentDescription\s*=\s*"[^"]+""")
@@ -123,8 +138,12 @@ class UiPolishTest {
 
     @Test
     fun employerNpsRate_comesFromTaxDataInsteadOfUiLiterals() {
-        for (screen in listOf("SalaryScreen.kt", "TaxScreen.kt", "CompareScreen.kt")) {
-            val source = src("ui/screens/$screen")
+        for (screen in listOf(
+            "ui/sections/salary/SalaryInputSections.kt",
+            "ui/sections/tax/TaxInputsSection.kt",
+            "ui/sections/compare/OfferEditorSection.kt"
+        )) {
+            val source = src(screen)
             assertFalse(
                 "$screen must not hardcode the employer NPS rate",
                 source.contains("14 else 10")

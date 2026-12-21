@@ -249,10 +249,10 @@ class OfferComparerTest {
     @Test
     fun compareDeductionsSection_hidesOldOnlyFieldsOnNewRegime() {
         val file = listOf(
-            File("../app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
-            File("app/src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt"),
-            File("src/main/kotlin/app/shiv/salarycalc/ui/screens/CompareScreen.kt")
-        ).firstOrNull { it.exists() } ?: error("CompareScreen.kt not found")
+            File("../app/src/main/kotlin/app/shiv/salarycalc/ui/sections/compare/OfferEditorSection.kt"),
+            File("app/src/main/kotlin/app/shiv/salarycalc/ui/sections/compare/OfferEditorSection.kt"),
+            File("src/main/kotlin/app/shiv/salarycalc/ui/sections/compare/OfferEditorSection.kt")
+        ).firstOrNull { it.exists() } ?: error("OfferEditorSection.kt not found")
         val src = file.readText()
         assertTrue(src.contains("DeductionsSection("))
         assertTrue(src.contains("R.string.deductions_title"))
@@ -301,7 +301,7 @@ class OfferComparerTest {
             RegexOption.DOT_MATCHES_ALL
         ).find(src)?.groupValues?.get(1) ?: error("hasBothOffers block not found")
 
-        assertTrue(gatedBlock.contains("ComparisonCard(comparison)"))
+        assertTrue(gatedBlock.contains("CompareResultsSection(comparison)"))
         assertTrue(gatedBlock.contains("SummaryActions(summary = summary)"))
         assertTrue(gatedBlock.contains("R.string.compare_share_summary_title"))
         assertTrue(src.contains("buildCompareSummary(context, comparison)"))
@@ -319,14 +319,24 @@ class OfferComparerTest {
         ).firstOrNull { it.exists() } ?: error("CompareScreen.kt not found")
         val src = file.readText()
         assertTrue(src.contains("CalculatorProjections.salaryAssumptions(calculatorState)"))
-        assertTrue(src.contains("CompareAssumptionsCard(assumptions)"))
-        assertTrue(src.contains("pfCappedAt15k = assumptions.pfCappedAt15k"))
-        assertTrue(src.contains("includeEmployeePf = assumptions.includeEmployeePfIn80C"))
-        assertTrue(src.contains("InputLimits.section80DCap(assumptions.ageBand, fy)"))
+        assertTrue(src.contains("CompareAssumptionsSection(assumptions)"))
         assertTrue(src.contains("remember(profileA, profileB, assumptions)"))
         assertFalse("Compare must not fall back to the latest FY", src.contains("FinancialYear.latest"))
         assertFalse("Compare must not hardcode the age band", src.contains("AgeBand.BELOW_60"))
         assertFalse("Compare must not hardcode PF-in-80C", src.contains("includeEmployeePf = true"))
+
+        val offerFile = listOf(
+            File("../app/src/main/kotlin/app/shiv/salarycalc/ui/sections/compare/OfferEditorSection.kt"),
+            File("app/src/main/kotlin/app/shiv/salarycalc/ui/sections/compare/OfferEditorSection.kt"),
+            File("src/main/kotlin/app/shiv/salarycalc/ui/sections/compare/OfferEditorSection.kt")
+        ).firstOrNull { it.exists() } ?: error("OfferEditorSection.kt not found")
+        val offerSrc = offerFile.readText()
+        assertTrue(offerSrc.contains("pfCappedAt15k = assumptions.pfCappedAt15k"))
+        assertTrue(offerSrc.contains("includeEmployeePf = assumptions.includeEmployeePfIn80C"))
+        assertTrue(offerSrc.contains("InputLimits.section80DCap(assumptions.ageBand, fy)"))
+        assertFalse(offerSrc.contains("FinancialYear.latest"))
+        assertFalse(offerSrc.contains("AgeBand.BELOW_60"))
+        assertFalse(offerSrc.contains("includeEmployeePf = true"))
 
         val resources = listOf(
             File("../app/src/main/res/values/strings.xml"),
