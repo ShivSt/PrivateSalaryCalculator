@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Dependency submission now emits a workflow warning instead of passing silently when the repository's Dependency graph is unavailable, so missing Dependabot alerts are visible (#140).
 - The release workflow grants write permissions only to the publishing job; the build/sign job now runs read-only (#137).
 - Summary text now has one implementation per summary, backed by `strings.xml`; the parallel hardcoded English builders used only by tests are gone, and `SummaryTest` runs against the real resources (#129).
 - `targetSdk` raised from 35 to 37 (Android 17) to match the compile SDK; the Robolectric UI tests stay at API 35 until the Robolectric upgrade tracked in #154 (#142).

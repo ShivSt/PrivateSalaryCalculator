@@ -456,6 +456,8 @@ class ProjectConventionsTest(unittest.TestCase):
             "gradle/actions/dependency-submission@v6",
             "contents: write",
             "dependency-graph-continue-on-failure: true",
+            "dependency-graph/sbom",
+            "::warning::",
             "push:",
             "main",
         ):
