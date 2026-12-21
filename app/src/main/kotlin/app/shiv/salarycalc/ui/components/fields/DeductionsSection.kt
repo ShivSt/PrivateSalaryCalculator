@@ -23,14 +23,14 @@ data class DeductionAmount(
     val value: String,
     val onValueChange: (String) -> Unit,
     val maxValue: Double,
-    val supporting: String? = null
+    val supporting: String? = null,
 )
 
 /** The optional employee-PF-in-80C switch shown between 80C and 80D. */
 data class PfIn80CToggle(
     val checked: Boolean,
     val onCheckedChange: (Boolean) -> Unit,
-    val supporting: String
+    val supporting: String,
 )
 
 /**
@@ -53,13 +53,13 @@ fun DeductionsSection(
     subtitle: String? = null,
     initiallyExpanded: Boolean = false,
     pfIn80C: PfIn80CToggle? = null,
-    newRegimeNote: String? = null
+    newRegimeNote: String? = null,
 ) {
     ExpandableSectionCard(
         title = title,
         modifier = modifier,
         subtitle = subtitle,
-        initiallyExpanded = initiallyExpanded
+        initiallyExpanded = initiallyExpanded,
     ) {
         DeductionAmountField(employerNps)
         AnimatedVisibility(visible = regime == Regime.OLD) {
@@ -72,7 +72,7 @@ fun DeductionsSection(
                         label = stringResource(R.string.label_pf_in_80c),
                         description = pfIn80C.supporting,
                         checked = pfIn80C.checked,
-                        onCheckedChange = pfIn80C.onCheckedChange
+                        onCheckedChange = pfIn80C.onCheckedChange,
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -93,7 +93,7 @@ fun DeductionsSection(
                     newRegimeNote,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
         }
@@ -107,6 +107,6 @@ private fun DeductionAmountField(field: DeductionAmount) {
         value = field.value,
         onValueChange = field.onValueChange,
         supporting = field.supporting,
-        maxValue = field.maxValue
+        maxValue = field.maxValue,
     )
 }

@@ -25,7 +25,6 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class SummaryTest {
-
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
@@ -67,27 +66,30 @@ class SummaryTest {
 
     @Test
     fun compareSummary_includesInputsResultsVerdictDifferencesAndDisclaimer() {
-        val offerA = OfferProfile(
-            annualCtc = 1_200_000.0,
-            basicPercentOfCtc = 0.50,
-            regime = Regime.NEW,
-            metro = true
-        )
-        val offerB = OfferProfile(
-            annualCtc = 1_800_000.0,
-            basicPercentOfCtc = 0.40,
-            regime = Regime.OLD,
-            metro = false,
-            employerNps80CCD2 = 50_000.0,
-            deductions = TaxDeductions(
-                section80C = 100_000.0,
-                section80D = 25_000.0,
-                nps80CCD1B = 50_000.0,
-                homeLoanInterest = 200_000.0,
-                hraExemption = 60_000.0,
-                otherDeductions = 10_000.0
+        val offerA =
+            OfferProfile(
+                annualCtc = 1_200_000.0,
+                basicPercentOfCtc = 0.50,
+                regime = Regime.NEW,
+                metro = true,
             )
-        )
+        val offerB =
+            OfferProfile(
+                annualCtc = 1_800_000.0,
+                basicPercentOfCtc = 0.40,
+                regime = Regime.OLD,
+                metro = false,
+                employerNps80CCD2 = 50_000.0,
+                deductions =
+                    TaxDeductions(
+                        section80C = 100_000.0,
+                        section80D = 25_000.0,
+                        nps80CCD1B = 50_000.0,
+                        homeLoanInterest = 200_000.0,
+                        hraExemption = 60_000.0,
+                        otherDeductions = 10_000.0,
+                    ),
+            )
         val comparison = OfferComparer.compare(offerA, offerB, SalaryAssumptions())
         val resultA = comparison.offerA.result
         val resultB = comparison.offerB.result
@@ -126,25 +128,25 @@ class SummaryTest {
         assertTrue(
             summary.contains(
                 "Offer B leaves ${formatInr(comparison.annualInHandDifference)} more per year " +
-                    "(${formatInr(comparison.monthlyInHandDifference)}/month) in hand than Offer A."
-            )
+                    "(${formatInr(comparison.monthlyInHandDifference)}/month) in hand than Offer A.",
+            ),
         )
         assertTrue(
             summary.contains(
                 "Monthly in-hand difference (B - A): + " +
-                    formatInr(comparison.monthlyInHandDifference)
-            )
+                    formatInr(comparison.monthlyInHandDifference),
+            ),
         )
         assertTrue(
             summary.contains(
                 "Annual in-hand difference (B - A): + " +
-                    formatInr(comparison.annualInHandDifference)
-            )
+                    formatInr(comparison.annualInHandDifference),
+            ),
         )
         assertTrue(
             summary.contains(
-                "Annual tax difference (B - A): + ${formatInr(comparison.annualTaxDifference)}"
-            )
+                "Annual tax difference (B - A): + ${formatInr(comparison.annualTaxDifference)}",
+            ),
         )
         assertTrue(summary.contains("not tax advice"))
     }
@@ -162,30 +164,32 @@ class SummaryTest {
         assertTrue(
             summary.contains(
                 "Offer A leaves ${formatInr(-diffAnnual)} more per year " +
-                    "(${formatInr(-diffMonthly)}/month) in hand than Offer B."
-            )
+                    "(${formatInr(-diffMonthly)}/month) in hand than Offer B.",
+            ),
         )
         assertTrue(
-            summary.contains("Annual in-hand difference (B - A): - ${formatInr(-diffAnnual)}")
+            summary.contains("Annual in-hand difference (B - A): - ${formatInr(-diffAnnual)}"),
         )
         assertTrue(
-            summary.contains("Monthly in-hand difference (B - A): - ${formatInr(-diffMonthly)}")
+            summary.contains("Monthly in-hand difference (B - A): - ${formatInr(-diffMonthly)}"),
         )
     }
 
     @Test
     fun compareSummary_omitsUnsetAndInapplicableOldRegimeDeductions() {
-        val offerA = OfferProfile(
-            annualCtc = 1_500_000.0,
-            regime = Regime.NEW,
-            metro = true,
-            deductions = TaxDeductions(section80C = 100_000.0, section80D = 25_000.0)
-        )
-        val offerB = OfferProfile(
-            annualCtc = 1_500_000.0,
-            regime = Regime.NEW,
-            metro = true
-        )
+        val offerA =
+            OfferProfile(
+                annualCtc = 1_500_000.0,
+                regime = Regime.NEW,
+                metro = true,
+                deductions = TaxDeductions(section80C = 100_000.0, section80D = 25_000.0),
+            )
+        val offerB =
+            OfferProfile(
+                annualCtc = 1_500_000.0,
+                regime = Regime.NEW,
+                metro = true,
+            )
         val summary = buildCompareSummary(context, OfferComparer.compare(offerA, offerB, SalaryAssumptions()))
 
         assertTrue(summary.contains("Both offers give the same estimated take-home."))
@@ -197,7 +201,7 @@ class SummaryTest {
         assertFalse(summary.contains("HRA exemption"))
         assertFalse(summary.contains("Other deductions"))
         assertTrue(
-            summary.contains("Annual in-hand difference (B - A): ${formatInr(0.0)}")
+            summary.contains("Annual in-hand difference (B - A): ${formatInr(0.0)}"),
         )
         assertTrue(summary.contains("not tax advice"))
     }

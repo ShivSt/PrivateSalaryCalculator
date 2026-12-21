@@ -37,6 +37,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Check Kotlin formatting
+        run: ./gradlew ktlintCheck
+
       - name: Run JVM unit tests (including Compose smoke tests)
         run: ./gradlew testDebugUnitTest
 

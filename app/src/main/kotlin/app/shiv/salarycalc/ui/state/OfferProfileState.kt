@@ -33,7 +33,7 @@ class OfferProfileState(
     dNps1b: String = "",
     dHome: String = "",
     dHra: String = "",
-    dOther: String = ""
+    dOther: String = "",
 ) {
     var ctc by mutableStateOf(ctc)
     var basicPercent by mutableStateOf(basicPercent)
@@ -68,24 +68,27 @@ class OfferProfileState(
         val fy = assumptions.financialYear
         // Match the Salary tab: every field is clamped to the same caps, derived from the
         // shared assumptions (#103, #105) rather than fixed defaults.
-        val employeePf = SalaryCalculator.employeePf(
-            annualCtc = ctcAmount,
-            basicPercentOfCtc = basicPercent / 100.0,
-            pfCappedAt15k = assumptions.pfCappedAt15k,
-            financialYear = fy
-        )
+        val employeePf =
+            SalaryCalculator.employeePf(
+                annualCtc = ctcAmount,
+                basicPercentOfCtc = basicPercent / 100.0,
+                pfCappedAt15k = assumptions.pfCappedAt15k,
+                financialYear = fy,
+            )
         val maxEmployerNps = InputLimits.employerNpsCap(basic, regime, fy)
-        val max80C = InputLimits.section80CInputCap(
-            employeePf = employeePf,
-            includeEmployeePf = assumptions.includeEmployeePfIn80C,
-            financialYear = fy
-        )
+        val max80C =
+            InputLimits.section80CInputCap(
+                employeePf = employeePf,
+                includeEmployeePf = assumptions.includeEmployeePfIn80C,
+                financialYear = fy,
+            )
         val max80D = InputLimits.section80DCap(assumptions.ageBand, fy)
         val max80CCD1B = InputLimits.section80CCD1BCap(fy)
         val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
-        val hraPercent = with(TaxData.config(fy).salary) {
-            if (metro) hraMetroPercent else hraNonMetroPercent
-        }
+        val hraPercent =
+            with(TaxData.config(fy).salary) {
+                if (metro) hraMetroPercent else hraNonMetroPercent
+            }
         val salaryHra = basic * hraPercent
         val maxHra = salaryHra.takeIf { it > 0.0 } ?: InputLimits.MAX_ANNUAL_AMOUNT
         return OfferProfile(
@@ -96,18 +99,19 @@ class OfferProfileState(
             employerNps80CCD2 = employerNps.toAmount().coerceAtMost(maxEmployerNps),
             // Hidden Old-regime entries are preserved on this state object, but only passed
             // to the calculator when this offer is actually on the Old Regime.
-            deductions = if (regime == Regime.OLD) {
-                TaxDeductions(
-                    section80C = d80c.toAmount().coerceAtMost(max80C),
-                    section80D = d80d.toAmount().coerceAtMost(max80D),
-                    nps80CCD1B = dNps1b.toAmount().coerceAtMost(max80CCD1B),
-                    homeLoanInterest = dHome.toAmount().coerceAtMost(maxHomeLoan),
-                    hraExemption = dHra.toAmount().coerceAtMost(maxHra),
-                    otherDeductions = dOther.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
-                )
-            } else {
-                TaxDeductions()
-            }
+            deductions =
+                if (regime == Regime.OLD) {
+                    TaxDeductions(
+                        section80C = d80c.toAmount().coerceAtMost(max80C),
+                        section80D = d80d.toAmount().coerceAtMost(max80D),
+                        nps80CCD1B = dNps1b.toAmount().coerceAtMost(max80CCD1B),
+                        homeLoanInterest = dHome.toAmount().coerceAtMost(maxHomeLoan),
+                        hraExemption = dHra.toAmount().coerceAtMost(maxHra),
+                        otherDeductions = dOther.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT),
+                    )
+                } else {
+                    TaxDeductions()
+                },
         )
     }
 
@@ -118,43 +122,51 @@ class OfferProfileState(
         /**
          * Keyed saver: fields are stored by name, so adding one cannot shift the others.
          */
-        fun saver(): Saver<OfferProfileState, Any> = Saver(
-            save = { s ->
-                mapOf(
-                    KEY_CTC to s.ctc,
-                    KEY_BASIC_PERCENT to s.basicPercent,
-                    KEY_REGIME to s.regime.name,
-                    KEY_METRO to s.metro,
-                    KEY_EMPLOYER_NPS to s.employerNps,
-                    KEY_80C to s.d80c,
-                    KEY_80D to s.d80d,
-                    KEY_NPS_1B to s.dNps1b,
-                    KEY_HOME to s.dHome,
-                    KEY_HRA to s.dHra,
-                    KEY_OTHER to s.dOther
-                )
-            },
-            restore = { saved ->
-                when (saved) {
-                    is Map<*, *> -> OfferProfileState(
-                        ctc = saved[KEY_CTC] as? String ?: "",
-                        basicPercent = saved[KEY_BASIC_PERCENT] as? Float
-                            ?: AppDefaults.BASIC_PERCENT,
-                        regime = (saved[KEY_REGIME] as? String)
-                            ?.let { Regime.valueOf(it) } ?: Regime.NEW,
-                        metro = saved[KEY_METRO] as? Boolean ?: AppDefaults.METRO,
-                        employerNps = saved[KEY_EMPLOYER_NPS] as? String ?: "",
-                        d80c = saved[KEY_80C] as? String ?: "",
-                        d80d = saved[KEY_80D] as? String ?: "",
-                        dNps1b = saved[KEY_NPS_1B] as? String ?: "",
-                        dHome = saved[KEY_HOME] as? String ?: "",
-                        dHra = saved[KEY_HRA] as? String ?: "",
-                        dOther = saved[KEY_OTHER] as? String ?: ""
+        fun saver(): Saver<OfferProfileState, Any> =
+            Saver(
+                save = { s ->
+                    mapOf(
+                        KEY_CTC to s.ctc,
+                        KEY_BASIC_PERCENT to s.basicPercent,
+                        KEY_REGIME to s.regime.name,
+                        KEY_METRO to s.metro,
+                        KEY_EMPLOYER_NPS to s.employerNps,
+                        KEY_80C to s.d80c,
+                        KEY_80D to s.d80d,
+                        KEY_NPS_1B to s.dNps1b,
+                        KEY_HOME to s.dHome,
+                        KEY_HRA to s.dHra,
+                        KEY_OTHER to s.dOther,
                     )
-                    else -> null
-                }
-            }
-        )
+                },
+                restore = { saved ->
+                    when (saved) {
+                        is Map<*, *> -> {
+                            OfferProfileState(
+                                ctc = saved[KEY_CTC] as? String ?: "",
+                                basicPercent =
+                                    saved[KEY_BASIC_PERCENT] as? Float
+                                        ?: AppDefaults.BASIC_PERCENT,
+                                regime =
+                                    (saved[KEY_REGIME] as? String)
+                                        ?.let { Regime.valueOf(it) } ?: Regime.NEW,
+                                metro = saved[KEY_METRO] as? Boolean ?: AppDefaults.METRO,
+                                employerNps = saved[KEY_EMPLOYER_NPS] as? String ?: "",
+                                d80c = saved[KEY_80C] as? String ?: "",
+                                d80d = saved[KEY_80D] as? String ?: "",
+                                dNps1b = saved[KEY_NPS_1B] as? String ?: "",
+                                dHome = saved[KEY_HOME] as? String ?: "",
+                                dHra = saved[KEY_HRA] as? String ?: "",
+                                dOther = saved[KEY_OTHER] as? String ?: "",
+                            )
+                        }
+
+                        else -> {
+                            null
+                        }
+                    }
+                },
+            )
 
         private const val KEY_CTC = "ctc"
         private const val KEY_BASIC_PERCENT = "basicPercent"

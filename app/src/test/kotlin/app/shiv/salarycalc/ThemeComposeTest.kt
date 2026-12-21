@@ -22,7 +22,6 @@ import org.robolectric.annotation.GraphicsMode
 // on API 35 until the upgrade tracked in #154. The app itself targets 37.
 @Config(sdk = [35])
 class ThemeComposeTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 

@@ -103,6 +103,7 @@ toolchain. Requires **JDK 17** and the committed Gradle wrapper (9.9.4):
 ./gradlew assembleDebug
 ./gradlew assembleRelease
 ./gradlew testDebugUnitTest
+./gradlew ktlintCheck
 ```
 
 On Windows use `gradlew.bat`. Full steps, output paths and requirements:

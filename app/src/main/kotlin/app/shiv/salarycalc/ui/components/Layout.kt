@@ -4,5 +4,4 @@ package app.shiv.salarycalc.ui.components
 const val TWO_PANE_MIN_WIDTH_DP = 840f
 
 /** True when the available width is wide enough for side-by-side input and result panes. */
-fun isTwoPaneLayout(availableWidthDp: Float): Boolean =
-    availableWidthDp >= TWO_PANE_MIN_WIDTH_DP
+fun isTwoPaneLayout(availableWidthDp: Float): Boolean = availableWidthDp >= TWO_PANE_MIN_WIDTH_DP

@@ -43,40 +43,43 @@ import app.shiv.salarycalc.R
 @Composable
 fun SummaryActions(
     summary: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var copied by remember(summary) { mutableStateOf(false) }
-    val copyLabel = stringResource(
-        if (copied) R.string.summary_copied_button else R.string.summary_copy_button
-    )
+    val copyLabel =
+        stringResource(
+            if (copied) R.string.summary_copied_button else R.string.summary_copy_button,
+        )
     val shareLabel = stringResource(R.string.summary_share_button)
-    val privacyNote = stringResource(
-        if (copied) R.string.summary_copied_note else R.string.summary_privacy_note
-    )
+    val privacyNote =
+        stringResource(
+            if (copied) R.string.summary_copied_note else R.string.summary_privacy_note,
+        )
     val copyTooltip = stringResource(R.string.tooltip_copy_summary)
     val shareTooltip = stringResource(R.string.tooltip_share_summary)
-    val hapticCopy = rememberHapticClick {
-        copySummary(context, summary)
-        copied = true
-    }
+    val hapticCopy =
+        rememberHapticClick {
+            copySummary(context, summary)
+            copied = true
+        }
     val hapticShare = rememberHapticClick { shareSummary(context, summary) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Box(Modifier.weight(1f)) {
                 WithTooltip(tooltip = copyTooltip) {
                     OutlinedButton(
                         onClick = hapticCopy,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.ContentCopy,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(copyLabel)
@@ -87,12 +90,12 @@ fun SummaryActions(
                 WithTooltip(tooltip = shareTooltip) {
                     Button(
                         onClick = hapticShare,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Share,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(shareLabel)
@@ -104,31 +107,40 @@ fun SummaryActions(
         Text(
             text = privacyNote,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-private fun copySummary(context: Context, text: String) {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-        ?: return
+private fun copySummary(
+    context: Context,
+    text: String,
+) {
+    val clipboard =
+        context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            ?: return
     val clip = ClipData.newPlainText(context.getString(R.string.summary_clip_label), text)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         // Keep salary figures out of the Android 13+ clipboard preview.
-        clip.description.extras = PersistableBundle().apply {
-            putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
-        }
+        clip.description.extras =
+            PersistableBundle().apply {
+                putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
     }
     clipboard.setPrimaryClip(clip)
 }
 
-private fun shareSummary(context: Context, text: String) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.summary_clip_label))
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
+private fun shareSummary(
+    context: Context,
+    text: String,
+) {
+    val send =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.summary_clip_label))
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
     context.startActivity(
-        Intent.createChooser(send, context.getString(R.string.summary_share_chooser_title))
+        Intent.createChooser(send, context.getString(R.string.summary_share_chooser_title)),
     )
 }

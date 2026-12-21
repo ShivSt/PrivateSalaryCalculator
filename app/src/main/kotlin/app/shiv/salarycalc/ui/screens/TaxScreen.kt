@@ -49,7 +49,10 @@ import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToInt
 
 @Composable
-fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
+fun TaxScreen(
+    state: CalculatorState,
+    modifier: Modifier = Modifier,
+) {
     val gross = state.income.toAmount()
     // Employee PF comes from the Salary tab's CTC/basic split so 80C agrees across tabs.
     val employeePf = CalculatorProjections.employeePf(state)
@@ -70,11 +73,12 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     val resetTooltip = stringResource(R.string.tooltip_reset_tax_inputs)
 
     val selectedRes = CalculatorProjections.taxResult(state)
-    val otherRes = CalculatorProjections.taxResult(
-        state,
-        grossIncome = gross,
-        regime = otherRegime
-    )
+    val otherRes =
+        CalculatorProjections.taxResult(
+            state,
+            grossIncome = gross,
+            regime = otherRegime,
+        )
     val hasIncome = gross > 0
     val context = LocalContext.current
     val summary = remember(context, selectedRes) { buildTaxSummary(context, selectedRes) }
@@ -88,7 +92,7 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     HraCalculatorSection(
                         state = state,
                         salaryBasic = salaryBasic,
-                        salaryHra = salaryHra
+                        salaryHra = salaryHra,
                     )
                     Section80CTrackerSection(state = state, employeePf = employeePf)
                 }
@@ -110,11 +114,11 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             (fyCfg.cessRate * 100).roundToInt(),
                             fyCfg.surchargeBands.joinToString("/") {
                                 formatCompactInr(it.incomeAbove)
-                            }
+                            },
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp)
+                        modifier = Modifier.padding(horizontal = 4.dp),
                     )
                 }
             }
@@ -122,12 +126,12 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
             if (!hasIncome) {
                 Box(
                     Modifier.fillMaxWidth().padding(24.dp),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         stringResource(R.string.tax_empty_prompt),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -135,12 +139,12 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
             WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = hapticReset,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.reset_tax_inputs))
@@ -148,7 +152,6 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
             }
 
             Spacer(Modifier.height(24.dp))
-        }
+        },
     )
 }
-

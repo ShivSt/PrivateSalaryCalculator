@@ -25,67 +25,69 @@ fun CompareAssumptionsSection(assumptions: SalaryAssumptions) {
     val salaryCfg = TaxData.config(assumptions.financialYear).salary
     ExpandableSectionCard(
         title = stringResource(R.string.compare_assumptions_title),
-        subtitle = stringResource(R.string.compare_assumptions_subtitle)
+        subtitle = stringResource(R.string.compare_assumptions_subtitle),
     ) {
         AssumptionRow(
             stringResource(R.string.label_financial_year),
-            stringResource(R.string.fy_option_short, assumptions.financialYear.label)
+            stringResource(R.string.fy_option_short, assumptions.financialYear.label),
         )
         AssumptionRow(
             stringResource(
                 R.string.salary_pf_cap_label,
-                formatInr(salaryCfg.pfWageCeiling)
+                formatInr(salaryCfg.pfWageCeiling),
             ),
-            onOff(assumptions.pfCappedAt15k)
+            onOff(assumptions.pfCappedAt15k),
         )
         AssumptionRow(
             stringResource(R.string.salary_gratuity_label),
-            onOff(assumptions.includeGratuity)
+            onOff(assumptions.includeGratuity),
         )
         AssumptionRow(
             stringResource(R.string.professional_tax_annual_label),
-            formatInr(assumptions.professionalTaxAnnual)
+            formatInr(assumptions.professionalTaxAnnual),
         )
         AssumptionRow(
             stringResource(R.string.label_pf_in_80c),
-            onOff(assumptions.includeEmployeePfIn80C)
+            onOff(assumptions.includeEmployeePfIn80C),
         )
         AssumptionRow(
             stringResource(R.string.label_age_group),
-            assumptions.ageBand.displayLabel()
+            assumptions.ageBand.displayLabel(),
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.compare_assumptions_note),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-private fun AssumptionRow(label: String, value: String) {
+private fun AssumptionRow(
+    label: String,
+    value: String,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
         )
     }
 }
 
 @Composable
-private fun onOff(value: Boolean): String =
-    stringResource(if (value) R.string.value_on else R.string.value_off)
-
+private fun onOff(value: Boolean): String = stringResource(if (value) R.string.value_on else R.string.value_off)

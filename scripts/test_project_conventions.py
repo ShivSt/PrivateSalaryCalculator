@@ -61,8 +61,11 @@ class ProjectConventionsTest(unittest.TestCase):
             "indent_size = 4",
             "[*.{kt,kts}]",
             "ktlint_code_style = ktlint_official",
+            "ktlint_function_naming_ignore_when_annotated_with = Composable",
         ):
             self.assertIn(fragment, cfg)
+        workflow = read(".github/workflows/android.yml")
+        self.assertIn("./gradlew ktlintCheck", workflow)
 
     def test_changelog_uses_keep_a_changelog_format_with_unreleased_section(self):
         changelog = read("CHANGELOG.md")

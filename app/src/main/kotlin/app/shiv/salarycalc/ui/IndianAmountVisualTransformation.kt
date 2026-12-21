@@ -18,22 +18,25 @@ object IndianAmountVisualTransformation : VisualTransformation {
         }
         return TransformedText(
             AnnotatedString(formatAmountInput(raw)),
-            AmountOffsetMapping(raw)
+            AmountOffsetMapping(raw),
         )
     }
 }
 
-private class AmountOffsetMapping(raw: String) : OffsetMapping {
+private class AmountOffsetMapping(
+    raw: String,
+) : OffsetMapping {
     private val rawLength: Int = raw.length
     private val intLength: Int = raw.indexOf('.').let { if (it >= 0) it else raw.length }
     private val groupedInt: String = formatAmountInput(raw).substringBefore('.')
-    private val commaBoundaries: List<Int> = buildList {
-        var boundary = intLength - 3
-        while (boundary > 0) {
-            add(boundary)
-            boundary -= 2
+    private val commaBoundaries: List<Int> =
+        buildList {
+            var boundary = intLength - 3
+            while (boundary > 0) {
+                add(boundary)
+                boundary -= 2
+            }
         }
-    }
     private val transformedLength: Int = groupedInt.length + (rawLength - intLength)
 
     override fun originalToTransformed(offset: Int): Int {

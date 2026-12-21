@@ -32,36 +32,36 @@ fun TaxRegimeDetailCard(r: TaxResult) {
         if (r.nps80CCD2Applied > 0.0) {
             ResultRow(
                 stringResource(R.string.row_nps_applied),
-                formatInr(r.nps80CCD2Applied)
+                formatInr(r.nps80CCD2Applied),
             )
         }
         if (r.section80CApplied > 0.0) {
             ResultRow(
                 stringResource(R.string.row_80c_applied),
-                formatInr(r.section80CApplied)
+                formatInr(r.section80CApplied),
             )
         }
         ResultRow(
             stringResource(R.string.row_total_deductions),
-            stringResource(R.string.value_negative, formatInr(r.totalDeductions))
+            stringResource(R.string.value_negative, formatInr(r.totalDeductions)),
         )
         ResultRow(
             stringResource(R.string.row_taxable_income),
             formatInr(r.taxableIncome),
-            emphasize = true
+            emphasize = true,
         )
         HorizontalDivider(
             Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
             stringResource(R.string.row_tax_before_rebate),
-            formatInr(r.taxBeforeRebate)
+            formatInr(r.taxBeforeRebate),
         )
         if (r.rebate87A > 0) {
             ResultRow(
                 stringResource(R.string.row_rebate_87a),
-                stringResource(R.string.value_negative, formatInr(r.rebate87A))
+                stringResource(R.string.value_negative, formatInr(r.rebate87A)),
             )
         }
         if (r.surcharge > 0) {
@@ -70,53 +70,58 @@ fun TaxRegimeDetailCard(r: TaxResult) {
         ResultRow(stringResource(R.string.row_cess), formatInr(r.cess))
         HorizontalDivider(
             Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
             stringResource(R.string.row_total_tax_annual),
             formatInr(r.totalTax),
-            emphasize = true
+            emphasize = true,
         )
         ResultRow(stringResource(R.string.row_per_month), formatInr(r.monthlyTax))
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(R.string.tax_effective_rate, formatDecimal(r.effectiveRate, 2)),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-fun TaxOtherRegimeLine(selected: TaxResult, other: TaxResult) {
+fun TaxOtherRegimeLine(
+    selected: TaxResult,
+    other: TaxResult,
+) {
     val diff = other.totalTax - selected.totalTax
-    val verdict = when {
-        diff > 0 -> stringResource(R.string.tax_other_more, formatInr(diff))
-        diff < 0 -> stringResource(R.string.tax_other_less, formatInr(-diff))
-        else -> stringResource(R.string.tax_other_same)
-    }
+    val verdict =
+        when {
+            diff > 0 -> stringResource(R.string.tax_other_more, formatInr(diff))
+            diff < 0 -> stringResource(R.string.tax_other_less, formatInr(-diff))
+            else -> stringResource(R.string.tax_other_same)
+        }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = CardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 stringResource(
                     R.string.tax_other_heading,
                     other.regime.displayLabel(),
-                    formatInr(other.totalTax)
+                    formatInr(other.totalTax),
                 ),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 stringResource(R.string.tax_other_body, verdict),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

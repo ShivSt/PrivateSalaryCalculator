@@ -9,34 +9,35 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SalaryCalculatorEdgeCaseTest {
-
     private val eps = 0.01
 
     @Test
     fun pfCappedAt15k_usesStatutoryMinimumRegardlessOfBasic() {
-        val capped = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 2_000_000.0,
-                basicPercentOfCtc = 0.50,
-                pfCappedAt15k = true
+        val capped =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 2_000_000.0,
+                    basicPercentOfCtc = 0.50,
+                    pfCappedAt15k = true,
+                ),
             )
-        )
         // 12% of ₹15,000 basic = ₹1,800/month = ₹21,600/year for both employee and employer.
         assertEquals(21_600.0, capped.employeePf, eps)
         assertEquals(21_600.0, capped.employerPf, eps)
         assertEquals(
             capped.employeePf,
             SalaryCalculator.employeePf(2_000_000.0, 0.50, true, FinancialYear.latest),
-            eps
+            eps,
         )
 
-        val uncapped = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 2_000_000.0,
-                basicPercentOfCtc = 0.50,
-                pfCappedAt15k = false
+        val uncapped =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 2_000_000.0,
+                    basicPercentOfCtc = 0.50,
+                    pfCappedAt15k = false,
+                ),
             )
-        )
         // Uncapped PF is 12% of ₹10L basic = ₹1.2L.
         assertEquals(120_000.0, uncapped.employeePf, eps)
         assertTrue(capped.employeePf < uncapped.employeePf)
@@ -44,20 +45,22 @@ class SalaryCalculatorEdgeCaseTest {
 
     @Test
     fun gratuity_toggleAdds4Point81PercentOfBasic_andKeepsCtcBalanced() {
-        val off = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 1_500_000.0,
-                basicPercentOfCtc = 0.50,
-                includeGratuity = false
+        val off =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 1_500_000.0,
+                    basicPercentOfCtc = 0.50,
+                    includeGratuity = false,
+                ),
             )
-        )
-        val on = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 1_500_000.0,
-                basicPercentOfCtc = 0.50,
-                includeGratuity = true
+        val on =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 1_500_000.0,
+                    basicPercentOfCtc = 0.50,
+                    includeGratuity = true,
+                ),
             )
-        )
 
         assertEquals(0.0, off.gratuity, eps)
         assertEquals(1_410_000.0, off.grossSalary, eps)
@@ -70,23 +73,24 @@ class SalaryCalculatorEdgeCaseTest {
         assertEquals(
             on.gratuity,
             on.annualCtc - on.grossSalary - on.employerPf - on.employerNps,
-            eps
+            eps,
         )
         assertTrue(on.annualInHand < off.annualInHand)
     }
 
     @Test
     fun structureClamped_whenEmployerNpsAndGratuityLeaveNoRoomForAllowance() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 1_000_000.0,
-                basicPercentOfCtc = 0.50,
-                includeGratuity = true,
-                professionalTaxAnnual = 0.0,
-                employerNps80CCD2 = 200_000.0,
-                regime = Regime.NEW
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 1_000_000.0,
+                    basicPercentOfCtc = 0.50,
+                    includeGratuity = true,
+                    professionalTaxAnnual = 0.0,
+                    employerNps80CCD2 = 200_000.0,
+                    regime = Regime.NEW,
+                ),
             )
-        )
         assertTrue(res.structureClamped)
         assertEquals(0.0, res.specialAllowance, eps)
         // Employer PF 60k + gratuity 24,050 + employer NPS 2L leaves ₹7,15,950 cash gross,
@@ -96,20 +100,28 @@ class SalaryCalculatorEdgeCaseTest {
         // gross for tax = 7,15,950 + 2,00,000 = 9,15,950; taxable = 9,15,950 - 75k - 70k.
         assertEquals(770_950.0, res.tax.taxableIncome, eps)
         listOf(
-            res.basic, res.hra, res.specialAllowance, res.employerPf, res.employeePf,
-            res.gratuity, res.employerNps, res.grossSalary, res.annualInHand
+            res.basic,
+            res.hra,
+            res.specialAllowance,
+            res.employerPf,
+            res.employeePf,
+            res.gratuity,
+            res.employerNps,
+            res.grossSalary,
+            res.annualInHand,
         ).forEach { assertTrue("component should stay non-negative: $it", it >= 0.0) }
     }
 
     @Test
     fun employerNps_isPartiallyDeductible_andExcessRemainsTaxable() {
-        val base = SalaryInputs(
-            annualCtc = 2_000_000.0,
-            basicPercentOfCtc = 0.50,
-            employerNps80CCD2 = 300_000.0,
-            professionalTaxAnnual = 0.0,
-            includeEmployeePfIn80C = false
-        )
+        val base =
+            SalaryInputs(
+                annualCtc = 2_000_000.0,
+                basicPercentOfCtc = 0.50,
+                employerNps80CCD2 = 300_000.0,
+                professionalTaxAnnual = 0.0,
+                includeEmployeePfIn80C = false,
+            )
 
         val newRes = SalaryCalculator.calculate(base.copy(regime = Regime.NEW))
         // basic = ₹10L; new-regime cap 14% -> only ₹1.4L of ₹3L employer NPS is deductible.
@@ -127,13 +139,14 @@ class SalaryCalculatorEdgeCaseTest {
 
     @Test
     fun monthlyAndAnnualInHand_totalsAreConsistent() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 2_000_000.0,
-                basicPercentOfCtc = 0.50,
-                regime = Regime.NEW
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 2_000_000.0,
+                    basicPercentOfCtc = 0.50,
+                    regime = Regime.NEW,
+                ),
             )
-        )
         assertEquals(1_880_000.0, res.grossSalary, eps)
         assertEquals(120_000.0, res.employeePf, eps)
         assertEquals(2_400.0, res.professionalTax, eps)
@@ -142,7 +155,7 @@ class SalaryCalculatorEdgeCaseTest {
         assertEquals(
             res.employeePf + res.professionalTax + res.incomeTax,
             res.totalDeductions,
-            eps
+            eps,
         )
         assertEquals(res.grossSalary - res.totalDeductions, res.annualInHand, eps)
         assertEquals(1_590_659.0, res.annualInHand, eps)
@@ -154,17 +167,18 @@ class SalaryCalculatorEdgeCaseTest {
 
     @Test
     fun ctcZero_producesZeroTotals_evenWithPfCapGratuityAndProfessionalTax() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 0.0,
-                basicPercentOfCtc = 0.50,
-                pfCappedAt15k = true,
-                includeGratuity = true,
-                professionalTaxAnnual = 2_400.0,
-                employerNps80CCD2 = 50_000.0,
-                regime = Regime.OLD
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 0.0,
+                    basicPercentOfCtc = 0.50,
+                    pfCappedAt15k = true,
+                    includeGratuity = true,
+                    professionalTaxAnnual = 2_400.0,
+                    employerNps80CCD2 = 50_000.0,
+                    regime = Regime.OLD,
+                ),
             )
-        )
         assertEquals(0.0, res.annualCtc, eps)
         assertEquals(0.0, res.basic, eps)
         assertEquals(0.0, res.hra, eps)
