@@ -41,7 +41,8 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [37], qualifiers = "w411dp-h891dp-xhdpi")
+// Robolectric 4.18.1 supports up to API 36; the app itself targets 37.
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xhdpi")
 class ComposeSmokeTest {
 
     @get:Rule
