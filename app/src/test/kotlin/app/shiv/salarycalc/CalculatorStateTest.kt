@@ -1,5 +1,6 @@
 package app.shiv.salarycalc
 
+import androidx.compose.runtime.saveable.SaverScope
 import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
@@ -119,4 +120,45 @@ class CalculatorStateTest {
         assertTrue(state.gratuity)
         assertEquals("50000", state.employerNps)
     }
+
+    @Test
+    fun saver_roundTripsEveryField() {
+        val saver = CalculatorState.saver()
+        val state = customisedState()
+        val saved = with(saver) { SaverScope { true }.save(state) }
+        val restored = requireNotNull(saver.restore(requireNotNull(saved)))
+
+        assertEquals(state.fy, restored.fy)
+        assertEquals(state.regime, restored.regime)
+        assertEquals(state.ageBand, restored.ageBand)
+        assertEquals(state.proTax, restored.proTax)
+        assertEquals(state.d80c, restored.d80c)
+        assertEquals(state.d80d, restored.d80d)
+        assertEquals(state.dNps1b, restored.dNps1b)
+        assertEquals(state.dHome, restored.dHome)
+        assertEquals(state.dHra, restored.dHra)
+        assertEquals(state.dOther, restored.dOther)
+        assertEquals(state.pfIn80c, restored.pfIn80c)
+        assertEquals(state.ctc, restored.ctc)
+        assertEquals(state.basicPercent, restored.basicPercent)
+        assertEquals(state.metro, restored.metro)
+        assertEquals(state.pfCapped, restored.pfCapped)
+        assertEquals(state.gratuity, restored.gratuity)
+        assertEquals(state.employerNps, restored.employerNps)
+        assertEquals(state.income, restored.income)
+        assertEquals(state.salaried, restored.salaried)
+        assertEquals(state.dNps2, restored.dNps2)
+        assertEquals(state.hraRent, restored.hraRent)
+        assertEquals(state.hraBasic, restored.hraBasic)
+        assertEquals(state.hraReceived, restored.hraReceived)
+        assertEquals(state.hraMetro, restored.hraMetro)
+        assertEquals(state.c80Ppf, restored.c80Ppf)
+        assertEquals(state.c80Elss, restored.c80Elss)
+        assertEquals(state.c80Life, restored.c80Life)
+        assertEquals(state.c80Tuition, restored.c80Tuition)
+        assertEquals(state.c80HomePrincipal, restored.c80HomePrincipal)
+        assertEquals(state.c80Other, restored.c80Other)
+        assertEquals(state.taxBasic, restored.taxBasic)
+    }
+
 }
