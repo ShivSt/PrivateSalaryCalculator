@@ -503,6 +503,17 @@ class ProjectConventionsTest(unittest.TestCase):
                 png_magic, (ROOT / path).read_bytes()[:8], f"{path} should be a PNG"
             )
 
+    def test_release_workflow_scopes_permissions_per_job(self):
+        workflow = read(".github/workflows/release.yml")
+        self.assertIn("permissions:\n  contents: read", workflow)
+        build_job = workflow[workflow.index("  build:"):workflow.index("  release:")]
+        self.assertNotIn("contents: write", build_job)
+        self.assertNotIn("pull-requests: write", build_job)
+        release_job = workflow[workflow.index("  release:"):]
+        self.assertIn("permissions:", release_job)
+        self.assertIn("contents: write", release_job)
+        self.assertIn("pull-requests: write", release_job)
+
 
 class UiPolishTest(unittest.TestCase):
     def test_haptics_use_compose_feedback_without_adding_permissions(self):
