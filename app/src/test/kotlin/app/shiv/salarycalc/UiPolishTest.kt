@@ -120,4 +120,19 @@ class UiPolishTest {
             )
         }
     }
+
+    @Test
+    fun employerNpsRate_comesFromTaxDataInsteadOfUiLiterals() {
+        for (screen in listOf("SalaryScreen.kt", "TaxScreen.kt", "CompareScreen.kt")) {
+            val source = src("ui/screens/$screen")
+            assertFalse(
+                "$screen must not hardcode the employer NPS rate",
+                source.contains("14 else 10")
+            )
+            assertTrue(
+                "$screen should read the rate from CalculatorProjections",
+                source.contains("CalculatorProjections.employerNpsRatePercent")
+            )
+        }
+    }
 }

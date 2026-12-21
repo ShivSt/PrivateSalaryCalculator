@@ -5,6 +5,7 @@ import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxData
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * Single source of truth for the maximum values accepted by the amount fields and
@@ -17,14 +18,21 @@ object InputLimits {
     /** Article 276 ceiling on professional tax. */
     const val PROFESSIONAL_TAX_MAX = 2_500.0
 
-    fun employerNpsCap(basic: Double, regime: Regime, financialYear: FinancialYear): Double {
+    /** Employer NPS 80CCD(2) deductible fraction of basic for the regime and FY. */
+    fun employerNpsCapRate(regime: Regime, financialYear: FinancialYear): Double {
         val cfg = TaxData.config(financialYear)
-        val rate = when (regime) {
+        return when (regime) {
             Regime.NEW -> cfg.newRegime.npsEmployerCapRate
             Regime.OLD -> cfg.oldRegime.npsEmployerCapRate
         }
-        return max(0.0, basic) * rate
     }
+
+    /** The same rate as a whole percentage, for supporting text and tooltips. */
+    fun employerNpsRatePercent(regime: Regime, financialYear: FinancialYear): Int =
+        (employerNpsCapRate(regime, financialYear) * 100).roundToInt()
+
+    fun employerNpsCap(basic: Double, regime: Regime, financialYear: FinancialYear): Double =
+        max(0.0, basic) * employerNpsCapRate(regime, financialYear)
 
     fun section80CCap(financialYear: FinancialYear): Double =
         TaxData.config(financialYear).oldRegime.cap80C

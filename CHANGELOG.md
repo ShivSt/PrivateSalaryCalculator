@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The employer NPS 80CCD(2) cap percentage shown on the Salary, Income Tax and Compare
+  tabs now comes from the tax-year config instead of a hardcoded 14%/10%, so it cannot
+  drift from the calculation (#123).
+
 ## [1.4.0] - 2026-12-20
 
 ### Added

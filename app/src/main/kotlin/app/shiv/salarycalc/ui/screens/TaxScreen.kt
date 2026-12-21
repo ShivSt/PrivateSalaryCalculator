@@ -74,7 +74,7 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     val maxHomeLoan = InputLimits.homeLoanInterestCap(state.fy)
     val maxHraExemption = CalculatorProjections.hraExemptionInputCap(state)
     val maxAmount = InputLimits.MAX_ANNUAL_AMOUNT
-    val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
+    val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(state)
     val hapticReset = rememberHapticClick { state.resetTaxInputs() }
     val resetTooltip = stringResource(R.string.tooltip_reset_tax_inputs)
 
