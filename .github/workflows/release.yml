@@ -20,8 +20,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: release
@@ -202,6 +201,11 @@ jobs:
     environment: release-android
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Only this job tags/pushes the release and opens the sync PR; the build job
+    # stays read-only.
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
       - name: Check out main with the release deploy key
