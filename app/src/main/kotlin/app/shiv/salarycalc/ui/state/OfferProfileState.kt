@@ -70,7 +70,8 @@ class OfferProfileState(
         val employeePf = SalaryCalculator.employeePf(
             annualCtc = ctcAmount,
             basicPercentOfCtc = basicPercent / 100.0,
-            pfCappedAt15k = assumptions.pfCappedAt15k
+            pfCappedAt15k = assumptions.pfCappedAt15k,
+            financialYear = fy
         )
         val maxEmployerNps = InputLimits.employerNpsCap(basic, regime, fy)
         val max80C = InputLimits.section80CInputCap(
