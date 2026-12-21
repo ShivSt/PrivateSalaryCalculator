@@ -41,6 +41,8 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+// Robolectric 4.18.1 (latest stable) has no API 37 runtime here, so the UI tests stay
+// on API 35 until the upgrade tracked in #154. The app itself targets 37.
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
 class ComposeSmokeTest {
 

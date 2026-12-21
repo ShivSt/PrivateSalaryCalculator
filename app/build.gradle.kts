@@ -41,7 +41,7 @@ android {
     defaultConfig {
         applicationId = "app.shiv.salarycalc"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 37
         versionCode = 5
         versionName = "1.4.0"
 
