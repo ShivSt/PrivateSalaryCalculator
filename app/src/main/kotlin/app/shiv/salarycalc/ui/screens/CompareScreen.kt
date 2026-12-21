@@ -33,6 +33,7 @@ import app.shiv.salarycalc.logic.OfferComparison
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryAssumptions
+import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.buildCompareSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
@@ -52,6 +53,7 @@ import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.state.OfferProfileState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.toAmount
+import kotlin.math.roundToInt
 
 /**
  * Side-by-side job-offer comparison (issue #23). Two in-memory profiles (CTC, basic %,
@@ -144,9 +146,12 @@ private fun OfferEditorCard(
     val employeePf = SalaryCalculator.employeePf(
         annualCtc = ctc,
         basicPercentOfCtc = state.basicPercent / 100.0,
-        pfCappedAt15k = assumptions.pfCappedAt15k
+        pfCappedAt15k = assumptions.pfCappedAt15k,
+        financialYear = fy
     )
-    val salaryHra = basic * if (state.metro) 0.50 else 0.40
+    val salaryCfg = TaxData.config(fy).salary
+    val salaryHra = basic *
+        if (state.metro) salaryCfg.hraMetroPercent else salaryCfg.hraNonMetroPercent
     val max80C = InputLimits.section80CInputCap(
         employeePf = employeePf,
         includeEmployeePf = assumptions.includeEmployeePfIn80C,
@@ -196,7 +201,11 @@ private fun OfferEditorCard(
         )
         LabeledSwitch(
             label = stringResource(R.string.label_metro_city),
-            description = stringResource(R.string.desc_metro_hra),
+            description = stringResource(
+                R.string.desc_metro_hra,
+                (salaryCfg.hraMetroPercent * 100).roundToInt(),
+                (salaryCfg.hraNonMetroPercent * 100).roundToInt()
+            ),
             checked = state.metro,
             onCheckedChange = { state.metro = it }
         )
@@ -228,27 +237,34 @@ private fun OfferEditorCard(
                         supporting = stringResource(
                             R.string.compare_80c_supporting,
                             formatInr(employeePf),
-                            formatInr(max80C)
+                            formatInr(max80C),
+                            formatInr(InputLimits.section80CCap(fy))
                         ),
                         maxValue = max80C
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        stringResource(R.string.compare_80d_label),
+                        stringResource(R.string.label_80d, formatInr(max80D)),
                         state.d80d,
                         { state.d80d = it },
                         maxValue = max80D
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        stringResource(R.string.label_nps_80ccd1b),
+                        stringResource(
+                            R.string.label_nps_80ccd1b,
+                            formatInr(max80CCD1B)
+                        ),
                         state.dNps1b,
                         { state.dNps1b = it },
                         maxValue = max80CCD1B
                     )
                     Spacer(Modifier.height(8.dp))
                     AmountField(
-                        stringResource(R.string.label_home_loan_interest),
+                        stringResource(
+                            R.string.label_home_loan_interest,
+                            formatInr(maxHomeLoan)
+                        ),
                         state.dHome,
                         { state.dHome = it },
                         maxValue = maxHomeLoan
@@ -290,6 +306,7 @@ private fun OfferEditorCard(
 
 @Composable
 private fun CompareAssumptionsCard(assumptions: SalaryAssumptions) {
+    val salaryCfg = TaxData.config(assumptions.financialYear).salary
     ExpandableSectionCard(
         title = stringResource(R.string.compare_assumptions_title),
         subtitle = stringResource(R.string.compare_assumptions_subtitle)
@@ -299,7 +316,10 @@ private fun CompareAssumptionsCard(assumptions: SalaryAssumptions) {
             stringResource(R.string.fy_option_short, assumptions.financialYear.label)
         )
         AssumptionRow(
-            stringResource(R.string.salary_pf_cap_label),
+            stringResource(
+                R.string.salary_pf_cap_label,
+                formatInr(salaryCfg.pfWageCeiling)
+            ),
             onOff(assumptions.pfCappedAt15k)
         )
         AssumptionRow(

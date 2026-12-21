@@ -15,8 +15,12 @@ object InputLimits {
     /** Practical ceiling for amounts without a statutory cap (₹100 crore). */
     const val MAX_ANNUAL_AMOUNT = 1_000_000_000.0
 
-    /** Article 276 ceiling on professional tax. */
-    const val PROFESSIONAL_TAX_MAX = 2_500.0
+    /** Article 276 ceiling on professional tax for the financial year. */
+    fun professionalTaxMax(financialYear: FinancialYear): Double =
+        TaxData.config(financialYear).salary.professionalTaxMax
+
+    fun professionalTaxDefault(financialYear: FinancialYear): Double =
+        TaxData.config(financialYear).salary.professionalTaxDefault
 
     /** Employer NPS 80CCD(2) deductible fraction of basic for the regime and FY. */
     fun employerNpsCapRate(regime: Regime, financialYear: FinancialYear): Double {

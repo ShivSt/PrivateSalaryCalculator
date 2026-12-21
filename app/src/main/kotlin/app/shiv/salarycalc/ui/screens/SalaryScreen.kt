@@ -35,7 +35,9 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.AppDefaults
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.buildSalarySummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
@@ -57,6 +59,7 @@ import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.toAmount
 import app.shiv.salarycalc.ui.toAmountOrNull
+import kotlin.math.roundToInt
 
 private val ctcPresets: List<Pair<Int, Double>> = listOf(
     R.string.salary_preset_12l to 1_200_000.0,
@@ -96,6 +99,8 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
         if (state.metro) R.string.salary_metro else R.string.salary_non_metro
     )
     val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(state)
+    val salaryCfg = TaxData.config(state.fy).salary
+    val pfRatePercent = (salaryCfg.pfRate * 100).roundToInt()
     val hapticReset = rememberHapticClick { state.resetSalaryInputs() }
     val resetTooltip = stringResource(R.string.tooltip_reset_salary_inputs)
 
@@ -172,24 +177,38 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                 Slider(
                     value = state.basicPercent,
                     onValueChange = { state.basicPercent = it },
-                    valueRange = 30f..60f,
-                    steps = 5
+                    valueRange = AppDefaults.BASIC_PERCENT_MIN..AppDefaults.BASIC_PERCENT_MAX,
+                    steps = AppDefaults.BASIC_PERCENT_STEPS
                 )
                 LabeledSwitch(
                     label = stringResource(R.string.label_metro_city),
-                    description = stringResource(R.string.desc_metro_hra),
+                    description = stringResource(
+                        R.string.desc_metro_hra,
+                        (salaryCfg.hraMetroPercent * 100).roundToInt(),
+                        (salaryCfg.hraNonMetroPercent * 100).roundToInt()
+                    ),
                     checked = state.metro,
                     onCheckedChange = { state.metro = it }
                 )
                 LabeledSwitch(
-                    label = stringResource(R.string.salary_pf_cap_label),
-                    description = stringResource(R.string.salary_pf_cap_desc),
+                    label = stringResource(
+                        R.string.salary_pf_cap_label,
+                        formatInr(salaryCfg.pfWageCeiling)
+                    ),
+                    description = stringResource(
+                        R.string.salary_pf_cap_desc,
+                        formatInr(salaryCfg.pfMonthlyAtCeiling),
+                        pfRatePercent
+                    ),
                     checked = state.pfCapped,
                     onCheckedChange = { state.pfCapped = it }
                 )
                 LabeledSwitch(
                     label = stringResource(R.string.salary_gratuity_label),
-                    description = stringResource(R.string.salary_gratuity_desc),
+                    description = stringResource(
+                        R.string.salary_gratuity_desc,
+                        formatDecimal(salaryCfg.gratuityRate * 100, 2)
+                    ),
                     checked = state.gratuity,
                     onCheckedChange = { state.gratuity = it }
                 )
@@ -198,8 +217,12 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     label = stringResource(R.string.professional_tax_annual_label),
                     value = state.proTax,
                     onValueChange = { state.proTax = it },
-                    supporting = stringResource(R.string.professional_tax_supporting),
-                    maxValue = InputLimits.PROFESSIONAL_TAX_MAX
+                    supporting = stringResource(
+                        R.string.professional_tax_supporting,
+                        formatInr(salaryCfg.professionalTaxDefault),
+                        formatInr(salaryCfg.professionalTaxMax)
+                    ),
+                    maxValue = InputLimits.professionalTaxMax(state.fy)
                 )
             }
 
@@ -222,20 +245,28 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     Column {
                         Spacer(Modifier.height(10.dp))
                         AmountField(
-                            label = stringResource(
-                                if (state.pfIn80c) R.string.label_80c_excluding_pf
-                                else R.string.label_80c_max
-                            ),
+                            label = if (state.pfIn80c) {
+                                stringResource(R.string.label_80c_excluding_pf)
+                            } else {
+                                stringResource(
+                                    R.string.label_80c_max,
+                                    formatInr(InputLimits.section80CCap(state.fy))
+                                )
+                            },
                             value = state.d80c,
                             onValueChange = { state.d80c = it },
                             supporting = if (state.pfIn80c) {
                                 stringResource(
                                     R.string.supporting_80c_with_pf,
                                     formatInr(result.employeePf),
-                                    formatInr(max80C)
+                                    formatInr(max80C),
+                                    formatInr(InputLimits.section80CCap(state.fy))
                                 )
                             } else {
-                                stringResource(R.string.supporting_80c_plain)
+                                stringResource(
+                                    R.string.supporting_80c_plain,
+                                    formatInr(max80C)
+                                )
                             },
                             maxValue = max80C
                         )
@@ -244,7 +275,8 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             label = stringResource(R.string.label_pf_in_80c),
                             description = stringResource(
                                 R.string.desc_pf_in_80c_salary,
-                                formatInr(result.employeePf)
+                                formatInr(result.employeePf),
+                                formatInr(InputLimits.section80CCap(state.fy))
                             ),
                             checked = state.pfIn80c,
                             onCheckedChange = { state.pfIn80c = it }
@@ -259,14 +291,20 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            stringResource(R.string.label_nps_80ccd1b),
+                            stringResource(
+                                R.string.label_nps_80ccd1b,
+                                formatInr(max80CCD1B)
+                            ),
                             state.dNps1b,
                             { state.dNps1b = it },
                             maxValue = max80CCD1B
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            stringResource(R.string.label_home_loan_interest),
+                            stringResource(
+                                R.string.label_home_loan_interest,
+                                formatInr(maxHomeLoan)
+                            ),
                             state.dHome,
                             { state.dHome = it },
                             maxValue = maxHomeLoan

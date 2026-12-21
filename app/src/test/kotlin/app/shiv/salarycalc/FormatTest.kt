@@ -1,6 +1,7 @@
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.ui.formatAmountInput
+import app.shiv.salarycalc.ui.formatCompactInr
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.sanitizeAmountInput
 import app.shiv.salarycalc.ui.toAmount
@@ -22,6 +23,15 @@ class FormatTest {
         } finally {
             Locale.setDefault(original)
         }
+    }
+
+    @Test
+    fun formatCompactInr_usesIndianScale() {
+        assertEquals("₹50L", formatCompactInr(5_000_000.0))
+        assertEquals("₹1Cr", formatCompactInr(10_000_000.0))
+        assertEquals("₹2Cr", formatCompactInr(20_000_000.0))
+        assertEquals("₹1.25Cr", formatCompactInr(12_500_000.0))
+        assertEquals("₹2,400", formatCompactInr(2_400.0))
     }
 
     @Test

@@ -9,8 +9,10 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.AppDefaults
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.TaxData
 
 /**
  * All calculator inputs, hoisted above the tabs so that:
@@ -34,7 +36,7 @@ class CalculatorState(
     fy: FinancialYear = FinancialYear.latest,
     regime: Regime = Regime.NEW,
     ageBand: AgeBand = AgeBand.BELOW_60,
-    proTax: String = "2400",
+    proTax: String = TaxData.config(fy).salary.professionalTaxDefault.toLong().toString(),
     d80c: String = "",
     d80d: String = "",
     dNps1b: String = "",
@@ -44,8 +46,8 @@ class CalculatorState(
     pfIn80c: Boolean = true,
     // Salary tab
     ctc: String = "",
-    basicPercent: Float = 50f,
-    metro: Boolean = true,
+    basicPercent: Float = AppDefaults.BASIC_PERCENT,
+    metro: Boolean = AppDefaults.METRO,
     pfCapped: Boolean = false,
     gratuity: Boolean = false,
     employerNps: String = "",
@@ -115,8 +117,8 @@ class CalculatorState(
      */
     fun resetSalaryInputs() {
         ctc = ""
-        basicPercent = 50f
-        metro = true
+        basicPercent = AppDefaults.BASIC_PERCENT
+        metro = AppDefaults.METRO
         pfCapped = false
         gratuity = false
         employerNps = ""

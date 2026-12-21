@@ -1,6 +1,7 @@
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.logic.SalaryCalculator
+import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryInputs
 import org.junit.Assert.assertEquals
@@ -25,7 +26,7 @@ class SalaryCalculatorEdgeCaseTest {
         assertEquals(21_600.0, capped.employerPf, eps)
         assertEquals(
             capped.employeePf,
-            SalaryCalculator.employeePf(2_000_000.0, 0.50, true),
+            SalaryCalculator.employeePf(2_000_000.0, 0.50, true, FinancialYear.latest),
             eps
         )
 
@@ -183,8 +184,8 @@ class SalaryCalculatorEdgeCaseTest {
         assertEquals(0.0, res.tax.totalTax, eps)
 
         // Zero (or negative) CTC cannot contribute PF even when the ₹15k cap is selected.
-        assertEquals(0.0, SalaryCalculator.employeePf(0.0, 0.50, true), eps)
-        assertEquals(0.0, SalaryCalculator.employeePf(-100_000.0, 0.50, true), eps)
-        assertEquals(0.0, SalaryCalculator.employeePf(0.0, 0.50, false), eps)
+        assertEquals(0.0, SalaryCalculator.employeePf(0.0, 0.50, true, FinancialYear.latest), eps)
+        assertEquals(0.0, SalaryCalculator.employeePf(-100_000.0, 0.50, true, FinancialYear.latest), eps)
+        assertEquals(0.0, SalaryCalculator.employeePf(0.0, 0.50, false, FinancialYear.latest), eps)
     }
 }

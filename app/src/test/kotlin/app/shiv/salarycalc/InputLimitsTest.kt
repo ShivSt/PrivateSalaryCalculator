@@ -91,6 +91,6 @@ class InputLimitsTest {
     @Test
     fun practicalLimits_coverAllUserDataPoints() {
         assertTrue(InputLimits.MAX_ANNUAL_AMOUNT >= 10_000_000.0)
-        assertEquals(2_500.0, InputLimits.PROFESSIONAL_TAX_MAX, eps)
+        assertEquals(2_500.0, InputLimits.professionalTaxMax(FinancialYear.latest), eps)
     }
 }
