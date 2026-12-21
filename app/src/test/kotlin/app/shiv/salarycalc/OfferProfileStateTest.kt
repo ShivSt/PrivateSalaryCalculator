@@ -2,6 +2,7 @@ package app.shiv.salarycalc
 
 import app.shiv.salarycalc.logic.OfferComparer
 import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.AppDefaults
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
@@ -196,12 +197,42 @@ class OfferProfileStateTest {
     }
 
     @Test
-    fun saver_roundTripsEmployerNps() {
+    fun saver_roundTripsEveryField() {
         val saver = OfferProfileState.saver()
-        val state = OfferProfileState(ctc = "2000000", employerNps = "50000")
+        val state = OfferProfileState(
+            ctc = "2000000",
+            basicPercent = 40f,
+            regime = Regime.OLD,
+            metro = false,
+            employerNps = "50000",
+            d80c = "100000",
+            d80d = "25000",
+            dNps1b = "50000",
+            dHome = "200000",
+            dHra = "120000",
+            dOther = "10000"
+        )
         val saved = with(saver) { SaverScope { true }.save(state) }
         val restored = requireNotNull(saver.restore(requireNotNull(saved)))
-        assertEquals("50000", restored.employerNps)
+
+        assertEquals(state.ctc, restored.ctc)
+        assertEquals(state.basicPercent, restored.basicPercent)
+        assertEquals(state.regime, restored.regime)
+        assertEquals(state.metro, restored.metro)
+        assertEquals(state.employerNps, restored.employerNps)
+        assertEquals(state.d80c, restored.d80c)
+        assertEquals(state.d80d, restored.d80d)
+        assertEquals(state.dNps1b, restored.dNps1b)
+        assertEquals(state.dHome, restored.dHome)
+        assertEquals(state.dHra, restored.dHra)
+        assertEquals(state.dOther, restored.dOther)
+    }
+
+    @Test
+    fun defaults_useAppDefaults() {
+        val defaults = OfferProfileState.defaults()
+        assertEquals(AppDefaults.BASIC_PERCENT, defaults.basicPercent)
+        assertEquals(AppDefaults.METRO, defaults.metro)
     }
 
     @Test

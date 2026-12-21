@@ -1,7 +1,5 @@
 package app.shiv.salarycalc.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,38 +18,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
-import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.OfferComparer
-import app.shiv.salarycalc.logic.OfferComparison
-import app.shiv.salarycalc.logic.SalaryCalculator
-import app.shiv.salarycalc.model.Regime
-import app.shiv.salarycalc.model.SalaryAssumptions
-import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.buildCompareSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
-import app.shiv.salarycalc.ui.components.AmountField
-import app.shiv.salarycalc.ui.components.ExpandableSectionCard
-import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
-import app.shiv.salarycalc.ui.components.StatTile
 import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
-import app.shiv.salarycalc.ui.components.fields.BasicPercentSlider
-import app.shiv.salarycalc.ui.components.fields.DeductionAmount
-import app.shiv.salarycalc.ui.components.fields.DeductionsSection
-import app.shiv.salarycalc.ui.components.fields.MetroCitySwitch
-import app.shiv.salarycalc.ui.components.fields.RegimeSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
-import app.shiv.salarycalc.ui.displayLabel
-import app.shiv.salarycalc.ui.formatInr
+import app.shiv.salarycalc.ui.sections.compare.CompareAssumptionsSection
+import app.shiv.salarycalc.ui.sections.compare.CompareResultsSection
+import app.shiv.salarycalc.ui.sections.compare.OfferEditorSection
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.state.OfferProfileState
-import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
-import app.shiv.salarycalc.ui.toAmount
 
 /**
  * Side-by-side job-offer comparison (issue #23). Two in-memory profiles (CTC, basic %,
@@ -81,13 +61,13 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
     AdaptiveTwoPane(
         modifier = modifier,
         inputs = {
-            CompareAssumptionsCard(assumptions)
-            OfferEditorCard(
+            CompareAssumptionsSection(assumptions)
+            OfferEditorSection(
                 title = stringResource(R.string.compare_offer_a),
                 state = offerA,
                 assumptions = assumptions
             )
-            OfferEditorCard(
+            OfferEditorSection(
                 title = stringResource(R.string.compare_offer_b),
                 state = offerB,
                 assumptions = assumptions
@@ -95,7 +75,7 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
         },
         results = {
             if (hasBothOffers) {
-                ComparisonCard(comparison)
+                CompareResultsSection(comparison)
                 SectionCard(title = stringResource(R.string.compare_share_summary_title)) {
                     SummaryActions(summary = summary)
                 }
@@ -133,308 +113,3 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
     )
 }
 
-@Composable
-private fun OfferEditorCard(
-    title: String,
-    state: OfferProfileState,
-    assumptions: SalaryAssumptions
-) {
-    val fy = assumptions.financialYear
-    val ctc = state.ctc.toAmount()
-    val basic = ctc * (state.basicPercent / 100.0)
-    val employeePf = SalaryCalculator.employeePf(
-        annualCtc = ctc,
-        basicPercentOfCtc = state.basicPercent / 100.0,
-        pfCappedAt15k = assumptions.pfCappedAt15k,
-        financialYear = fy
-    )
-    val salaryCfg = TaxData.config(fy).salary
-    val salaryHra = basic *
-        if (state.metro) salaryCfg.hraMetroPercent else salaryCfg.hraNonMetroPercent
-    val max80C = InputLimits.section80CInputCap(
-        employeePf = employeePf,
-        includeEmployeePf = assumptions.includeEmployeePfIn80C,
-        financialYear = fy
-    )
-    val max80D = InputLimits.section80DCap(assumptions.ageBand, fy)
-    val max80CCD1B = InputLimits.section80CCD1BCap(fy)
-    val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
-    val maxHra = if (salaryHra > 0.0) salaryHra else InputLimits.MAX_ANNUAL_AMOUNT
-    val maxEmployerNps = InputLimits.employerNpsCap(basic, state.regime, fy)
-    val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(
-        assumptions.financialYear,
-        state.regime
-    )
-
-    SectionCard(title = title) {
-        AmountField(
-            label = stringResource(R.string.salary_ctc_label),
-            value = state.ctc,
-            onValueChange = { state.ctc = it },
-            supporting = stringResource(R.string.compare_ctc_supporting),
-            maxValue = InputLimits.MAX_ANNUAL_AMOUNT
-        )
-        Spacer(Modifier.height(10.dp))
-        BasicPercentSlider(
-            value = state.basicPercent,
-            onValueChange = { state.basicPercent = it }
-        )
-        Spacer(Modifier.height(6.dp))
-        RegimeSelector(
-            selected = state.regime,
-            onSelected = { state.regime = it }
-        )
-        MetroCitySwitch(
-            checked = state.metro,
-            onCheckedChange = { state.metro = it },
-            financialYear = fy
-        )
-        DeductionsSection(
-            title = stringResource(R.string.deductions_title),
-            subtitle = stringResource(
-                if (state.regime == Regime.OLD) R.string.compare_deductions_subtitle_old
-                else R.string.compare_deductions_subtitle_new
-            ),
-            regime = state.regime,
-            employerNps = DeductionAmount(
-                label = stringResource(R.string.salary_employer_nps_label),
-                value = state.employerNps,
-                onValueChange = { state.employerNps = it },
-                supporting = stringResource(
-                    R.string.salary_employer_nps_supporting,
-                    employerNpsRatePercent,
-                    formatInr(maxEmployerNps)
-                ),
-                maxValue = maxEmployerNps
-            ),
-            section80C = DeductionAmount(
-                label = stringResource(R.string.label_80c_excluding_pf),
-                value = state.d80c,
-                onValueChange = { state.d80c = it },
-                supporting = stringResource(
-                    R.string.compare_80c_supporting,
-                    formatInr(employeePf),
-                    formatInr(max80C),
-                    formatInr(InputLimits.section80CCap(fy))
-                ),
-                maxValue = max80C
-            ),
-            section80D = DeductionAmount(
-                label = stringResource(R.string.label_80d, formatInr(max80D)),
-                value = state.d80d,
-                onValueChange = { state.d80d = it },
-                maxValue = max80D
-            ),
-            nps80CCD1B = DeductionAmount(
-                label = stringResource(
-                    R.string.label_nps_80ccd1b,
-                    formatInr(max80CCD1B)
-                ),
-                value = state.dNps1b,
-                onValueChange = { state.dNps1b = it },
-                maxValue = max80CCD1B
-            ),
-            homeLoanInterest = DeductionAmount(
-                label = stringResource(
-                    R.string.label_home_loan_interest,
-                    formatInr(maxHomeLoan)
-                ),
-                value = state.dHome,
-                onValueChange = { state.dHome = it },
-                maxValue = maxHomeLoan
-            ),
-            hraExemption = DeductionAmount(
-                label = stringResource(R.string.label_hra_exemption),
-                value = state.dHra,
-                onValueChange = { state.dHra = it },
-                supporting = if (salaryHra > 0.0) {
-                    stringResource(
-                        R.string.supporting_hra_with_hra,
-                        formatInr(salaryHra)
-                    )
-                } else {
-                    stringResource(R.string.supporting_hra_unknown_salary)
-                },
-                maxValue = maxHra
-            ),
-            otherDeductions = DeductionAmount(
-                label = stringResource(R.string.label_other_deductions_salary),
-                value = state.dOther,
-                onValueChange = { state.dOther = it },
-                maxValue = InputLimits.MAX_ANNUAL_AMOUNT
-            ),
-            newRegimeNote = stringResource(R.string.compare_new_regime_note)
-        )
-    }
-}
-
-@Composable
-private fun CompareAssumptionsCard(assumptions: SalaryAssumptions) {
-    val salaryCfg = TaxData.config(assumptions.financialYear).salary
-    ExpandableSectionCard(
-        title = stringResource(R.string.compare_assumptions_title),
-        subtitle = stringResource(R.string.compare_assumptions_subtitle)
-    ) {
-        AssumptionRow(
-            stringResource(R.string.label_financial_year),
-            stringResource(R.string.fy_option_short, assumptions.financialYear.label)
-        )
-        AssumptionRow(
-            stringResource(
-                R.string.salary_pf_cap_label,
-                formatInr(salaryCfg.pfWageCeiling)
-            ),
-            onOff(assumptions.pfCappedAt15k)
-        )
-        AssumptionRow(
-            stringResource(R.string.salary_gratuity_label),
-            onOff(assumptions.includeGratuity)
-        )
-        AssumptionRow(
-            stringResource(R.string.professional_tax_annual_label),
-            formatInr(assumptions.professionalTaxAnnual)
-        )
-        AssumptionRow(
-            stringResource(R.string.label_pf_in_80c),
-            onOff(assumptions.includeEmployeePfIn80C)
-        )
-        AssumptionRow(
-            stringResource(R.string.label_age_group),
-            assumptions.ageBand.displayLabel()
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.compare_assumptions_note),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun AssumptionRow(label: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-@Composable
-private fun onOff(value: Boolean): String =
-    stringResource(if (value) R.string.value_on else R.string.value_off)
-
-@Composable
-private fun ComparisonCard(comparison: OfferComparison) {
-    val a = comparison.offerA.result
-    val b = comparison.offerB.result
-    val diffAnnual = comparison.annualInHandDifference
-    val diffMonthly = comparison.monthlyInHandDifference
-    val diffTax = comparison.annualTaxDifference
-    val verdict = when {
-        diffAnnual > 0 -> stringResource(
-            R.string.compare_verdict_b_more,
-            formatInr(diffAnnual),
-            formatInr(diffMonthly)
-        )
-        diffAnnual < 0 -> stringResource(
-            R.string.compare_verdict_a_more,
-            formatInr(-diffAnnual),
-            formatInr(-diffMonthly)
-        )
-        else -> stringResource(R.string.compare_verdict_same)
-    }
-    val diffColor = when {
-        diffAnnual > 0 -> LocalSalaryCalcColors.current.positive
-        diffAnnual < 0 -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(
-                label = stringResource(R.string.compare_tile_a_monthly),
-                value = formatInr(a.monthlyInHand),
-                modifier = Modifier.weight(1f)
-            )
-            StatTile(
-                label = stringResource(R.string.compare_tile_b_monthly),
-                value = formatInr(b.monthlyInHand),
-                modifier = Modifier.weight(1f)
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            verdict,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = diffColor
-        )
-        Spacer(Modifier.height(12.dp))
-        HorizontalDivider(
-            Modifier.padding(vertical = 4.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
-        )
-        ResultRow(
-            stringResource(R.string.compare_row_a_annual),
-            formatInr(a.annualInHand)
-        )
-        ResultRow(
-            stringResource(R.string.compare_row_b_annual),
-            formatInr(b.annualInHand)
-        )
-        ResultRow(
-            stringResource(R.string.compare_row_a_tax),
-            formatInr(a.incomeTax)
-        )
-        ResultRow(
-            stringResource(R.string.compare_row_b_tax),
-            formatInr(b.incomeTax)
-        )
-        HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
-        )
-        ResultRow(
-            stringResource(R.string.compare_row_monthly_diff),
-            signedInr(diffMonthly),
-            emphasize = true
-        )
-        ResultRow(
-            stringResource(R.string.compare_row_annual_diff),
-            signedInr(diffAnnual),
-            emphasize = true,
-            valueColor = diffColor
-        )
-        ResultRow(
-            stringResource(R.string.compare_row_tax_diff),
-            signedInr(diffTax),
-            emphasize = true
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.compare_note),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun signedInr(value: Double): String = when {
-    value > 0 -> stringResource(R.string.value_positive, formatInr(value))
-    value < 0 -> stringResource(R.string.value_negative, formatInr(-value))
-    else -> formatInr(0.0)
-}
