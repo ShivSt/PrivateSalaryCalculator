@@ -18,8 +18,9 @@ import org.robolectric.annotation.GraphicsMode
 /** Verifies that toggling [SalaryCalcTheme] actually applies the light/dark color schemes (#33). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-// Robolectric 4.18.1 supports up to API 36; the app itself targets 37.
-@Config(sdk = [36])
+// Robolectric 4.18.1 (latest stable) has no API 37 runtime here, so the UI tests stay
+// on API 35 until the upgrade tracked in #154. The app itself targets 37.
+@Config(sdk = [35])
 class ThemeComposeTest {
 
     @get:Rule
