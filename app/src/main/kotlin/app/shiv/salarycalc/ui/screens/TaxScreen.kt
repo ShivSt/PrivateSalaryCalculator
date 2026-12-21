@@ -34,6 +34,7 @@ import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.Section80CTracker
 import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.model.TaxResult
 import app.shiv.salarycalc.ui.buildTaxSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
@@ -49,12 +50,14 @@ import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
+import app.shiv.salarycalc.ui.formatCompactInr
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.toAmount
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 @Composable
@@ -75,6 +78,10 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     val maxHraExemption = CalculatorProjections.hraExemptionInputCap(state)
     val maxAmount = InputLimits.MAX_ANNUAL_AMOUNT
     val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(state)
+    val fyCfg = TaxData.config(state.fy)
+    val salaryCfg = fyCfg.salary
+    val newNpsRatePercent = InputLimits.employerNpsRatePercent(Regime.NEW, state.fy)
+    val oldNpsRatePercent = InputLimits.employerNpsRatePercent(Regime.OLD, state.fy)
     val hapticReset = rememberHapticClick { state.resetTaxInputs() }
     val resetTooltip = stringResource(R.string.tooltip_reset_tax_inputs)
 
@@ -130,8 +137,12 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             label = stringResource(R.string.professional_tax_annual_label),
                             value = state.proTax,
                             onValueChange = { state.proTax = it },
-                            supporting = stringResource(R.string.professional_tax_supporting),
-                            maxValue = InputLimits.PROFESSIONAL_TAX_MAX
+                            supporting = stringResource(
+                                R.string.professional_tax_supporting,
+                                formatInr(salaryCfg.professionalTaxDefault),
+                                formatInr(salaryCfg.professionalTaxMax)
+                            ),
+                            maxValue = InputLimits.professionalTaxMax(state.fy)
                         )
                     }
                 }
@@ -143,10 +154,16 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     supporting = if (salaryBasic > 0.0) {
                         stringResource(
                             R.string.tax_basic_supporting_with_salary,
+                            newNpsRatePercent,
+                            oldNpsRatePercent,
                             formatInr(salaryBasic)
                         )
                     } else {
-                        stringResource(R.string.tax_basic_supporting_no_salary)
+                        stringResource(
+                            R.string.tax_basic_supporting_no_salary,
+                            newNpsRatePercent,
+                            oldNpsRatePercent
+                        )
                     },
                     maxValue = maxAmount
                 )
@@ -209,20 +226,28 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                     Column {
                         Spacer(Modifier.height(10.dp))
                         AmountField(
-                            label = stringResource(
-                                if (state.pfIn80c) R.string.label_80c_excluding_pf
-                                else R.string.label_80c_max
-                            ),
+                            label = if (state.pfIn80c) {
+                                stringResource(R.string.label_80c_excluding_pf)
+                            } else {
+                                stringResource(
+                                    R.string.label_80c_max,
+                                    formatInr(InputLimits.section80CCap(state.fy))
+                                )
+                            },
                             value = state.d80c,
                             onValueChange = { state.d80c = it },
                             supporting = if (state.pfIn80c) {
                                 stringResource(
                                     R.string.supporting_80c_with_pf,
                                     formatInr(employeePf),
-                                    formatInr(max80C)
+                                    formatInr(max80C),
+                                    formatInr(InputLimits.section80CCap(state.fy))
                                 )
                             } else {
-                                stringResource(R.string.supporting_80c_plain)
+                                stringResource(
+                                    R.string.supporting_80c_plain,
+                                    formatInr(max80C)
+                                )
                             },
                             maxValue = max80C
                         )
@@ -232,10 +257,14 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                             description = if (employeePf > 0) {
                                 stringResource(
                                     R.string.desc_pf_in_80c_tax_with_pf,
-                                    formatInr(employeePf)
+                                    formatInr(employeePf),
+                                    formatInr(InputLimits.section80CCap(state.fy))
                                 )
                             } else {
-                                stringResource(R.string.desc_pf_in_80c_tax_no_pf)
+                                stringResource(
+                                    R.string.desc_pf_in_80c_tax_no_pf,
+                                    formatInr(InputLimits.section80CCap(state.fy))
+                                )
                             },
                             checked = state.pfIn80c,
                             onCheckedChange = { state.pfIn80c = it }
@@ -250,14 +279,20 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            stringResource(R.string.label_nps_80ccd1b),
+                            stringResource(
+                                R.string.label_nps_80ccd1b,
+                                formatInr(max80CCD1B)
+                            ),
                             state.dNps1b,
                             { state.dNps1b = it },
                             maxValue = max80CCD1B
                         )
                         Spacer(Modifier.height(8.dp))
                         AmountField(
-                            stringResource(R.string.label_home_loan_interest),
+                            stringResource(
+                                R.string.label_home_loan_interest,
+                                formatInr(maxHomeLoan)
+                            ),
                             state.dHome,
                             { state.dHome = it },
                             maxValue = maxHomeLoan
@@ -319,7 +354,11 @@ fun TaxScreen(state: CalculatorState, modifier: Modifier = Modifier) {
                         stringResource(
                             R.string.tax_footer_note,
                             state.fy.label,
-                            state.fy.assessmentYear
+                            state.fy.assessmentYear,
+                            (fyCfg.cessRate * 100).roundToInt(),
+                            fyCfg.surchargeBands.joinToString("/") {
+                                formatCompactInr(it.incomeAbove)
+                            }
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -370,12 +409,14 @@ private fun HraCalculatorCard(
     val rentPaid = state.hraRent.toAmount()
     val basicSalary = state.hraBasic.toAmount()
     val hraReceived = state.hraReceived.toAmount()
-    val breakdown = remember(rentPaid, basicSalary, hraReceived, state.hraMetro) {
+    val salaryCfg = TaxData.config(state.fy).salary
+    val breakdown = remember(rentPaid, basicSalary, hraReceived, state.hraMetro, state.fy) {
         HraCalculator.breakdown(
             rentPaid = rentPaid,
             basicSalary = basicSalary,
             hraReceived = hraReceived,
-            metro = state.hraMetro
+            metro = state.hraMetro,
+            financialYear = state.fy
         )
     }
     val hasInputs = rentPaid > 0 && basicSalary > 0
@@ -401,7 +442,12 @@ private fun HraCalculatorCard(
         }
     ) {
         Text(
-            stringResource(R.string.hra_card_intro),
+            stringResource(
+                R.string.hra_card_intro,
+                (salaryCfg.hraMetroPercent * 100).roundToInt(),
+                (salaryCfg.hraNonMetroPercent * 100).roundToInt(),
+                (salaryCfg.hraRentBasicPercent * 100).roundToInt()
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -440,7 +486,11 @@ private fun HraCalculatorCard(
         Spacer(Modifier.height(4.dp))
         LabeledSwitch(
             label = stringResource(R.string.label_metro_city),
-            description = stringResource(R.string.desc_metro_hra),
+            description = stringResource(
+                R.string.desc_metro_hra,
+                (salaryCfg.hraMetroPercent * 100).roundToInt(),
+                (salaryCfg.hraNonMetroPercent * 100).roundToInt()
+            ),
             checked = state.hraMetro,
             onCheckedChange = { state.hraMetro = it }
         )
@@ -457,12 +507,19 @@ private fun HraCalculatorCard(
             ResultRow(
                 stringResource(
                     if (state.hraMetro) R.string.hra_result_50_metro
-                    else R.string.hra_result_40_nonmetro
+                    else R.string.hra_result_40_nonmetro,
+                    (
+                        (if (state.hraMetro) salaryCfg.hraMetroPercent
+                        else salaryCfg.hraNonMetroPercent) * 100
+                        ).roundToInt()
                 ),
                 formatInr(breakdown.percentOfBasic)
             )
             ResultRow(
-                stringResource(R.string.hra_result_rent_minus_10),
+                stringResource(
+                    R.string.hra_result_rent_minus_10,
+                    (salaryCfg.hraRentBasicPercent * 100).roundToInt()
+                ),
                 formatInr(breakdown.rentMinusTenPercentOfBasic)
             )
             HorizontalDivider(
@@ -643,10 +700,11 @@ private fun Section80CTrackerCard(state: CalculatorState, employeePf: Double) {
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            stringResource(
-                if (state.pfIn80c) R.string.tracker_use_total_note_pf
-                else R.string.tracker_use_total_note_plain
-            ),
+            if (state.pfIn80c) {
+                stringResource(R.string.tracker_use_total_note_pf)
+            } else {
+                stringResource(R.string.tracker_use_total_note_plain, formatInr(cap80C))
+            },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

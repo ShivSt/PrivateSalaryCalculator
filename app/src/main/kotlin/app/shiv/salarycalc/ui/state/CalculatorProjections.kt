@@ -7,6 +7,7 @@ import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.SalaryInputs
+import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.model.TaxDeductions
 import app.shiv.salarycalc.model.TaxResult
 import app.shiv.salarycalc.ui.toAmount
@@ -25,13 +26,17 @@ object CalculatorProjections {
     fun salaryBasic(state: CalculatorState): Double =
         salaryCtc(state) * (state.basicPercent / 100.0)
 
-    fun salaryHra(state: CalculatorState): Double =
-        salaryBasic(state) * if (state.metro) 0.50 else 0.40
+    fun salaryHra(state: CalculatorState): Double {
+        val salary = TaxData.config(state.fy).salary
+        return salaryBasic(state) *
+            if (state.metro) salary.hraMetroPercent else salary.hraNonMetroPercent
+    }
 
     fun employeePf(state: CalculatorState): Double = SalaryCalculator.employeePf(
         annualCtc = salaryCtc(state),
         basicPercentOfCtc = state.basicPercent / 100.0,
-        pfCappedAt15k = state.pfCapped
+        pfCappedAt15k = state.pfCapped,
+        financialYear = state.fy
     )
 
     fun salaryEmployerNpsCap(state: CalculatorState): Double =
@@ -63,7 +68,7 @@ object CalculatorProjections {
         InputLimits.section80CInputCap(employeePf(state), state.pfIn80c, state.fy)
 
     fun professionalTaxInput(state: CalculatorState): Double =
-        state.proTax.toAmount().coerceAtMost(InputLimits.PROFESSIONAL_TAX_MAX)
+        state.proTax.toAmount().coerceAtMost(InputLimits.professionalTaxMax(state.fy))
 
     /**
      * Settings shared with the Compare tab (#103, #105): the same values the Salary and

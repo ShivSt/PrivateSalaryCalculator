@@ -522,13 +522,13 @@ class TaxCalculatorTest {
         val normal = SalaryCalculator.calculate(
             SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50)
         )
-        assertEquals(normal.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, false), eps)
+        assertEquals(normal.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, false, FinancialYear.latest), eps)
 
         val capped = SalaryCalculator.calculate(
             SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50, pfCappedAt15k = true)
         )
         assertEquals(21_600.0, capped.employeePf, eps)
-        assertEquals(capped.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, true), eps)
+        assertEquals(capped.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, true, FinancialYear.latest), eps)
     }
 
     @Test
@@ -544,7 +544,7 @@ class TaxCalculatorTest {
         val salary = SalaryCalculator.calculate(inputs)
 
         // Income Tax tab: same shared fields + gross income = the salary's gross for tax.
-        val pf = SalaryCalculator.employeePf(2_000_000.0, 0.50, false)
+        val pf = SalaryCalculator.employeePf(2_000_000.0, 0.50, false, FinancialYear.latest)
         assertEquals(salary.employeePf, pf, eps)
         val direct = TaxCalculator.calculate(
             grossIncome = salary.grossSalary + salary.employerNps,

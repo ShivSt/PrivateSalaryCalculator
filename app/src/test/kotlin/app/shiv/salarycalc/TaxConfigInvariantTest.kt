@@ -114,6 +114,35 @@ class TaxConfigInvariantTest {
         }
     }
 
+    @Test
+    fun salaryConfig_hasValidRatesAndCaps() {
+        for ((fy, cfg) in TaxData.configs) {
+            val s = cfg.salary
+            assertTrue("$fy PF rate out of range", s.pfRate in 0.0..1.0)
+            assertTrue("$fy PF wage ceiling must be positive", s.pfWageCeiling > 0.0)
+            assertTrue("$fy gratuity rate out of range", s.gratuityRate in 0.0..1.0)
+            assertTrue("$fy metro HRA percent out of range", s.hraMetroPercent in 0.0..1.0)
+            assertTrue("$fy non-metro HRA percent out of range", s.hraNonMetroPercent in 0.0..1.0)
+            assertTrue("$fy rent-basic percent out of range", s.hraRentBasicPercent in 0.0..1.0)
+            assertTrue(
+                "$fy metro HRA should not be lower than non-metro",
+                s.hraMetroPercent >= s.hraNonMetroPercent
+            )
+            assertTrue("$fy PT default must be non-negative", s.professionalTaxDefault >= 0.0)
+            assertTrue("$fy PT max must be positive", s.professionalTaxMax > 0.0)
+            assertTrue(
+                "$fy PT default must not exceed the max",
+                s.professionalTaxDefault <= s.professionalTaxMax
+            )
+            assertEquals(
+                "$fy PF at the ceiling",
+                s.pfWageCeiling * s.pfRate * 12.0,
+                s.pfAnnualAtCeiling,
+                eps
+            )
+        }
+    }
+
     private fun assertValidSlabs(label: String, slabs: List<TaxBracket>) {
         assertTrue("$label must have at least one slab", slabs.isNotEmpty())
         val firstUpper = slabs.first().upTo

@@ -11,6 +11,7 @@ import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.OfferProfile
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryAssumptions
+import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.model.TaxDeductions
 import app.shiv.salarycalc.ui.toAmount
 
@@ -80,7 +81,10 @@ class OfferProfileState(
         val max80D = InputLimits.section80DCap(assumptions.ageBand, fy)
         val max80CCD1B = InputLimits.section80CCD1BCap(fy)
         val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
-        val salaryHra = basic * if (metro) 0.50 else 0.40
+        val hraPercent = with(TaxData.config(fy).salary) {
+            if (metro) hraMetroPercent else hraNonMetroPercent
+        }
+        val salaryHra = basic * hraPercent
         val maxHra = salaryHra.takeIf { it > 0.0 } ?: InputLimits.MAX_ANNUAL_AMOUNT
         return OfferProfile(
             annualCtc = ctcAmount,

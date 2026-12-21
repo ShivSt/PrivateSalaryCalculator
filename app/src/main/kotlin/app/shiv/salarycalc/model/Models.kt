@@ -64,11 +64,11 @@ data class SlabTax(
 /** Assumptions used to break a CTC into components. */
 data class SalaryInputs(
     val annualCtc: Double,
-    val basicPercentOfCtc: Double = 0.50,   // 0.40..0.50 typical
+    val basicPercentOfCtc: Double = AppDefaults.BASIC_PERCENT_OF_CTC,   // 0.40..0.50 typical
     val metro: Boolean = true,              // metro => HRA 50% of basic, else 40%
-    val pfCappedAt15k: Boolean = false,     // true => PF on ₹15,000 basic (₹1,800/mo)
+    val pfCappedAt15k: Boolean = false,     // true => PF on the statutory wage ceiling
     val includeGratuity: Boolean = false,   // off by default (usually vests only after 5 years)
-    val professionalTaxAnnual: Double = 2400.0,
+    val professionalTaxAnnual: Double = TaxData.config(FinancialYear.latest).salary.professionalTaxDefault,
     val employerNps80CCD2: Double = 0.0,    // opt-in employer NPS, part of CTC
     val financialYear: FinancialYear = FinancialYear.latest,
     val regime: Regime = Regime.NEW,
@@ -86,7 +86,7 @@ data class SalaryAssumptions(
     val financialYear: FinancialYear = FinancialYear.latest,
     val pfCappedAt15k: Boolean = false,
     val includeGratuity: Boolean = false,
-    val professionalTaxAnnual: Double = 2400.0,
+    val professionalTaxAnnual: Double = TaxData.config(financialYear).salary.professionalTaxDefault,
     val ageBand: AgeBand = AgeBand.BELOW_60,
     val includeEmployeePfIn80C: Boolean = true
 )

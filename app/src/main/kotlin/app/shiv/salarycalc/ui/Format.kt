@@ -15,6 +15,27 @@ private val currencyFormat: NumberFormat = NumberFormat.getCurrencyInstance(INDI
 fun formatInr(value: Double): String = currencyFormat.format(value.roundToLong())
 
 /**
+ * Short Indian-scale amount for dense reference text, e.g. 5,000,000 -> "₹50L" and
+ * 10,000,000 -> "₹1Cr". Falls back to [formatInr] below a lakh.
+ */
+fun formatCompactInr(value: Double): String {
+    fun scaled(unit: Double, suffix: String): String {
+        val amount = value / unit
+        val text = if (amount == amount.toLong().toDouble()) {
+            amount.toLong().toString()
+        } else {
+            formatDecimal(amount, 2).trimEnd('0').trimEnd('.')
+        }
+        return "₹$text$suffix"
+    }
+    return when {
+        value >= 10_000_000.0 -> scaled(10_000_000.0, "Cr")
+        value >= 100_000.0 -> scaled(100_000.0, "L")
+        else -> formatInr(value)
+    }
+}
+
+/**
  * Locale-stable decimal formatting using an explicit en-IN locale, so rates always use a
  * dot on every device, e.g. formatDecimal(12.5, 2) -> "12.50".
  */

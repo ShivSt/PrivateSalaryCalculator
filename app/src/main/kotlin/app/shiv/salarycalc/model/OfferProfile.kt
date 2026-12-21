@@ -7,7 +7,7 @@ package app.shiv.salarycalc.model
  */
 data class OfferProfile(
     val annualCtc: Double = 0.0,
-    val basicPercentOfCtc: Double = 0.50,
+    val basicPercentOfCtc: Double = AppDefaults.BASIC_PERCENT_OF_CTC,
     val regime: Regime = Regime.NEW,
     val metro: Boolean = true,
     val employerNps80CCD2: Double = 0.0,

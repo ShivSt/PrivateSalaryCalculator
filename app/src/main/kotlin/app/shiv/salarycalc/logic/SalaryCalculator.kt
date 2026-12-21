@@ -3,6 +3,7 @@ package app.shiv.salarycalc.logic
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryInputs
 import app.shiv.salarycalc.model.SalaryResult
+import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.TaxData
 import kotlin.math.max
 import kotlin.math.min
@@ -23,34 +24,43 @@ import kotlin.math.min
  */
 object SalaryCalculator {
 
-    private const val PF_RATE = 0.12
-    private const val PF_ON_15K = 15_000.0 * PF_RATE * 12.0 // ₹1,800/month = ₹21,600/year
-    private const val GRATUITY_RATE = 0.0481               // 4.81% of basic
-
     /**
      * Employee (and employer) PF for a CTC/basic split. Exposed so the Income Tax tab can
-     * apply the same employee-PF-in-80C amount without duplicating the formula.
+     * apply the same employee-PF-in-80C amount without duplicating the formula. The rate
+     * and wage ceiling come from the per-FY config.
      */
-    fun employeePf(annualCtc: Double, basicPercentOfCtc: Double, pfCappedAt15k: Boolean): Double {
+    fun employeePf(
+        annualCtc: Double,
+        basicPercentOfCtc: Double,
+        pfCappedAt15k: Boolean,
+        financialYear: FinancialYear
+    ): Double {
         val ctc = max(0.0, annualCtc)
         // A zero (or negative) CTC has no salary to contribute PF from, even when the
-        // statutory ₹15k basic cap is selected.
+        // statutory wage ceiling is selected.
         if (ctc <= 0.0) return 0.0
-        return if (pfCappedAt15k) PF_ON_15K else ctc * basicPercentOfCtc * PF_RATE
+        val salary = TaxData.config(financialYear).salary
+        return if (pfCappedAt15k) salary.pfAnnualAtCeiling else ctc * basicPercentOfCtc * salary.pfRate
     }
 
     fun calculate(inputs: SalaryInputs): SalaryResult {
         val cfg = TaxData.config(inputs.financialYear)
+        val salaryCfg = cfg.salary
         val ctc = max(0.0, inputs.annualCtc)
         val basic = ctc * inputs.basicPercentOfCtc
 
-        val pf = employeePf(ctc, inputs.basicPercentOfCtc, inputs.pfCappedAt15k)
+        val pf = employeePf(
+            ctc,
+            inputs.basicPercentOfCtc,
+            inputs.pfCappedAt15k,
+            inputs.financialYear
+        )
         val employerPf = pf
         val employeePf = pf
 
-        val gratuity = if (inputs.includeGratuity) basic * GRATUITY_RATE else 0.0
+        val gratuity = if (inputs.includeGratuity) basic * salaryCfg.gratuityRate else 0.0
         val employerNps = max(0.0, min(inputs.employerNps80CCD2, ctc))
-        val hra = basic * if (inputs.metro) 0.50 else 0.40
+        val hra = basic * if (inputs.metro) salaryCfg.hraMetroPercent else salaryCfg.hraNonMetroPercent
 
         // Cash gross = payslip components; employer PF, gratuity and employer NPS are CTC-only.
         val grossCash = max(0.0, ctc - employerPf - gratuity - employerNps)

@@ -18,7 +18,6 @@ data class Section80CSummary(
 
 /** Pure logic for the 80C tracker (issue #22). */
 object Section80CTracker {
-    const val DEFAULT_CAP = 150_000.0
 
     fun summarize(
         employeePf: Double = 0.0,
@@ -29,7 +28,7 @@ object Section80CTracker {
         tuitionFees: Double = 0.0,
         homeLoanPrincipal: Double = 0.0,
         other: Double = 0.0,
-        cap: Double = DEFAULT_CAP
+        cap: Double
     ): Section80CSummary {
         val epf = if (includeEmployeePf) max(0.0, employeePf) else 0.0
         val nonEpf = max(0.0, ppf) +

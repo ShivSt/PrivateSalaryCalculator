@@ -11,6 +11,9 @@ package app.shiv.salarycalc.model
  * new-regime slabs and rebate are in s.202 / s.156, the standard deduction in s.19(1),
  * and employer NPS 80CCD(2) in s.124. Update the FY_2026_27 block below if a later
  * amendment changes any figure.
+ *
+ * [SalaryConfig] keeps the salary-structure constants (PF, gratuity, HRA, professional
+ * tax) in the same per-FY source, so screens and calculations never carry their own copy.
  */
 
 enum class FinancialYear(val label: String, val assessmentYear: String) {
@@ -69,10 +72,32 @@ data class OldRegimeConfig(
     }
 }
 
+/**
+ * Salary-structure constants shared by the calculator, the HRA helper and Compare.
+ * They live per FY like every other statutory value so a policy change is one edit.
+ */
+data class SalaryConfig(
+    val pfRate: Double,                 // PF share of basic (employee and employer)
+    val pfWageCeiling: Double,           // monthly basic ceiling for PF
+    val gratuityRate: Double,            // gratuity as a fraction of basic
+    val hraMetroPercent: Double,         // HRA exemption limit in a metro
+    val hraNonMetroPercent: Double,      // HRA exemption limit elsewhere
+    val hraRentBasicPercent: Double,     // rent minus this fraction of basic
+    val professionalTaxDefault: Double,
+    val professionalTaxMax: Double
+) {
+    /** Monthly PF when the wage ceiling applies. */
+    val pfMonthlyAtCeiling: Double get() = pfWageCeiling * pfRate
+
+    /** Annual PF when the wage ceiling applies. */
+    val pfAnnualAtCeiling: Double get() = pfMonthlyAtCeiling * 12.0
+}
+
 data class FyConfig(
     val year: FinancialYear,
     val newRegime: NewRegimeConfig,
     val oldRegime: OldRegimeConfig,
+    val salary: SalaryConfig,
     val cessRate: Double,
     val surchargeBands: List<SurchargeBand>, // ascending by threshold
     val newRegimeSurchargeCap: Double,
@@ -130,6 +155,16 @@ object TaxData {
             cap80DSenior = 50_000.0,
             capHomeLoanInterest = 200_000.0,
             npsEmployerCapRate = 0.10   // old regime: 10% of basic
+        ),
+        salary = SalaryConfig(
+            pfRate = 0.12,
+            pfWageCeiling = 15_000.0,
+            gratuityRate = 0.0481,
+            hraMetroPercent = 0.50,
+            hraNonMetroPercent = 0.40,
+            hraRentBasicPercent = 0.10,
+            professionalTaxDefault = 2_400.0,
+            professionalTaxMax = 2_500.0
         ),
         cessRate = 0.04,
         surchargeBands = surchargeBands,

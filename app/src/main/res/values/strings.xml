@@ -39,21 +39,21 @@
     <string name="fy_option_short">FY %1$s</string>
     <string name="deductions_title">Deductions</string>
     <string name="label_metro_city">Metro city</string>
-    <string name="desc_metro_hra" formatted="false">HRA is 50% of basic (metro) vs 40% (non-metro)</string>
+    <string name="desc_metro_hra" formatted="false">HRA is %1$d%% of basic (metro) vs %2$d%% (non-metro)</string>
     <string name="professional_tax_annual_label">Professional tax (annual)</string>
-    <string name="professional_tax_supporting">State-specific, often ₹2,400/year (max ₹2,500). Deductible from taxable salary.</string>
+    <string name="professional_tax_supporting">State-specific, often %1$s/year (max %2$s). Deductible from taxable salary.</string>
     <string name="label_80c_excluding_pf">Section 80C (excluding employee PF)</string>
-    <string name="label_80c_max">Section 80C (max ₹1,50,000)</string>
-    <string name="supporting_80c_with_pf">PPF, ELSS, life insurance, tuition, home-loan principal. Employee PF %1$s is added automatically; 80C total is capped at ₹1,50,000 (max entry %2$s)</string>
-    <string name="supporting_80c_plain">Enter your total eligible 80C (max ₹1,50,000)</string>
+    <string name="label_80c_max">Section 80C (max %1$s)</string>
+    <string name="supporting_80c_with_pf">PPF, ELSS, life insurance, tuition, home-loan principal. Employee PF %1$s is added automatically; 80C total is capped at %3$s (max entry %2$s)</string>
+    <string name="supporting_80c_plain">Enter your total eligible 80C (max %1$s)</string>
     <string name="label_pf_in_80c">Include employee PF in 80C</string>
-    <string name="desc_pf_in_80c_salary">Adds %1$s employee PF; 80C total is capped at ₹1,50,000</string>
-    <string name="desc_pf_in_80c_tax_with_pf">Adds %1$s employee PF from the Salary tab CTC; 80C total is capped at ₹1,50,000</string>
-    <string name="desc_pf_in_80c_tax_no_pf">Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at ₹1,50,000</string>
+    <string name="desc_pf_in_80c_salary">Adds %1$s employee PF; 80C total is capped at %2$s</string>
+    <string name="desc_pf_in_80c_tax_with_pf">Adds %1$s employee PF from the Salary tab CTC; 80C total is capped at %2$s</string>
+    <string name="desc_pf_in_80c_tax_no_pf">Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at %2$s</string>
     <string name="label_80d">Section 80D (health insurance, max %1$s)</string>
     <string name="supporting_80d">For self, spouse and children only. Parents\' premiums have a separate cap and aren\'t included in this estimate.</string>
-    <string name="label_nps_80ccd1b">NPS 80CCD(1B) (max ₹50,000)</string>
-    <string name="label_home_loan_interest">Home loan interest (max ₹2,00,000)</string>
+    <string name="label_nps_80ccd1b">NPS 80CCD(1B) (max %1$s)</string>
+    <string name="label_home_loan_interest">Home loan interest (max %1$s)</string>
     <string name="label_hra_exemption">HRA exemption</string>
     <string name="supporting_hra_with_hra">Cannot exceed HRA received (%1$s)</string>
     <string name="supporting_hra_unknown_salary">Capped at actual HRA received once you enter CTC</string>
@@ -96,10 +96,10 @@
     <string name="salary_metro">metro</string>
     <string name="salary_non_metro">non-metro</string>
     <string name="salary_basic_percent">Basic salary: %1$d%% of CTC</string>
-    <string name="salary_pf_cap_label">Cap PF at ₹15,000 basic</string>
-    <string name="salary_pf_cap_desc" formatted="false">Statutory minimum ₹1,800/month instead of 12% of full basic</string>
+    <string name="salary_pf_cap_label">Cap PF at %1$s basic</string>
+    <string name="salary_pf_cap_desc" formatted="false">Statutory minimum %1$s/month instead of %2$d%% of full basic</string>
     <string name="salary_gratuity_label">Include gratuity in CTC</string>
-    <string name="salary_gratuity_desc" formatted="false">4.81% of basic</string>
+    <string name="salary_gratuity_desc" formatted="false">%1$s%% of basic</string>
     <string name="salary_employer_nps_label">Employer NPS 80CCD(2) (annual)</string>
     <string name="salary_employer_nps_supporting">Opt-in employer NPS — part of CTC, tax-free up to %1$d%% of basic (max %2$s)</string>
     <string name="salary_new_regime_note">Under the New Regime, only employer NPS 80CCD(2) is deductible.</string>
@@ -159,14 +159,14 @@
     <string name="tax_income_supporting">Total salary income before deductions</string>
     <string name="tax_salaried_label">Salaried (standard deduction applies)</string>
     <string name="tax_basic_label">Basic salary (for 80CCD(2) cap)</string>
-    <string name="tax_basic_supporting_with_salary">Used to cap employer NPS at 14%% (New) / 10%% (Old) of basic. Leave blank to use the Salary tab basic (%1$s).</string>
-    <string name="tax_basic_supporting_no_salary" formatted="false">Enter basic salary to cap employer NPS at 14% (New) / 10% (Old) of basic.</string>
+    <string name="tax_basic_supporting_with_salary">Used to cap employer NPS at %1$d%% (New) / %2$d%% (Old) of basic. Leave blank to use the Salary tab basic (%3$s).</string>
+    <string name="tax_basic_supporting_no_salary">Enter basic salary to cap employer NPS at %1$d%% (New) / %2$d%% (Old) of basic.</string>
     <string name="tax_use_basic_button">Use basic from Salary tab (%1$s)</string>
     <string name="tax_employer_nps_label">Employer NPS 80CCD(2)</string>
     <string name="tax_employer_nps_supporting_known">Employer\'s NPS contribution — allowed in BOTH regimes. Max %1$s (%2$d%% of basic).</string>
     <string name="tax_employer_nps_supporting_unknown">Employer\'s NPS contribution — allowed in BOTH regimes. Enter basic salary above to set the %1$d%% cap.</string>
     <string name="tax_new_regime_note">Under the New Regime, most deductions don\'t apply — only employer NPS 80CCD(2) above is allowed.</string>
-    <string name="tax_footer_note">FY %1$s (AY %2$s). Includes 4%% cess, 87A rebate and surcharge with marginal relief at the ₹50L/₹1Cr/₹2Cr/₹5Cr thresholds. Estimator only — not tax advice.</string>
+    <string name="tax_footer_note">FY %1$s (AY %2$s). Includes %3$d%% cess, 87A rebate and surcharge with marginal relief at the %4$s thresholds. Estimator only — not tax advice.</string>
     <string name="tax_empty_prompt">Enter your annual income to see the tax for the selected regime.</string>
     <string name="tax_detail_title">%1$s — detailed</string>
     <string name="row_gross_income">Gross income</string>
@@ -191,7 +191,7 @@
     <string name="hra_card_title">HRA exemption calculator</string>
     <string name="hra_card_subtitle_estimated">Estimated exemption %1$s · tap to adjust</string>
     <string name="hra_card_subtitle_open">Work out your exempt HRA · tap to open</string>
-    <string name="hra_card_intro" formatted="false">Annual amounts. Exemption is the lowest of actual HRA received, 50% (metro) or 40% (non-metro) of basic, and rent paid minus 10% of basic.</string>
+    <string name="hra_card_intro">Annual amounts. Exemption is the lowest of actual HRA received, %1$d%% (metro) or %2$d%% (non-metro) of basic, and rent paid minus %3$d%% of basic.</string>
     <string name="label_rent_paid">Rent paid (annual)</string>
     <string name="label_basic_salary_annual">Basic salary (annual)</string>
     <string name="supporting_basic_da">Basic + dearness allowance, if any</string>
@@ -199,9 +199,9 @@
     <string name="supporting_hra_component">The HRA component in your salary</string>
     <string name="button_fill_hra_from_salary">Fill basic &amp; HRA from Salary tab</string>
     <string name="hra_result_actual">Actual HRA received</string>
-    <string name="hra_result_50_metro" formatted="false">50% of basic (metro)</string>
-    <string name="hra_result_40_nonmetro" formatted="false">40% of basic (non-metro)</string>
-    <string name="hra_result_rent_minus_10" formatted="false">Rent paid - 10% of basic</string>
+    <string name="hra_result_50_metro">%1$d%% of basic (metro)</string>
+    <string name="hra_result_40_nonmetro">%1$d%% of basic (non-metro)</string>
+    <string name="hra_result_rent_minus_10">Rent paid - %1$d%% of basic</string>
     <string name="hra_result_exempt_lowest">Exempt HRA (lowest of the three)</string>
     <string name="button_use_hra_as_exemption">Use %1$s as HRA exemption</string>
     <string name="hra_update_note">This updates the HRA exemption field under Deductions above.</string>
@@ -227,7 +227,7 @@
     <string name="tracker_percent_used">%1$s%% of the %2$s cap used</string>
     <string name="button_use_total_as_80c">Use total as 80C</string>
     <string name="tracker_use_total_note_pf">Employee PF is added automatically, so Use total as 80C puts your other 80C items (up to the remaining cap) into the Section 80C field above.</string>
-    <string name="tracker_use_total_note_plain">Puts the tracker total (up to the ₹1,50,000 cap) into the Section 80C field above.</string>
+    <string name="tracker_use_total_note_plain">Puts the tracker total (up to the %1$s cap) into the Section 80C field above.</string>
 
     <!-- Compare tab -->
     <string name="compare_offer_a">Offer A</string>
@@ -240,8 +240,7 @@
     <string name="compare_ctc_supporting">Total annual package for this offer</string>
     <string name="compare_deductions_subtitle_old">Old-regime deductions · tap to open</string>
     <string name="compare_deductions_subtitle_new">New Regime · employer NPS applies; other deductions hidden</string>
-    <string name="compare_80c_supporting">PPF, ELSS, life insurance… Employee PF %1$s is added automatically; 80C total is capped at ₹1,50,000 (max entry %2$s)</string>
-    <string name="compare_80d_label">Section 80D (max ₹25,000)</string>
+    <string name="compare_80c_supporting">PPF, ELSS, life insurance… Employee PF %1$s is added automatically; 80C total is capped at %3$s (max entry %2$s)</string>
     <string name="compare_new_regime_note">Employer NPS 80CCD(2) above is deductible in both regimes. Other deductions (80C, 80D, NPS 80CCD(1B), home-loan interest, HRA exemption) don\'t apply under the New Regime and are hidden; switch to Old Regime to enter them.</string>
     <string name="compare_tile_a_monthly">OFFER A MONTHLY</string>
     <string name="compare_tile_b_monthly">OFFER B MONTHLY</string>
@@ -290,9 +289,10 @@
     <string name="tax_ref_home_loan_max">Home loan interest max</string>
     <string name="tax_ref_basic_exemption">Basic exemption: %1$s (below 60), %2$s (60-80), %3$s (80+).</string>
     <string name="tax_ref_cess">Health &amp; education cess</string>
-    <string name="tax_ref_surcharge">Surcharge: 10%% above ₹50L, 15%% above ₹1Cr, 25%% above ₹2Cr, %1$s above ₹5Cr, with marginal relief at each threshold.</string>
-    <string name="tax_ref_surcharge_new_cap" formatted="false">25% (capped)</string>
-    <string name="tax_ref_surcharge_old" formatted="false">37%</string>
+    <string name="tax_ref_surcharge">Surcharge: %1$s, with marginal relief at each threshold.</string>
+    <string name="tax_ref_surcharge_band">%1$s above %2$s</string>
+    <string name="tax_ref_rate">%1$d%%</string>
+    <string name="tax_ref_surcharge_capped">%1$d%% (capped)</string>
     <string name="tax_ref_updated">Tax data updated: %1$s · %2$s</string>
     <string name="tax_ref_range_above">Above %1$s</string>
     <string name="tax_ref_range_upto">Up to %1$s</string>

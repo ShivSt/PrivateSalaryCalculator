@@ -45,10 +45,12 @@ import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
+import app.shiv.salarycalc.ui.formatCompactInr
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.theme.ThemeMode
+import kotlin.math.roundToInt
 
 private const val GITHUB_REPO_URL = "https://github.com/ShivSt/PrivateSalaryCalculator"
 
@@ -318,12 +320,24 @@ private fun TaxReferenceCard() {
         ResultRow(stringResource(R.string.tax_ref_cess), pct(cfg.cessRate))
 
         Spacer(Modifier.height(6.dp))
-        val surchargeTopRate = stringResource(
-            if (refRegime == Regime.NEW) R.string.tax_ref_surcharge_new_cap
-            else R.string.tax_ref_surcharge_old
-        )
+        val surchargeBands = cfg.surchargeBands
+        val surchargeText = surchargeBands.mapIndexed { index, band ->
+            val rate = if (index == surchargeBands.lastIndex && refRegime == Regime.NEW) {
+                stringResource(
+                    R.string.tax_ref_surcharge_capped,
+                    (cfg.newRegimeSurchargeCap * 100).roundToInt()
+                )
+            } else {
+                stringResource(R.string.tax_ref_rate, (band.rate * 100).roundToInt())
+            }
+            stringResource(
+                R.string.tax_ref_surcharge_band,
+                rate,
+                formatCompactInr(band.incomeAbove)
+            )
+        }.joinToString(", ")
         Text(
-            stringResource(R.string.tax_ref_surcharge, surchargeTopRate),
+            stringResource(R.string.tax_ref_surcharge, surchargeText),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
