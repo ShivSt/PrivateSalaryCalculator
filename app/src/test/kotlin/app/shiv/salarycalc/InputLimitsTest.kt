@@ -8,6 +8,7 @@ import app.shiv.salarycalc.model.TaxData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.roundToInt
 
 class InputLimitsTest {
 
@@ -37,6 +38,23 @@ class InputLimitsTest {
             InputLimits.employerNpsCap(-100_000.0, Regime.OLD, FinancialYear.latest),
             eps
         )
+    }
+
+    @Test
+    fun employerNpsRatePercent_matchesTaxDataForEveryRegimeAndFinancialYear() {
+        for (fy in FinancialYear.entries) {
+            for (regime in Regime.entries) {
+                val rate = when (regime) {
+                    Regime.NEW -> TaxData.config(fy).newRegime.npsEmployerCapRate
+                    Regime.OLD -> TaxData.config(fy).oldRegime.npsEmployerCapRate
+                }
+                assertEquals(rate, InputLimits.employerNpsCapRate(regime, fy), 1e-9)
+                assertEquals(
+                    (rate * 100).roundToInt(),
+                    InputLimits.employerNpsRatePercent(regime, fy)
+                )
+            }
+        }
     }
 
     @Test

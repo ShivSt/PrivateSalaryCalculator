@@ -95,7 +95,7 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
     val metroLabel = stringResource(
         if (state.metro) R.string.salary_metro else R.string.salary_non_metro
     )
-    val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
+    val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(state)
     val hapticReset = rememberHapticClick { state.resetSalaryInputs() }
     val resetTooltip = stringResource(R.string.tooltip_reset_salary_inputs)
 

@@ -3,6 +3,7 @@ package app.shiv.salarycalc.ui.state
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.logic.TaxCalculator
+import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryAssumptions
 import app.shiv.salarycalc.model.SalaryInputs
@@ -35,6 +36,15 @@ object CalculatorProjections {
 
     fun salaryEmployerNpsCap(state: CalculatorState): Double =
         InputLimits.employerNpsCap(salaryBasic(state), state.regime, state.fy)
+
+    /** Employer NPS 80CCD(2) deductible percentage shown in supporting text (#123). */
+    fun employerNpsRatePercent(financialYear: FinancialYear, regime: Regime): Int =
+        InputLimits.employerNpsRatePercent(regime, financialYear)
+
+    fun employerNpsRatePercent(
+        state: CalculatorState,
+        regime: Regime = state.regime
+    ): Int = employerNpsRatePercent(state.fy, regime)
 
     fun taxBasicField(state: CalculatorState): Double =
         state.taxBasic.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)

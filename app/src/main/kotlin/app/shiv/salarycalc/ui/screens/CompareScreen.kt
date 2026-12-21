@@ -157,7 +157,10 @@ private fun OfferEditorCard(
     val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
     val maxHra = if (salaryHra > 0.0) salaryHra else InputLimits.MAX_ANNUAL_AMOUNT
     val maxEmployerNps = InputLimits.employerNpsCap(basic, state.regime, fy)
-    val employerNpsRatePercent = if (state.regime == Regime.NEW) 14 else 10
+    val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(
+        assumptions.financialYear,
+        state.regime
+    )
 
     SectionCard(title = title) {
         AmountField(
