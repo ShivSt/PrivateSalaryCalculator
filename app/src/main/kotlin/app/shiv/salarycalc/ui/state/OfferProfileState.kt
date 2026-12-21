@@ -117,7 +117,6 @@ class OfferProfileState(
 
         /**
          * Keyed saver: fields are stored by name, so adding one cannot shift the others.
-         * The restore path still accepts the positional list written by older versions.
          */
         fun saver(): Saver<OfferProfileState, Any> = Saver(
             save = { s ->
@@ -152,25 +151,9 @@ class OfferProfileState(
                         dHra = saved[KEY_HRA] as? String ?: "",
                         dOther = saved[KEY_OTHER] as? String ?: ""
                     )
-                    // Saved-instance state written by a version that used listSaver.
-                    is List<*> -> fromLegacyList(saved)
                     else -> null
                 }
             }
-        )
-
-        private fun fromLegacyList(v: List<*>): OfferProfileState = OfferProfileState(
-            ctc = v[0] as String,
-            basicPercent = v[1] as Float,
-            regime = Regime.valueOf(v[2] as String),
-            metro = v[3] as Boolean,
-            d80c = v[4] as String,
-            d80d = v[5] as String,
-            dNps1b = v[6] as String,
-            dHome = v[7] as String,
-            dHra = v[8] as String,
-            dOther = v[9] as String,
-            employerNps = v.getOrNull(10) as? String ?: ""
         )
 
         private const val KEY_CTC = "ctc"

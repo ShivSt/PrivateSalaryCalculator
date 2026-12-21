@@ -229,22 +229,6 @@ class OfferProfileStateTest {
     }
 
     @Test
-    fun saver_restoresTheLegacyPositionalList() {
-        // The order written by the old listSaver.
-        val legacy = listOf(
-            "2000000", 40f, Regime.OLD.name, false,
-            "100000", "25000", "50000", "200000", "120000", "10000",
-            "50000"
-        )
-        val restored = requireNotNull(OfferProfileState.saver().restore(legacy))
-
-        assertEquals("2000000", restored.ctc)
-        assertEquals(40f, restored.basicPercent)
-        assertEquals(Regime.OLD, restored.regime)
-        assertEquals("50000", restored.employerNps)
-    }
-
-    @Test
     fun defaults_useAppDefaults() {
         val defaults = OfferProfileState.defaults()
         assertEquals(AppDefaults.BASIC_PERCENT, defaults.basicPercent)
