@@ -18,7 +18,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Verifies that toggling [SalaryCalcTheme] actually applies the light/dark color schemes (#33). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35])
+@Config(sdk = [37])
 class ThemeComposeTest {
 
     @get:Rule
