@@ -261,33 +261,25 @@ private fun AppScaffold(
     val compareTopBarBehavior = rememberCollapsingTopBarBehavior()
     val settingsTopBarBehavior = rememberCollapsingTopBarBehavior()
     val scrollBehavior =
-        when {
-            showSettings -> settingsTopBarBehavior
-            selected == 0 -> salaryTopBarBehavior
-            selected == 1 -> taxTopBarBehavior
+        when (selected) {
+            0 -> salaryTopBarBehavior
+            1 -> taxTopBarBehavior
             else -> compareTopBarBehavior
         }
 
     BackHandler(enabled = showSettings) { showSettings = false }
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            CollapsingTitleTopBar(
-                title =
-                    stringResource(
-                        if (showSettings) {
-                            R.string.settings_title
-                        } else {
-                            tabs[selected].titleRes
-                        },
-                    ),
-                showBack = showSettings,
-                backLabel = backLabel,
-                onBack = { showSettings = false },
-                scrollBehavior = scrollBehavior,
-                actions = {
-                    if (!showSettings) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = {
+                CollapsingTitleTopBar(
+                    title = stringResource(tabs[selected].titleRes),
+                    showBack = false,
+                    backLabel = backLabel,
+                    onBack = {},
+                    scrollBehavior = scrollBehavior,
+                    actions = {
                         CompactDropdownSelector(
                             options = FinancialYear.entries,
                             selected = calculatorState.fy,
@@ -310,60 +302,81 @@ private fun AppScaffold(
                             onClick = { showSettings = true },
                             showBelow = true,
                         )
+                    },
+                )
+            },
+            bottomBar = {
+                NavigationBar {
+                    tabs.forEachIndexed { index, tab ->
+                        val hapticSelect =
+                            rememberHapticClick {
+                                selected = index
+                                showSettings = false
+                            }
+                        val title = stringResource(tab.titleRes)
+                        NavigationBarItem(
+                            selected = selected == index,
+                            onClick = hapticSelect,
+                            icon = { Icon(tab.icon, contentDescription = title) },
+                            label = { Text(title) },
+                        )
                     }
-                },
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { index, tab ->
-                    val hapticSelect =
-                        rememberHapticClick {
-                            selected = index
-                            showSettings = false
-                        }
-                    val title = stringResource(tab.titleRes)
-                    NavigationBarItem(
-                        selected = !showSettings && selected == index,
-                        onClick = hapticSelect,
-                        icon = { Icon(tab.icon, contentDescription = title) },
-                        label = { Text(title) },
-                    )
+                }
+            },
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+                // The selected tab stays composed underneath Settings so its inputs, scroll
+                // position and expanded cards survive the slide transition (issue #98).
+                tabStateHolder.SaveableStateProvider(selected) {
+                    when (selected) {
+                        0 -> SalaryScreen(calculatorState, Modifier.fillMaxSize())
+                        1 -> TaxScreen(calculatorState, Modifier.fillMaxSize())
+                        else -> CompareScreen(calculatorState, Modifier.fillMaxSize())
+                    }
                 }
             }
-        },
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-            // The selected tab stays composed underneath Settings so its inputs, scroll
-            // position and expanded cards survive the slide transition (issue #98).
-            tabStateHolder.SaveableStateProvider(selected) {
-                when (selected) {
-                    0 -> SalaryScreen(calculatorState, Modifier.fillMaxSize())
-                    1 -> TaxScreen(calculatorState, Modifier.fillMaxSize())
-                    else -> CompareScreen(calculatorState, Modifier.fillMaxSize())
-                }
-            }
-            AnimatedVisibility(
-                visible = showSettings,
+        }
+
+        AnimatedVisibility(
+            visible = showSettings,
+            modifier = Modifier.fillMaxSize(),
+            enter =
+                slideInHorizontally(
+                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+                    initialOffsetX = { it },
+                ) + fadeIn(animationSpec = tween(durationMillis = 180)),
+            exit =
+                slideOutHorizontally(
+                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                    targetOffsetX = { it },
+                ) + fadeOut(animationSpec = tween(durationMillis = 180)),
+        ) {
+            Surface(
                 modifier = Modifier.fillMaxSize(),
-                enter =
-                    slideInHorizontally(
-                        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
-                        initialOffsetX = { it },
-                    ) + fadeIn(animationSpec = tween(durationMillis = 180)),
-                exit =
-                    slideOutHorizontally(
-                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-                        targetOffsetX = { it },
-                    ) + fadeOut(animationSpec = tween(durationMillis = 180)),
+                color = MaterialTheme.colorScheme.background,
             ) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
+                Scaffold(
+                    modifier =
+                        Modifier.nestedScroll(
+                            settingsTopBarBehavior.nestedScrollConnection,
+                        ),
+                    topBar = {
+                        CollapsingTitleTopBar(
+                            title = stringResource(R.string.settings_title),
+                            showBack = true,
+                            backLabel = backLabel,
+                            onBack = { showSettings = false },
+                            scrollBehavior = settingsTopBarBehavior,
+                            actions = {},
+                        )
+                    },
+                ) { settingsPadding ->
                     tabStateHolder.SaveableStateProvider("settings") {
                         SettingsScreen(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier =
+                                Modifier
+                                    .padding(settingsPadding)
+                                    .fillMaxSize(),
                             themeMode = themeMode,
                             onThemeChange = onThemeChange,
                             dynamicColor = dynamicColor,
