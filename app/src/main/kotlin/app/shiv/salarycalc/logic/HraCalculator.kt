@@ -11,7 +11,7 @@ data class HraBreakdown(
     val percentOfBasic: Double,
     val rentMinusTenPercentOfBasic: Double,
     val exemption: Double,
-    val metro: Boolean
+    val metro: Boolean,
 )
 
 /**
@@ -22,13 +22,12 @@ data class HraBreakdown(
  * financial year.
  */
 object HraCalculator {
-
     fun breakdown(
         rentPaid: Double,
         basicSalary: Double,
         hraReceived: Double,
         metro: Boolean,
-        financialYear: FinancialYear
+        financialYear: FinancialYear,
     ): HraBreakdown {
         val salary = TaxData.config(financialYear).salary
         val rent = max(0.0, rentPaid)
@@ -43,7 +42,7 @@ object HraCalculator {
             percentOfBasic = basicLimit,
             rentMinusTenPercentOfBasic = rentLimit,
             exemption = exemption,
-            metro = metro
+            metro = metro,
         )
     }
 
@@ -52,6 +51,6 @@ object HraCalculator {
         basicSalary: Double,
         hraReceived: Double,
         metro: Boolean,
-        financialYear: FinancialYear
+        financialYear: FinancialYear,
     ): Double = breakdown(rentPaid, basicSalary, hraReceived, metro, financialYear).exemption
 }

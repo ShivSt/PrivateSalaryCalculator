@@ -50,9 +50,10 @@ fun SalaryResultsSection(state: CalculatorState) {
     val moneyColors = LocalSalaryCalcColors.current
     var monthlyView by rememberSaveable { mutableStateOf(false) }
     val periodDivisor = if (monthlyView) 12.0 else 1.0
-    val periodLabel = stringResource(
-        if (monthlyView) R.string.period_monthly else R.string.period_annual
-    )
+    val periodLabel =
+        stringResource(
+            if (monthlyView) R.string.period_monthly else R.string.period_annual,
+        )
     if (hasCtc) {
         if (result.structureClamped) {
             // Basic + HRA don't fit in the cash gross: block the breakdown instead of
@@ -60,7 +61,7 @@ fun SalaryResultsSection(state: CalculatorState) {
             SectionCard(title = stringResource(R.string.salary_structure_clamped_title)) {
                 Text(
                     stringResource(R.string.salary_structure_clamped_body),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         } else {
@@ -68,12 +69,12 @@ fun SalaryResultsSection(state: CalculatorState) {
                 StatTile(
                     label = stringResource(R.string.salary_tile_monthly_take_home),
                     value = formatInr(result.monthlyInHand),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 StatTile(
                     label = stringResource(R.string.salary_tile_annual_in_hand),
                     value = formatInr(result.annualInHand),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
             }
 
@@ -81,7 +82,7 @@ fun SalaryResultsSection(state: CalculatorState) {
                 selectedRegime = state.regime,
                 selectedTax = result.tax.totalTax,
                 otherRegime = otherRegime,
-                otherTax = otherResult.tax.totalTax
+                otherTax = otherResult.tax.totalTax,
             )
 
             SegmentedSelector(
@@ -90,134 +91,139 @@ fun SalaryResultsSection(state: CalculatorState) {
                 onSelected = { monthlyView = it },
                 label = {
                     stringResource(
-                        if (it) R.string.salary_breakdown_monthly
-                        else R.string.salary_breakdown_annual
+                        if (it) {
+                            R.string.salary_breakdown_monthly
+                        } else {
+                            R.string.salary_breakdown_annual
+                        },
                     )
-                }
+                },
             )
 
             SectionCard(
-                title = stringResource(R.string.salary_structure_title, periodLabel)
+                title = stringResource(R.string.salary_structure_title, periodLabel),
             ) {
                 ResultRow(
                     stringResource(R.string.salary_ctc_row),
                     formatInr(result.annualCtc / periodDivisor),
-                    emphasize = true
+                    emphasize = true,
                 )
                 HorizontalDivider(
                     Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
                     stringResource(R.string.salary_basic_row),
-                    formatInr(result.basic / periodDivisor)
+                    formatInr(result.basic / periodDivisor),
                 )
                 ResultRow(
                     stringResource(R.string.salary_hra_row),
-                    formatInr(result.hra / periodDivisor)
+                    formatInr(result.hra / periodDivisor),
                 )
                 ResultRow(
                     stringResource(R.string.salary_special_allowance_row),
-                    formatInr(result.specialAllowance / periodDivisor)
+                    formatInr(result.specialAllowance / periodDivisor),
                 )
                 ResultRow(
                     stringResource(R.string.salary_employer_pf_row),
-                    formatInr(result.employerPf / periodDivisor)
+                    formatInr(result.employerPf / periodDivisor),
                 )
                 ResultRow(
                     stringResource(R.string.salary_gratuity_row),
-                    formatInr(result.gratuity / periodDivisor)
+                    formatInr(result.gratuity / periodDivisor),
                 )
                 if (result.employerNps > 0) {
                     ResultRow(
                         stringResource(R.string.salary_employer_nps_row),
-                        formatInr(result.employerNps / periodDivisor)
+                        formatInr(result.employerNps / periodDivisor),
                     )
                 }
                 HorizontalDivider(
                     Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
                     stringResource(R.string.salary_gross_row),
                     formatInr(result.grossSalary / periodDivisor),
                     emphasize = true,
-                    valueColor = moneyColors.positive
+                    valueColor = moneyColors.positive,
                 )
             }
 
             SectionCard(
-                title = stringResource(
-                    R.string.salary_deductions_period_title,
-                    periodLabel
-                )
+                title =
+                    stringResource(
+                        R.string.salary_deductions_period_title,
+                        periodLabel,
+                    ),
             ) {
                 ResultRow(
                     stringResource(R.string.salary_employee_pf_row),
                     stringResource(
                         R.string.value_negative,
-                        formatInr(result.employeePf / periodDivisor)
+                        formatInr(result.employeePf / periodDivisor),
                     ),
-                    valueColor = moneyColors.deduction
+                    valueColor = moneyColors.deduction,
                 )
                 ResultRow(
                     stringResource(R.string.salary_pro_tax_row),
                     stringResource(
                         R.string.value_negative,
-                        formatInr(result.professionalTax / periodDivisor)
+                        formatInr(result.professionalTax / periodDivisor),
                     ),
-                    valueColor = moneyColors.deduction
+                    valueColor = moneyColors.deduction,
                 )
                 ResultRow(
                     stringResource(R.string.salary_tds_row),
                     stringResource(
                         R.string.value_negative,
-                        formatInr(result.incomeTax / periodDivisor)
+                        formatInr(result.incomeTax / periodDivisor),
                     ),
-                    valueColor = MaterialTheme.colorScheme.error
+                    valueColor = MaterialTheme.colorScheme.error,
                 )
                 HorizontalDivider(
                     Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
                     stringResource(R.string.salary_total_deductions_row),
                     stringResource(
                         R.string.value_negative,
-                        formatInr(result.totalDeductions / periodDivisor)
+                        formatInr(result.totalDeductions / periodDivisor),
                     ),
                     emphasize = true,
-                    valueColor = moneyColors.deduction
+                    valueColor = moneyColors.deduction,
                 )
             }
 
             if (state.regime == Regime.OLD || result.employerNps > 0.0) {
                 SectionCard(
-                    title = stringResource(
-                        R.string.salary_tax_deductions_period_title,
-                        periodLabel
-                    )
+                    title =
+                        stringResource(
+                            R.string.salary_tax_deductions_period_title,
+                            periodLabel,
+                        ),
                 ) {
                     if (result.employerNps > 0.0) {
                         ResultRow(
                             stringResource(R.string.salary_nps_applied_row),
-                            formatInr(result.nps80CCD2Applied / periodDivisor)
+                            formatInr(result.nps80CCD2Applied / periodDivisor),
                         )
                         if (result.employerNps > result.nps80CCD2Applied) {
                             ResultRow(
                                 stringResource(R.string.salary_nps_above_cap_row),
                                 formatInr(
                                     (result.employerNps - result.nps80CCD2Applied) /
-                                        periodDivisor
+                                        periodDivisor,
                                 ),
-                                valueColor = MaterialTheme.colorScheme.error
+                                valueColor = MaterialTheme.colorScheme.error,
                             )
                         }
                     }
                     if (state.regime == Regime.OLD) {
                         ResultRow(
                             stringResource(R.string.salary_80c_applied_row),
-                            formatInr(result.tax.section80CApplied / periodDivisor)
+                            formatInr(result.tax.section80CApplied / periodDivisor),
                         )
                         if (state.pfIn80c && result.employeePf > 0.0) {
                             ResultRow(
@@ -225,9 +231,9 @@ fun SalaryResultsSection(state: CalculatorState) {
                                 formatInr(
                                     minOf(
                                         result.employeePf,
-                                        InputLimits.section80CCap(state.fy)
-                                    ) / periodDivisor
-                                )
+                                        InputLimits.section80CCap(state.fy),
+                                    ) / periodDivisor,
+                                ),
                             )
                         }
                     }
@@ -239,13 +245,13 @@ fun SalaryResultsSection(state: CalculatorState) {
                     stringResource(R.string.salary_annual_in_hand_row),
                     formatInr(result.annualInHand),
                     emphasize = true,
-                    valueColor = moneyColors.positive
+                    valueColor = moneyColors.positive,
                 )
                 ResultRow(
                     stringResource(R.string.salary_monthly_in_hand_row),
                     formatInr(result.monthlyInHand),
                     emphasize = true,
-                    valueColor = moneyColors.positive
+                    valueColor = moneyColors.positive,
                 )
                 Spacer(Modifier.height(8.dp))
                 val noteParts = mutableListOf<String>()
@@ -254,23 +260,23 @@ fun SalaryResultsSection(state: CalculatorState) {
                         R.string.salary_take_home_note_base,
                         state.regime.displayLabel(),
                         state.fy.label,
-                        formatDecimal(result.tax.effectiveRate)
-                    )
+                        formatDecimal(result.tax.effectiveRate),
+                    ),
                 )
                 if (result.employerNps > 0.0) {
                     noteParts.add(
                         stringResource(
                             R.string.salary_take_home_note_nps_applied,
-                            formatInr(result.nps80CCD2Applied)
-                        )
+                            formatInr(result.nps80CCD2Applied),
+                        ),
                     )
                     val excess = result.employerNps - result.nps80CCD2Applied
                     if (excess > 0.0) {
                         noteParts.add(
                             stringResource(
                                 R.string.salary_take_home_note_nps_excess,
-                                formatInr(excess)
-                            )
+                                formatInr(excess),
+                            ),
                         )
                     }
                 }
@@ -282,23 +288,23 @@ fun SalaryResultsSection(state: CalculatorState) {
                                 R.string.salary_take_home_note_pf80c,
                                 formatInr(result.employeePf),
                                 formatInr(result.tax.section80CApplied),
-                                formatInr(cap80C)
-                            )
+                                formatInr(cap80C),
+                            ),
                         )
                     } else if (result.tax.section80CApplied > 0.0) {
                         noteParts.add(
                             stringResource(
                                 R.string.salary_take_home_note_80c,
                                 formatInr(result.tax.section80CApplied),
-                                formatInr(cap80C)
-                            )
+                                formatInr(cap80C),
+                            ),
                         )
                     }
                 }
                 Text(
                     noteParts.joinToString(" "),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -309,15 +315,13 @@ fun SalaryResultsSection(state: CalculatorState) {
     } else {
         Box(
             Modifier.fillMaxWidth().padding(24.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Text(
                 stringResource(R.string.salary_empty_prompt),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-
-
 }

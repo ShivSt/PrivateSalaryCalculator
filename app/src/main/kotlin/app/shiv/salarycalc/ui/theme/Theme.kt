@@ -22,66 +22,78 @@ import androidx.core.view.WindowCompat
 @Immutable
 data class SalaryCalcColors(
     val positive: Color,
-    val deduction: Color
+    val deduction: Color,
 )
 
-private val LightSemanticColors = SalaryCalcColors(
-    positive = LightPositive,
-    deduction = LightDeduction
-)
+private val LightSemanticColors =
+    SalaryCalcColors(
+        positive = LightPositive,
+        deduction = LightDeduction,
+    )
 
-private val DarkSemanticColors = SalaryCalcColors(
-    positive = DarkPositive,
-    deduction = DarkDeduction
-)
+private val DarkSemanticColors =
+    SalaryCalcColors(
+        positive = DarkPositive,
+        deduction = DarkDeduction,
+    )
 
 val LocalSalaryCalcColors = staticCompositionLocalOf { LightSemanticColors }
 
-private val LightColors = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = Color.White,
-    secondary = LightSecondary,
-    primaryContainer = Color(0xFFA7F0DE),
-    onPrimaryContainer = Color(0xFF00201A),
-    secondaryContainer = Color(0xFFB7E5D8),
-    onSecondaryContainer = Color(0xFF0B3B31),
-    background = LightBackground,
-    onBackground = Color(0xFF171D1B),
-    surface = LightSurface,
-    onSurface = Color(0xFF171D1B),
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = Color(0xFF3F4945)
-)
+private val LightColors =
+    lightColorScheme(
+        primary = LightPrimary,
+        onPrimary = Color.White,
+        secondary = LightSecondary,
+        primaryContainer = Color(0xFFA7F0DE),
+        onPrimaryContainer = Color(0xFF00201A),
+        secondaryContainer = Color(0xFFB7E5D8),
+        onSecondaryContainer = Color(0xFF0B3B31),
+        background = LightBackground,
+        onBackground = Color(0xFF171D1B),
+        surface = LightSurface,
+        onSurface = Color(0xFF171D1B),
+        surfaceVariant = LightSurfaceVariant,
+        onSurfaceVariant = Color(0xFF3F4945),
+    )
 
-private val DarkColors = darkColorScheme(
-    primary = DarkPrimary,
-    onPrimary = Color(0xFF00382C),
-    secondary = DarkSecondary,
-    primaryContainer = Color(0xFF14493C),
-    onPrimaryContainer = Color(0xFFA7F0DE),
-    secondaryContainer = Color(0xFF234A40),
-    onSecondaryContainer = Color(0xFFCDE8E0),
-    background = DarkBackground,
-    onBackground = Color(0xFFDFE4E0),
-    surface = DarkSurface,
-    onSurface = Color(0xFFDFE4E0),
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = Color(0xFFBFC9C3)
-)
+private val DarkColors =
+    darkColorScheme(
+        primary = DarkPrimary,
+        onPrimary = Color(0xFF00382C),
+        secondary = DarkSecondary,
+        primaryContainer = Color(0xFF14493C),
+        onPrimaryContainer = Color(0xFFA7F0DE),
+        secondaryContainer = Color(0xFF234A40),
+        onSecondaryContainer = Color(0xFFCDE8E0),
+        background = DarkBackground,
+        onBackground = Color(0xFFDFE4E0),
+        surface = DarkSurface,
+        onSurface = Color(0xFFDFE4E0),
+        surfaceVariant = DarkSurfaceVariant,
+        onSurfaceVariant = Color(0xFFBFC9C3),
+    )
 
 @Composable
 fun SalaryCalcTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val colors = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
+    val colors =
+        when {
+            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }
+
+            darkTheme -> {
+                DarkColors
+            }
+
+            else -> {
+                LightColors
+            }
+        }
     val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -94,7 +106,7 @@ fun SalaryCalcTheme(
         MaterialTheme(
             colorScheme = colors,
             typography = AppTypography,
-            content = content
+            content = content,
         )
     }
 }

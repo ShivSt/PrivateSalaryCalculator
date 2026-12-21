@@ -27,6 +27,7 @@ committed Gradle wrapper are all you need (no separate Gradle install).
 
 ```bash
 ./gradlew testDebugUnitTest
+./gradlew ktlintCheck
 ./gradlew lintDebug assembleDebug assembleRelease
 ```
 

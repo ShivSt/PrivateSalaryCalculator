@@ -8,7 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CappedInputTest {
-
     @Test
     fun capAmountInput_clampsAboveMax_allowsReducing_butBlocksIncreasing() {
         val max = 150_000.0

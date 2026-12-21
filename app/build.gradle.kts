@@ -2,34 +2,37 @@ plugins {
     // AGP 9 compiles Kotlin itself (built-in Kotlin) — no kotlin-android plugin.
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jlleitschuh.gradle.ktlint")
 }
 
 // Release signing is optional locally. When any RELEASE_* input is present, require all
 // of them so a half-configured build never silently produces an unsigned APK.
-val releaseSigningInputs = listOf(
-    "RELEASE_KEYSTORE_PATH",
-    "RELEASE_STORE_PASSWORD",
-    "RELEASE_KEY_ALIAS",
-    "RELEASE_KEY_PASSWORD"
-).associateWith { System.getenv(it).orEmpty() }
+val releaseSigningInputs =
+    listOf(
+        "RELEASE_KEYSTORE_PATH",
+        "RELEASE_STORE_PASSWORD",
+        "RELEASE_KEY_ALIAS",
+        "RELEASE_KEY_PASSWORD",
+    ).associateWith { System.getenv(it).orEmpty() }
 val hasReleaseSigningInputs = releaseSigningInputs.values.any { it.isNotBlank() }
 val hasReleaseSigning = releaseSigningInputs.values.all { it.isNotBlank() }
 if (hasReleaseSigningInputs && !hasReleaseSigning) {
     val missing = releaseSigningInputs.filterValues { it.isBlank() }.keys
     throw GradleException(
         "Incomplete release signing configuration. Set all four RELEASE_* variables or " +
-            "none; missing: ${missing.joinToString(", ")}"
+            "none; missing: ${missing.joinToString(", ")}",
     )
 }
-val releaseKeystoreFile = if (hasReleaseSigning) {
-    file(releaseSigningInputs.getValue("RELEASE_KEYSTORE_PATH"))
-} else {
-    null
-}
+val releaseKeystoreFile =
+    if (hasReleaseSigning) {
+        file(releaseSigningInputs.getValue("RELEASE_KEYSTORE_PATH"))
+    } else {
+        null
+    }
 if (hasReleaseSigning && releaseKeystoreFile?.isFile != true) {
     throw GradleException(
         "RELEASE_KEYSTORE_PATH does not point to an existing keystore file: " +
-            "${releaseKeystoreFile?.path}"
+            "${releaseKeystoreFile?.path}",
     )
 }
 
@@ -66,7 +69,7 @@ android {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
@@ -100,19 +103,33 @@ android {
 // assets under its tag, so every release can attach PrivateSalaryCalc.apk (#40).
 androidComponents {
     onVariants { variant ->
-        val apkName = when (variant.buildType) {
-            "release" -> if (hasReleaseSigning) {
-                "PrivateSalaryCalc.apk"
-            } else {
-                "PrivateSalaryCalc-unsigned.apk"
+        val apkName =
+            when (variant.buildType) {
+                "release" -> {
+                    if (hasReleaseSigning) {
+                        "PrivateSalaryCalc.apk"
+                    } else {
+                        "PrivateSalaryCalc-unsigned.apk"
+                    }
+                }
+
+                "debug" -> {
+                    "PrivateSalaryCalc-debug.apk"
+                }
+
+                else -> {
+                    "PrivateSalaryCalc-${variant.name}.apk"
+                }
             }
-            "debug" -> "PrivateSalaryCalc-debug.apk"
-            else -> "PrivateSalaryCalc-${variant.name}.apk"
-        }
         variant.outputs.forEach { output ->
             output.outputFileName.set(apkName)
         }
     }
+}
+
+ktlint {
+    version.set("1.8.0")
+    android.set(true)
 }
 
 dependencies {

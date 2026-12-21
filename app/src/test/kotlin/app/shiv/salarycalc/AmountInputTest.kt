@@ -12,7 +12,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AmountInputTest {
-
     @Test
     fun sanitize_keepsValidInputUnchanged() {
         assertEquals("1234567", sanitizeAmountInput("1234567"))

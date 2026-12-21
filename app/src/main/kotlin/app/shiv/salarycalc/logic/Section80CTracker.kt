@@ -10,7 +10,7 @@ data class Section80CSummary(
     val total: Double,
     val cap: Double,
     val eligible: Double,
-    val remaining: Double
+    val remaining: Double,
 ) {
     val overCap: Double get() = max(0.0, total - cap)
     val withinCap: Boolean get() = total <= cap
@@ -18,7 +18,6 @@ data class Section80CSummary(
 
 /** Pure logic for the 80C tracker (issue #22). */
 object Section80CTracker {
-
     fun summarize(
         employeePf: Double = 0.0,
         includeEmployeePf: Boolean = true,
@@ -28,15 +27,16 @@ object Section80CTracker {
         tuitionFees: Double = 0.0,
         homeLoanPrincipal: Double = 0.0,
         other: Double = 0.0,
-        cap: Double
+        cap: Double,
     ): Section80CSummary {
         val epf = if (includeEmployeePf) max(0.0, employeePf) else 0.0
-        val nonEpf = max(0.0, ppf) +
-            max(0.0, elss) +
-            max(0.0, lifeInsurance) +
-            max(0.0, tuitionFees) +
-            max(0.0, homeLoanPrincipal) +
-            max(0.0, other)
+        val nonEpf =
+            max(0.0, ppf) +
+                max(0.0, elss) +
+                max(0.0, lifeInsurance) +
+                max(0.0, tuitionFees) +
+                max(0.0, homeLoanPrincipal) +
+                max(0.0, other)
         val total = epf + nonEpf
         val safeCap = max(0.0, cap)
         return Section80CSummary(
@@ -45,7 +45,7 @@ object Section80CTracker {
             total = total,
             cap = safeCap,
             eligible = min(total, safeCap),
-            remaining = max(0.0, safeCap - total)
+            remaining = max(0.0, safeCap - total),
         )
     }
 }

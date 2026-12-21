@@ -10,7 +10,6 @@ import org.junit.Test
 import java.util.Locale
 
 class FormatTest {
-
     @Test
     fun formatDecimal_usesExplicitLocaleRegardlessOfDeviceLocale() {
         val original = Locale.getDefault()

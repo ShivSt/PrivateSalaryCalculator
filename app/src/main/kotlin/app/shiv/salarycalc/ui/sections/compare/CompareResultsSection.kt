@@ -28,35 +28,45 @@ fun CompareResultsSection(comparison: OfferComparison) {
     val diffAnnual = comparison.annualInHandDifference
     val diffMonthly = comparison.monthlyInHandDifference
     val diffTax = comparison.annualTaxDifference
-    val verdict = when {
-        diffAnnual > 0 -> stringResource(
-            R.string.compare_verdict_b_more,
-            formatInr(diffAnnual),
-            formatInr(diffMonthly)
-        )
-        diffAnnual < 0 -> stringResource(
-            R.string.compare_verdict_a_more,
-            formatInr(-diffAnnual),
-            formatInr(-diffMonthly)
-        )
-        else -> stringResource(R.string.compare_verdict_same)
-    }
-    val diffColor = when {
-        diffAnnual > 0 -> LocalSalaryCalcColors.current.positive
-        diffAnnual < 0 -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    val verdict =
+        when {
+            diffAnnual > 0 -> {
+                stringResource(
+                    R.string.compare_verdict_b_more,
+                    formatInr(diffAnnual),
+                    formatInr(diffMonthly),
+                )
+            }
+
+            diffAnnual < 0 -> {
+                stringResource(
+                    R.string.compare_verdict_a_more,
+                    formatInr(-diffAnnual),
+                    formatInr(-diffMonthly),
+                )
+            }
+
+            else -> {
+                stringResource(R.string.compare_verdict_same)
+            }
+        }
+    val diffColor =
+        when {
+            diffAnnual > 0 -> LocalSalaryCalcColors.current.positive
+            diffAnnual < 0 -> MaterialTheme.colorScheme.error
+            else -> MaterialTheme.colorScheme.onSurface
+        }
     SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
                 label = stringResource(R.string.compare_tile_a_monthly),
                 value = formatInr(a.monthlyInHand),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             StatTile(
                 label = stringResource(R.string.compare_tile_b_monthly),
                 value = formatInr(b.monthlyInHand),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
         Spacer(Modifier.height(12.dp))
@@ -64,61 +74,62 @@ fun CompareResultsSection(comparison: OfferComparison) {
             verdict,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = diffColor
+            color = diffColor,
         )
         Spacer(Modifier.height(12.dp))
         HorizontalDivider(
             Modifier.padding(vertical = 4.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
             stringResource(R.string.compare_row_a_annual),
-            formatInr(a.annualInHand)
+            formatInr(a.annualInHand),
         )
         ResultRow(
             stringResource(R.string.compare_row_b_annual),
-            formatInr(b.annualInHand)
+            formatInr(b.annualInHand),
         )
         ResultRow(
             stringResource(R.string.compare_row_a_tax),
-            formatInr(a.incomeTax)
+            formatInr(a.incomeTax),
         )
         ResultRow(
             stringResource(R.string.compare_row_b_tax),
-            formatInr(b.incomeTax)
+            formatInr(b.incomeTax),
         )
         HorizontalDivider(
             Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
             stringResource(R.string.compare_row_monthly_diff),
             signedInr(diffMonthly),
-            emphasize = true
+            emphasize = true,
         )
         ResultRow(
             stringResource(R.string.compare_row_annual_diff),
             signedInr(diffAnnual),
             emphasize = true,
-            valueColor = diffColor
+            valueColor = diffColor,
         )
         ResultRow(
             stringResource(R.string.compare_row_tax_diff),
             signedInr(diffTax),
-            emphasize = true
+            emphasize = true,
         )
         Spacer(Modifier.height(8.dp))
         Text(
             stringResource(R.string.compare_note),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-private fun signedInr(value: Double): String = when {
-    value > 0 -> stringResource(R.string.value_positive, formatInr(value))
-    value < 0 -> stringResource(R.string.value_negative, formatInr(-value))
-    else -> formatInr(0.0)
-}
+private fun signedInr(value: Double): String =
+    when {
+        value > 0 -> stringResource(R.string.value_positive, formatInr(value))
+        value < 0 -> stringResource(R.string.value_negative, formatInr(-value))
+        else -> formatInr(0.0)
+    }

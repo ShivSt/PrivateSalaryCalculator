@@ -24,7 +24,6 @@ import kotlin.math.round
  * Estimator only — not tax advice.
  */
 object TaxCalculator {
-
     fun calculate(
         grossIncome: Double,
         regime: Regime,
@@ -33,27 +32,45 @@ object TaxCalculator {
         deductions: TaxDeductions = TaxDeductions(),
         salaried: Boolean = true,
         professionalTax: Double = 0.0,
-        basicSalary: Double? = null
+        basicSalary: Double? = null,
     ): TaxResult {
         val cfg = TaxData.config(financialYear)
         val gross = max(0.0, grossIncome)
         val rawNps = max(0.0, deductions.nps80CCD2)
-        val nps80CCD2Applied = if (basicSalary == null) {
-            rawNps
-        } else {
-            val capRate = when (regime) {
-                Regime.NEW -> cfg.newRegime.npsEmployerCapRate
-                Regime.OLD -> cfg.oldRegime.npsEmployerCapRate
+        val nps80CCD2Applied =
+            if (basicSalary == null) {
+                rawNps
+            } else {
+                val capRate =
+                    when (regime) {
+                        Regime.NEW -> cfg.newRegime.npsEmployerCapRate
+                        Regime.OLD -> cfg.oldRegime.npsEmployerCapRate
+                    }
+                min(rawNps, max(0.0, basicSalary) * capRate)
             }
-            min(rawNps, max(0.0, basicSalary) * capRate)
-        }
         return when (regime) {
-            Regime.NEW -> computeNew(
-                cfg, gross, deductions, nps80CCD2Applied, salaried, professionalTax
-            )
-            Regime.OLD -> computeOld(
-                cfg, gross, ageBand, deductions, nps80CCD2Applied, salaried, professionalTax
-            )
+            Regime.NEW -> {
+                computeNew(
+                    cfg,
+                    gross,
+                    deductions,
+                    nps80CCD2Applied,
+                    salaried,
+                    professionalTax,
+                )
+            }
+
+            Regime.OLD -> {
+                computeOld(
+                    cfg,
+                    gross,
+                    ageBand,
+                    deductions,
+                    nps80CCD2Applied,
+                    salaried,
+                    professionalTax,
+                )
+            }
         }
     }
 
@@ -63,7 +80,7 @@ object TaxCalculator {
         d: TaxDeductions,
         nps80CCD2Applied: Double,
         salaried: Boolean,
-        professionalTax: Double
+        professionalTax: Double,
     ): TaxResult {
         val nr = cfg.newRegime
         val stdDed = if (salaried) nr.standardDeduction else 0.0
@@ -73,19 +90,30 @@ object TaxCalculator {
 
         val (taxBeforeRebate, slabwise) = applySlabs(taxable, nr.slabs)
 
-        val (rebate, taxAfterRebate) = if (taxable <= nr.rebateTaxableLimit) {
-            val r = min(taxBeforeRebate, nr.rebateMaxAmount)
-            r to (taxBeforeRebate - r)
-        } else {
-            // Marginal relief: tax cannot exceed income above the rebate threshold.
-            val capped = min(taxBeforeRebate, taxable - nr.rebateTaxableLimit)
-            0.0 to capped
-        }
+        val (rebate, taxAfterRebate) =
+            if (taxable <= nr.rebateTaxableLimit) {
+                val r = min(taxBeforeRebate, nr.rebateMaxAmount)
+                r to (taxBeforeRebate - r)
+            } else {
+                // Marginal relief: tax cannot exceed income above the rebate threshold.
+                val capped = min(taxBeforeRebate, taxable - nr.rebateTaxableLimit)
+                0.0 to capped
+            }
 
         return finalize(
-            cfg, Regime.NEW, gross, stdDed, totalDeductions, taxable,
-            taxBeforeRebate, rebate, taxAfterRebate, nr.slabs, slabwise,
-            nps80CCD2Applied, 0.0
+            cfg,
+            Regime.NEW,
+            gross,
+            stdDed,
+            totalDeductions,
+            taxable,
+            taxBeforeRebate,
+            rebate,
+            taxAfterRebate,
+            nr.slabs,
+            slabwise,
+            nps80CCD2Applied,
+            0.0,
         )
     }
 
@@ -96,18 +124,19 @@ object TaxCalculator {
         d: TaxDeductions,
         nps80CCD2Applied: Double,
         salaried: Boolean,
-        professionalTax: Double
+        professionalTax: Double,
     ): TaxResult {
         val or = cfg.oldRegime
         val stdDed = if (salaried) or.standardDeduction else 0.0
         val profTax = if (salaried) max(0.0, professionalTax) else 0.0
         val section80CApplied = min(max(0.0, d.section80C), or.cap80C)
-        val chapterVIA = section80CApplied +
-            min(max(0.0, d.section80D), or.cap80DFor(ageBand)) +
-            min(max(0.0, d.nps80CCD1B), or.cap80CCD1B) +
-            min(max(0.0, d.homeLoanInterest), or.capHomeLoanInterest) +
-            max(0.0, d.hraExemption) +
-            max(0.0, d.otherDeductions)
+        val chapterVIA =
+            section80CApplied +
+                min(max(0.0, d.section80D), or.cap80DFor(ageBand)) +
+                min(max(0.0, d.nps80CCD1B), or.cap80CCD1B) +
+                min(max(0.0, d.homeLoanInterest), or.capHomeLoanInterest) +
+                max(0.0, d.hraExemption) +
+                max(0.0, d.otherDeductions)
 
         val totalDeductions = stdDed + profTax + chapterVIA + nps80CCD2Applied
         val taxable = roundToTen(max(0.0, gross - totalDeductions))
@@ -115,14 +144,28 @@ object TaxCalculator {
         val slabs = oldSlabsFor(or.exemptionFor(ageBand), or.upperBrackets)
         val (taxBeforeRebate, slabwise) = applySlabs(taxable, slabs)
 
-        val rebate = if (taxable <= or.rebateTaxableLimit)
-            min(taxBeforeRebate, or.rebateMaxAmount) else 0.0
+        val rebate =
+            if (taxable <= or.rebateTaxableLimit) {
+                min(taxBeforeRebate, or.rebateMaxAmount)
+            } else {
+                0.0
+            }
         val taxAfterRebate = taxBeforeRebate - rebate
 
         return finalize(
-            cfg, Regime.OLD, gross, stdDed, totalDeductions, taxable,
-            taxBeforeRebate, rebate, taxAfterRebate, slabs, slabwise,
-            nps80CCD2Applied, section80CApplied
+            cfg,
+            Regime.OLD,
+            gross,
+            stdDed,
+            totalDeductions,
+            taxable,
+            taxBeforeRebate,
+            rebate,
+            taxAfterRebate,
+            slabs,
+            slabwise,
+            nps80CCD2Applied,
+            section80CApplied,
         )
     }
 
@@ -139,7 +182,7 @@ object TaxCalculator {
         slabs: List<TaxBracket>,
         slabwise: List<SlabTax>,
         nps80CCD2Applied: Double,
-        section80CApplied: Double
+        section80CApplied: Double,
     ): TaxResult {
         val surcharge = surcharge(cfg, taxable, taxAfterRebate, regime, slabs)
         val cess = round2((taxAfterRebate + surcharge) * cfg.cessRate)
@@ -159,12 +202,15 @@ object TaxCalculator {
             totalTax = total,
             slabwise = slabwise,
             nps80CCD2Applied = round2(nps80CCD2Applied),
-            section80CApplied = round2(section80CApplied)
+            section80CApplied = round2(section80CApplied),
         )
     }
 
     /** Builds old-regime slabs for a given exemption, dropping bands the exemption swallows. */
-    private fun oldSlabsFor(exemption: Double, upper: List<TaxBracket>): List<TaxBracket> {
+    private fun oldSlabsFor(
+        exemption: Double,
+        upper: List<TaxBracket>,
+    ): List<TaxBracket> {
         val result = ArrayList<TaxBracket>()
         result.add(TaxBracket(exemption, 0.0))
         for (b in upper) {
@@ -173,7 +219,10 @@ object TaxCalculator {
         return result
     }
 
-    private fun applySlabs(taxable: Double, slabs: List<TaxBracket>): Pair<Double, List<SlabTax>> {
+    private fun applySlabs(
+        taxable: Double,
+        slabs: List<TaxBracket>,
+    ): Pair<Double, List<SlabTax>> {
         var tax = 0.0
         var lower = 0.0
         val rows = ArrayList<SlabTax>()
@@ -190,8 +239,8 @@ object TaxCalculator {
                             to = s.upTo,
                             ratePercent = s.rate * 100.0,
                             taxableInSlab = inSlab,
-                            tax = round2(slabTax)
-                        )
+                            tax = round2(slabTax),
+                        ),
                     )
                 }
             }
@@ -202,7 +251,11 @@ object TaxCalculator {
     }
 
     /** Surcharge rate on tax, by total taxable income. New regime caps the top rate. */
-    private fun surchargeRate(cfg: FyConfig, taxable: Double, regime: Regime): Double {
+    private fun surchargeRate(
+        cfg: FyConfig,
+        taxable: Double,
+        regime: Regime,
+    ): Double {
         var rate = 0.0
         for (band in cfg.surchargeBands) {
             if (taxable > band.incomeAbove) rate = band.rate
@@ -224,7 +277,7 @@ object TaxCalculator {
         taxable: Double,
         taxAfterRebate: Double,
         regime: Regime,
-        slabs: List<TaxBracket>
+        slabs: List<TaxBracket>,
     ): Double {
         val rate = surchargeRate(cfg, taxable, regime)
         if (rate <= 0.0) return 0.0
@@ -242,6 +295,8 @@ object TaxCalculator {
     }
 
     private fun roundToTen(v: Double): Double = round(v / 10.0) * 10.0
+
     private fun roundRupee(v: Double): Double = round(v)
+
     private fun round2(v: Double): Double = round(v * 100.0) / 100.0
 }

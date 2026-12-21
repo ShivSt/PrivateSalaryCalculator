@@ -19,20 +19,20 @@ import app.shiv.salarycalc.ui.displayLabel
 fun AgeBandChooser(
     selected: AgeBand,
     onSelected: (AgeBand) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         Text(
             stringResource(R.string.label_age_group),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(6.dp))
         ChipChooser(
             options = AgeBand.entries,
             selected = selected,
             onSelected = onSelected,
-            label = { it.displayLabel() }
+            label = { it.displayLabel() },
         )
     }
 }

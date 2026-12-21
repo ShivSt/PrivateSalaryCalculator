@@ -40,22 +40,27 @@ import app.shiv.salarycalc.ui.state.OfferProfileState
  * shared assumptions as the main calculator (#103, #105). Nothing is written to disk.
  */
 @Composable
-fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifier) {
+fun CompareScreen(
+    calculatorState: CalculatorState,
+    modifier: Modifier = Modifier,
+) {
     val assumptions = CalculatorProjections.salaryAssumptions(calculatorState)
     val offerA = rememberSaveable(saver = OfferProfileState.saver()) { OfferProfileState() }
     val offerB = rememberSaveable(saver = OfferProfileState.saver()) { OfferProfileState() }
     val profileA = offerA.toOfferProfile(assumptions)
     val profileB = offerB.toOfferProfile(assumptions)
     val hasBothOffers = profileA.annualCtc > 0 && profileB.annualCtc > 0
-    val comparison = remember(profileA, profileB, assumptions) {
-        OfferComparer.compare(profileA, profileB, assumptions)
-    }
+    val comparison =
+        remember(profileA, profileB, assumptions) {
+            OfferComparer.compare(profileA, profileB, assumptions)
+        }
     val context = LocalContext.current
     val summary = remember(context, comparison) { buildCompareSummary(context, comparison) }
-    val hapticReset = rememberHapticClick {
-        offerA.reset()
-        offerB.reset()
-    }
+    val hapticReset =
+        rememberHapticClick {
+            offerA.reset()
+            offerB.reset()
+        }
     val resetTooltip = stringResource(R.string.tooltip_reset_offers)
 
     AdaptiveTwoPane(
@@ -65,12 +70,12 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
             OfferEditorSection(
                 title = stringResource(R.string.compare_offer_a),
                 state = offerA,
-                assumptions = assumptions
+                assumptions = assumptions,
             )
             OfferEditorSection(
                 title = stringResource(R.string.compare_offer_b),
                 state = offerB,
-                assumptions = assumptions
+                assumptions = assumptions,
             )
         },
         results = {
@@ -84,19 +89,19 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
                     Text(
                         stringResource(R.string.compare_empty_prompt),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = hapticReset,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.compare_reset_button))
@@ -106,10 +111,9 @@ fun CompareScreen(calculatorState: CalculatorState, modifier: Modifier = Modifie
                 stringResource(R.string.compare_memory_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
             )
             Spacer(Modifier.height(24.dp))
-        }
+        },
     )
 }
-

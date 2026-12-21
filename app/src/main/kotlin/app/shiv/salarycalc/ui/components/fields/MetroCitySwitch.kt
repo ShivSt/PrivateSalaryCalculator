@@ -18,18 +18,19 @@ fun MetroCitySwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     financialYear: FinancialYear,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val salary = TaxData.config(financialYear).salary
     LabeledSwitch(
         label = stringResource(R.string.label_metro_city),
-        description = stringResource(
-            R.string.desc_metro_hra,
-            (salary.hraMetroPercent * 100).roundToInt(),
-            (salary.hraNonMetroPercent * 100).roundToInt()
-        ),
+        description =
+            stringResource(
+                R.string.desc_metro_hra,
+                (salary.hraMetroPercent * 100).roundToInt(),
+                (salary.hraNonMetroPercent * 100).roundToInt(),
+            ),
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier
+        modifier = modifier,
     )
 }

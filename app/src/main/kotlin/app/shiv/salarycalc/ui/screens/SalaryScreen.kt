@@ -23,7 +23,10 @@ import app.shiv.salarycalc.ui.sections.salary.SalaryResultsSection
 import app.shiv.salarycalc.ui.state.CalculatorState
 
 @Composable
-fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
+fun SalaryScreen(
+    state: CalculatorState,
+    modifier: Modifier = Modifier,
+) {
     val hapticReset = rememberHapticClick { state.resetSalaryInputs() }
     val resetTooltip = stringResource(R.string.tooltip_reset_salary_inputs)
 
@@ -35,18 +38,18 @@ fun SalaryScreen(state: CalculatorState, modifier: Modifier = Modifier) {
             WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = hapticReset,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.reset_salary_inputs))
                 }
             }
             Spacer(Modifier.height(24.dp))
-        }
+        },
     )
 }
