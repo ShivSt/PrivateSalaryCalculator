@@ -1,8 +1,6 @@
 package app.shiv.salarycalc.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +14,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -38,13 +35,16 @@ import app.shiv.salarycalc.ui.buildCompareSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
-import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
-import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.StatTile
 import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
+import app.shiv.salarycalc.ui.components.fields.BasicPercentSlider
+import app.shiv.salarycalc.ui.components.fields.DeductionAmount
+import app.shiv.salarycalc.ui.components.fields.DeductionsSection
+import app.shiv.salarycalc.ui.components.fields.MetroCitySwitch
+import app.shiv.salarycalc.ui.components.fields.RegimeSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatInr
@@ -53,7 +53,6 @@ import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.state.OfferProfileState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.toAmount
-import kotlin.math.roundToInt
 
 /**
  * Side-by-side job-offer comparison (issue #23). Two in-memory profiles (CTC, basic %,
@@ -176,47 +175,28 @@ private fun OfferEditorCard(
             maxValue = InputLimits.MAX_ANNUAL_AMOUNT
         )
         Spacer(Modifier.height(10.dp))
-        Text(
-            stringResource(R.string.salary_basic_percent, state.basicPercent.toInt()),
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Slider(
+        BasicPercentSlider(
             value = state.basicPercent,
-            onValueChange = { state.basicPercent = it },
-            valueRange = 30f..60f,
-            steps = 5
+            onValueChange = { state.basicPercent = it }
         )
         Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.label_tax_regime),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(6.dp))
-        SegmentedSelector(
-            options = listOf(Regime.NEW, Regime.OLD),
+        RegimeSelector(
             selected = state.regime,
-            onSelected = { state.regime = it },
-            label = { it.displayLabel() }
+            onSelected = { state.regime = it }
         )
-        LabeledSwitch(
-            label = stringResource(R.string.label_metro_city),
-            description = stringResource(
-                R.string.desc_metro_hra,
-                (salaryCfg.hraMetroPercent * 100).roundToInt(),
-                (salaryCfg.hraNonMetroPercent * 100).roundToInt()
-            ),
+        MetroCitySwitch(
             checked = state.metro,
-            onCheckedChange = { state.metro = it }
+            onCheckedChange = { state.metro = it },
+            financialYear = fy
         )
-        ExpandableSectionCard(
+        DeductionsSection(
             title = stringResource(R.string.deductions_title),
             subtitle = stringResource(
                 if (state.regime == Regime.OLD) R.string.compare_deductions_subtitle_old
                 else R.string.compare_deductions_subtitle_new
-            )
-        ) {
-            AmountField(
+            ),
+            regime = state.regime,
+            employerNps = DeductionAmount(
                 label = stringResource(R.string.salary_employer_nps_label),
                 value = state.employerNps,
                 onValueChange = { state.employerNps = it },
@@ -226,81 +206,65 @@ private fun OfferEditorCard(
                     formatInr(maxEmployerNps)
                 ),
                 maxValue = maxEmployerNps
-            )
-            AnimatedVisibility(visible = state.regime == Regime.OLD) {
-                Column {
-                    Spacer(Modifier.height(8.dp))
-                    AmountField(
-                        label = stringResource(R.string.label_80c_excluding_pf),
-                        value = state.d80c,
-                        onValueChange = { state.d80c = it },
-                        supporting = stringResource(
-                            R.string.compare_80c_supporting,
-                            formatInr(employeePf),
-                            formatInr(max80C),
-                            formatInr(InputLimits.section80CCap(fy))
-                        ),
-                        maxValue = max80C
+            ),
+            section80C = DeductionAmount(
+                label = stringResource(R.string.label_80c_excluding_pf),
+                value = state.d80c,
+                onValueChange = { state.d80c = it },
+                supporting = stringResource(
+                    R.string.compare_80c_supporting,
+                    formatInr(employeePf),
+                    formatInr(max80C),
+                    formatInr(InputLimits.section80CCap(fy))
+                ),
+                maxValue = max80C
+            ),
+            section80D = DeductionAmount(
+                label = stringResource(R.string.label_80d, formatInr(max80D)),
+                value = state.d80d,
+                onValueChange = { state.d80d = it },
+                maxValue = max80D
+            ),
+            nps80CCD1B = DeductionAmount(
+                label = stringResource(
+                    R.string.label_nps_80ccd1b,
+                    formatInr(max80CCD1B)
+                ),
+                value = state.dNps1b,
+                onValueChange = { state.dNps1b = it },
+                maxValue = max80CCD1B
+            ),
+            homeLoanInterest = DeductionAmount(
+                label = stringResource(
+                    R.string.label_home_loan_interest,
+                    formatInr(maxHomeLoan)
+                ),
+                value = state.dHome,
+                onValueChange = { state.dHome = it },
+                maxValue = maxHomeLoan
+            ),
+            hraExemption = DeductionAmount(
+                label = stringResource(R.string.label_hra_exemption),
+                value = state.dHra,
+                onValueChange = { state.dHra = it },
+                supporting = if (salaryHra > 0.0) {
+                    stringResource(
+                        R.string.supporting_hra_with_hra,
+                        formatInr(salaryHra)
                     )
-                    Spacer(Modifier.height(8.dp))
-                    AmountField(
-                        stringResource(R.string.label_80d, formatInr(max80D)),
-                        state.d80d,
-                        { state.d80d = it },
-                        maxValue = max80D
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    AmountField(
-                        stringResource(
-                            R.string.label_nps_80ccd1b,
-                            formatInr(max80CCD1B)
-                        ),
-                        state.dNps1b,
-                        { state.dNps1b = it },
-                        maxValue = max80CCD1B
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    AmountField(
-                        stringResource(
-                            R.string.label_home_loan_interest,
-                            formatInr(maxHomeLoan)
-                        ),
-                        state.dHome,
-                        { state.dHome = it },
-                        maxValue = maxHomeLoan
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    AmountField(
-                        stringResource(R.string.label_hra_exemption),
-                        state.dHra,
-                        { state.dHra = it },
-                        supporting = if (salaryHra > 0.0) {
-                            stringResource(
-                                R.string.supporting_hra_with_hra,
-                                formatInr(salaryHra)
-                            )
-                        } else {
-                            stringResource(R.string.supporting_hra_unknown_salary)
-                        },
-                        maxValue = maxHra
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    AmountField(
-                        stringResource(R.string.label_other_deductions_salary),
-                        state.dOther,
-                        { state.dOther = it },
-                        maxValue = InputLimits.MAX_ANNUAL_AMOUNT
-                    )
-                }
-            }
-            AnimatedVisibility(visible = state.regime == Regime.NEW) {
-                Text(
-                    stringResource(R.string.compare_new_regime_note),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+                } else {
+                    stringResource(R.string.supporting_hra_unknown_salary)
+                },
+                maxValue = maxHra
+            ),
+            otherDeductions = DeductionAmount(
+                label = stringResource(R.string.label_other_deductions_salary),
+                value = state.dOther,
+                onValueChange = { state.dOther = it },
+                maxValue = InputLimits.MAX_ANNUAL_AMOUNT
+            ),
+            newRegimeNote = stringResource(R.string.compare_new_regime_note)
+        )
     }
 }
 
