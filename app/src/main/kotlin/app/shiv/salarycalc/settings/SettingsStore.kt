@@ -11,15 +11,18 @@ import app.shiv.salarycalc.ui.theme.ThemeMode
  * color, haptic feedback, screenshot blocking). No salary, income, or any other
  * user-entered value is ever persisted. There is no network access.
  */
-class SettingsStore(context: Context) {
-
-    private val prefs = context.applicationContext
-        .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+class SettingsStore(
+    context: Context,
+) {
+    private val prefs =
+        context.applicationContext
+            .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
     var themeMode: ThemeMode
-        get() = runCatching {
-            ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.SYSTEM.name)!!)
-        }.getOrDefault(ThemeMode.SYSTEM)
+        get() =
+            runCatching {
+                ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.SYSTEM.name)!!)
+            }.getOrDefault(ThemeMode.SYSTEM)
         set(value) {
             prefs.edit().putString(KEY_THEME, value.name).apply()
         }
@@ -48,6 +51,7 @@ class SettingsStore(context: Context) {
      */
     var blockScreenshots: Boolean
         get() = prefs.getBoolean(KEY_BLOCK_SCREENSHOTS, false)
+
         @SuppressLint("ApplySharedPref")
         set(value) {
             prefs.edit().putBoolean(KEY_BLOCK_SCREENSHOTS, value).commit()

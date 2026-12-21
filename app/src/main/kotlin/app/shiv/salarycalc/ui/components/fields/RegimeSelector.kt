@@ -23,14 +23,14 @@ fun RegimeSelector(
     selected: Regime,
     onSelected: (Regime) -> Unit,
     modifier: Modifier = Modifier,
-    showLabel: Boolean = true
+    showLabel: Boolean = true,
 ) {
     Column(modifier) {
         if (showLabel) {
             Text(
                 stringResource(R.string.label_tax_regime),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
         }
@@ -38,7 +38,7 @@ fun RegimeSelector(
             options = Regime.entries,
             selected = selected,
             onSelected = onSelected,
-            label = { it.displayLabel() }
+            label = { it.displayLabel() },
         )
     }
 }

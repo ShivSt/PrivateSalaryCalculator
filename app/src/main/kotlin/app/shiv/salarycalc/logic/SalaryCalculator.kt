@@ -1,9 +1,9 @@
 package app.shiv.salarycalc.logic
 
+import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryInputs
 import app.shiv.salarycalc.model.SalaryResult
-import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.TaxData
 import kotlin.math.max
 import kotlin.math.min
@@ -23,7 +23,6 @@ import kotlin.math.min
  * (subject to the overall ₹1.5L cap) unless [SalaryInputs.includeEmployeePfIn80C] is off.
  */
 object SalaryCalculator {
-
     /**
      * Employee (and employer) PF for a CTC/basic split. Exposed so the Income Tax tab can
      * apply the same employee-PF-in-80C amount without duplicating the formula. The rate
@@ -33,7 +32,7 @@ object SalaryCalculator {
         annualCtc: Double,
         basicPercentOfCtc: Double,
         pfCappedAt15k: Boolean,
-        financialYear: FinancialYear
+        financialYear: FinancialYear,
     ): Double {
         val ctc = max(0.0, annualCtc)
         // A zero (or negative) CTC has no salary to contribute PF from, even when the
@@ -49,12 +48,13 @@ object SalaryCalculator {
         val ctc = max(0.0, inputs.annualCtc)
         val basic = ctc * inputs.basicPercentOfCtc
 
-        val pf = employeePf(
-            ctc,
-            inputs.basicPercentOfCtc,
-            inputs.pfCappedAt15k,
-            inputs.financialYear
-        )
+        val pf =
+            employeePf(
+                ctc,
+                inputs.basicPercentOfCtc,
+                inputs.pfCappedAt15k,
+                inputs.financialYear,
+            )
         val employerPf = pf
         val employeePf = pf
 
@@ -69,33 +69,40 @@ object SalaryCalculator {
         val specialAllowance = max(0.0, grossCash - basic - hra)
 
         // 80CCD(2) is deductible up to a fraction of basic; the rest of employer NPS is taxable.
-        val capRate = if (inputs.regime == Regime.NEW) cfg.newRegime.npsEmployerCapRate
-        else cfg.oldRegime.npsEmployerCapRate
+        val capRate =
+            if (inputs.regime == Regime.NEW) {
+                cfg.newRegime.npsEmployerCapRate
+            } else {
+                cfg.oldRegime.npsEmployerCapRate
+            }
         val npsApplied = min(employerNps, capRate * basic)
 
         // Employer NPS is part of salary income, then deducted under 80CCD(2).
         val grossForTax = grossCash + employerNps
-        val section80C = inputs.deductions.section80C +
-            if (inputs.regime == Regime.OLD && inputs.includeEmployeePfIn80C) employeePf else 0.0
-        val taxDeductions = inputs.deductions.copy(
-            nps80CCD2 = npsApplied,
-            section80C = section80C
-        )
+        val section80C =
+            inputs.deductions.section80C +
+                if (inputs.regime == Regime.OLD && inputs.includeEmployeePfIn80C) employeePf else 0.0
+        val taxDeductions =
+            inputs.deductions.copy(
+                nps80CCD2 = npsApplied,
+                section80C = section80C,
+            )
 
         // Professional tax is deductible from salary income u/s 16(iii) in both regimes.
         // With no CTC there is no salary, so it must not create a negative take-home.
         val professionalTax = if (ctc <= 0.0) 0.0 else max(0.0, inputs.professionalTaxAnnual)
 
-        val tax = TaxCalculator.calculate(
-            grossIncome = grossForTax,
-            regime = inputs.regime,
-            financialYear = inputs.financialYear,
-            ageBand = inputs.ageBand,
-            deductions = taxDeductions,
-            salaried = true,
-            professionalTax = professionalTax,
-            basicSalary = basic
-        )
+        val tax =
+            TaxCalculator.calculate(
+                grossIncome = grossForTax,
+                regime = inputs.regime,
+                financialYear = inputs.financialYear,
+                ageBand = inputs.ageBand,
+                deductions = taxDeductions,
+                salaried = true,
+                professionalTax = professionalTax,
+                basicSalary = basic,
+            )
 
         val totalDeductions = employeePf + professionalTax + tax.totalTax
         val annualInHand = grossCash - totalDeductions
@@ -115,7 +122,7 @@ object SalaryCalculator {
             totalDeductions = totalDeductions,
             annualInHand = annualInHand,
             nps80CCD2Applied = npsApplied,
-            tax = tax
+            tax = tax,
         )
     }
 }

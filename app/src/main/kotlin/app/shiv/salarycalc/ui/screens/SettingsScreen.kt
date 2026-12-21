@@ -64,13 +64,13 @@ fun SettingsScreen(
     hapticFeedback: Boolean = true,
     onHapticFeedbackChange: (Boolean) -> Unit = {},
     blockScreenshots: Boolean = false,
-    onBlockScreenshotsChange: (Boolean) -> Unit = {}
+    onBlockScreenshotsChange: (Boolean) -> Unit = {},
 ) {
     AdaptiveScreen(modifier = modifier) {
         ExpandableSectionCard(
             title = stringResource(R.string.about_appearance_title),
             subtitle = stringResource(R.string.about_appearance_subtitle),
-            initiallyExpanded = false
+            initiallyExpanded = false,
         ) {
             Text(stringResource(R.string.about_theme), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(8.dp))
@@ -78,14 +78,14 @@ fun SettingsScreen(
                 options = ThemeMode.entries,
                 selected = themeMode,
                 onSelected = onThemeChange,
-                label = { it.displayLabel() }
+                label = { it.displayLabel() },
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 LabeledSwitch(
                     label = stringResource(R.string.about_dynamic_color),
                     description = stringResource(R.string.about_dynamic_color_desc),
                     checked = dynamicColor,
-                    onCheckedChange = onDynamicColorChange
+                    onCheckedChange = onDynamicColorChange,
                 )
             }
             LabeledSwitch(
@@ -93,13 +93,13 @@ fun SettingsScreen(
                 description = stringResource(R.string.about_haptic_feedback_desc),
                 checked = hapticFeedback,
                 onCheckedChange = onHapticFeedbackChange,
-                switchModifier = Modifier.testTag("haptic_feedback_switch")
+                switchModifier = Modifier.testTag("haptic_feedback_switch"),
             )
             LabeledSwitch(
                 label = stringResource(R.string.about_block_screenshots),
                 description = stringResource(R.string.about_block_screenshots_desc),
                 checked = blockScreenshots,
-                onCheckedChange = onBlockScreenshotsChange
+                onCheckedChange = onBlockScreenshotsChange,
             )
         }
 
@@ -108,11 +108,11 @@ fun SettingsScreen(
         ExpandableSectionCard(
             title = stringResource(R.string.about_privacy_title),
             subtitle = stringResource(R.string.about_privacy_subtitle),
-            initiallyExpanded = false
+            initiallyExpanded = false,
         ) {
             Text(
                 stringResource(R.string.about_privacy_intro),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(10.dp))
             BulletPoint(stringResource(R.string.privacy_point_no_internet))
@@ -131,7 +131,7 @@ fun SettingsScreen(
         ExpandableSectionCard(
             title = stringResource(R.string.about_features_title),
             subtitle = stringResource(R.string.about_features_subtitle),
-            initiallyExpanded = false
+            initiallyExpanded = false,
         ) {
             BulletPoint(stringResource(R.string.feature_point_ctc_breakdown))
             BulletPoint(stringResource(R.string.feature_point_annual_monthly))
@@ -146,33 +146,33 @@ fun SettingsScreen(
         ExpandableSectionCard(
             title = stringResource(R.string.about_disclaimer_title),
             subtitle = stringResource(R.string.about_disclaimer_subtitle),
-            initiallyExpanded = false
+            initiallyExpanded = false,
         ) {
             Text(
                 stringResource(R.string.about_disclaimer_body),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
 
         ExpandableSectionCard(
             title = stringResource(R.string.about_about_title),
             subtitle = stringResource(R.string.about_about_subtitle),
-            initiallyExpanded = false
+            initiallyExpanded = false,
         ) {
             Text(
                 stringResource(R.string.app_name),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
                 stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
             Text(
                 stringResource(R.string.about_tax_data),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
             GitHubRepoLink()
@@ -185,21 +185,23 @@ fun SettingsScreen(
 @Composable
 private fun GitHubRepoLink() {
     val uriHandler = LocalUriHandler.current
-    val hapticOpen = rememberHapticClick {
-        runCatching { uriHandler.openUri(GITHUB_REPO_URL) }
-    }
+    val hapticOpen =
+        rememberHapticClick {
+            runCatching { uriHandler.openUri(GITHUB_REPO_URL) }
+        }
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = hapticOpen)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = hapticOpen)
+                .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Filled.OpenInNew,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(8.dp))
         Text(
@@ -207,7 +209,7 @@ private fun GitHubRepoLink() {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.SemiBold,
-            textDecoration = TextDecoration.Underline
+            textDecoration = TextDecoration.Underline,
         )
     }
 }
@@ -221,7 +223,7 @@ private fun TaxReferenceCard() {
     ExpandableSectionCard(
         title = stringResource(R.string.tax_reference_title),
         subtitle = stringResource(R.string.tax_reference_subtitle),
-        initiallyExpanded = false
+        initiallyExpanded = false,
     ) {
         DropdownSelector(
             label = stringResource(R.string.label_reference_financial_year),
@@ -230,14 +232,14 @@ private fun TaxReferenceCard() {
             onSelected = { refFy = it },
             optionLabel = {
                 stringResource(R.string.fy_option, it.label, it.assessmentYear)
-            }
+            },
         )
         Spacer(Modifier.height(12.dp))
         SegmentedSelector(
             options = listOf(Regime.NEW, Regime.OLD),
             selected = refRegime,
             onSelected = { refRegime = it },
-            label = { it.displayLabel() }
+            label = { it.displayLabel() },
         )
 
         Spacer(Modifier.height(14.dp))
@@ -249,61 +251,61 @@ private fun TaxReferenceCard() {
 
         HorizontalDivider(
             Modifier.padding(vertical = 10.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            color = MaterialTheme.colorScheme.surfaceVariant,
         )
         SubHeader(stringResource(R.string.tax_ref_sub_deductions))
         if (refRegime == Regime.NEW) {
             ResultRow(
                 stringResource(R.string.tax_ref_standard_deduction),
-                formatInr(cfg.newRegime.standardDeduction)
+                formatInr(cfg.newRegime.standardDeduction),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_rebate_limit),
-                formatInr(cfg.newRegime.rebateTaxableLimit)
+                formatInr(cfg.newRegime.rebateTaxableLimit),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_employer_nps_cap),
                 stringResource(
                     R.string.tax_ref_employer_nps_cap_value,
-                    pct(cfg.newRegime.npsEmployerCapRate)
-                )
+                    pct(cfg.newRegime.npsEmployerCapRate),
+                ),
             )
         } else {
             val or = cfg.oldRegime
             ResultRow(
                 stringResource(R.string.tax_ref_standard_deduction),
-                formatInr(or.standardDeduction)
+                formatInr(or.standardDeduction),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_rebate_limit),
-                formatInr(or.rebateTaxableLimit)
+                formatInr(or.rebateTaxableLimit),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_80c_max),
-                formatInr(or.cap80C)
+                formatInr(or.cap80C),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_80d_max),
                 stringResource(
                     R.string.tax_ref_80d_max_value,
                     formatInr(or.cap80D),
-                    formatInr(or.cap80DSenior)
-                )
+                    formatInr(or.cap80DSenior),
+                ),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_nps_1b_max),
-                formatInr(or.cap80CCD1B)
+                formatInr(or.cap80CCD1B),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_home_loan_max),
-                formatInr(or.capHomeLoanInterest)
+                formatInr(or.capHomeLoanInterest),
             )
             ResultRow(
                 stringResource(R.string.tax_ref_employer_nps_cap),
                 stringResource(
                     R.string.tax_ref_employer_nps_cap_value,
-                    pct(or.npsEmployerCapRate)
-                )
+                    pct(or.npsEmployerCapRate),
+                ),
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -311,45 +313,48 @@ private fun TaxReferenceCard() {
                     R.string.tax_ref_basic_exemption,
                     formatInr(or.exemptionBelow60),
                     formatInr(or.exemptionSenior),
-                    formatInr(or.exemptionSuperSenior)
+                    formatInr(or.exemptionSuperSenior),
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         ResultRow(stringResource(R.string.tax_ref_cess), pct(cfg.cessRate))
 
         Spacer(Modifier.height(6.dp))
         val surchargeBands = cfg.surchargeBands
-        val surchargeText = surchargeBands.mapIndexed { index, band ->
-            val rate = if (index == surchargeBands.lastIndex && refRegime == Regime.NEW) {
-                stringResource(
-                    R.string.tax_ref_surcharge_capped,
-                    (cfg.newRegimeSurchargeCap * 100).roundToInt()
-                )
-            } else {
-                stringResource(R.string.tax_ref_rate, (band.rate * 100).roundToInt())
-            }
-            stringResource(
-                R.string.tax_ref_surcharge_band,
-                rate,
-                formatCompactInr(band.incomeAbove)
-            )
-        }.joinToString(", ")
+        val surchargeText =
+            surchargeBands
+                .mapIndexed { index, band ->
+                    val rate =
+                        if (index == surchargeBands.lastIndex && refRegime == Regime.NEW) {
+                            stringResource(
+                                R.string.tax_ref_surcharge_capped,
+                                (cfg.newRegimeSurchargeCap * 100).roundToInt(),
+                            )
+                        } else {
+                            stringResource(R.string.tax_ref_rate, (band.rate * 100).roundToInt())
+                        }
+                    stringResource(
+                        R.string.tax_ref_surcharge_band,
+                        rate,
+                        formatCompactInr(band.incomeAbove),
+                    )
+                }.joinToString(", ")
         Text(
             stringResource(R.string.tax_ref_surcharge, surchargeText),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 10.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            color = MaterialTheme.colorScheme.surfaceVariant,
         )
         Text(
             stringResource(R.string.tax_ref_updated, cfg.taxDataUpdated, cfg.financeAct),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -360,7 +365,7 @@ private fun SubHeader(text: String) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(bottom = 4.dp)
+        modifier = Modifier.padding(bottom = 4.dp),
     )
 }
 
@@ -385,11 +390,15 @@ private fun expandSlabs(brackets: List<TaxBracket>): List<Triple<Double, Double?
 }
 
 @Composable
-private fun rangeLabel(from: Double, to: Double?): String = when {
-    to == null -> stringResource(R.string.tax_ref_range_above, formatInr(from))
-    from == 0.0 -> stringResource(R.string.tax_ref_range_upto, formatInr(to))
-    else -> stringResource(R.string.tax_ref_range_between, formatInr(from), formatInr(to))
-}
+private fun rangeLabel(
+    from: Double,
+    to: Double?,
+): String =
+    when {
+        to == null -> stringResource(R.string.tax_ref_range_above, formatInr(from))
+        from == 0.0 -> stringResource(R.string.tax_ref_range_upto, formatInr(to))
+        else -> stringResource(R.string.tax_ref_range_between, formatInr(from), formatInr(to))
+    }
 
 @Composable
 private fun pct(rate: Double): String {
@@ -403,19 +412,19 @@ private fun pct(rate: Double): String {
 private fun BulletPoint(text: String) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.Top,
     ) {
         Icon(
             imageVector = Icons.Filled.CheckCircle,
             contentDescription = null,
             tint = LocalSalaryCalcColors.current.positive,
-            modifier = Modifier.size(20.dp).padding(top = 1.dp)
+            modifier = Modifier.size(20.dp).padding(top = 1.dp),
         )
         Spacer(Modifier.width(6.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
         )
     }
 }

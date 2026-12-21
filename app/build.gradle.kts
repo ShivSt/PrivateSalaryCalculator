@@ -2,6 +2,7 @@ plugins {
     // AGP 9 compiles Kotlin itself (built-in Kotlin) — no kotlin-android plugin.
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jlleitschuh.gradle.ktlint")
 }
 
 // Release signing is optional locally. When any RELEASE_* input is present, require all
@@ -113,6 +114,11 @@ androidComponents {
             output.outputFileName.set(apkName)
         }
     }
+}
+
+ktlint {
+    version.set("1.8.0")
+    android.set(true)
 }
 
 dependencies {

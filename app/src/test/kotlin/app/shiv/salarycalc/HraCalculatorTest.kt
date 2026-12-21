@@ -7,7 +7,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HraCalculatorTest {
-
     private val eps = 0.01
     private val fy = FinancialYear.FY_2026_27
 
@@ -17,19 +16,19 @@ class HraCalculatorTest {
         assertEquals(
             300_000.0,
             HraCalculator.exemption(400_000.0, 1_000_000.0, 500_000.0, true, fy),
-            eps
+            eps,
         )
         // Rent 6L -> HRA received and 50% of basic are both 5L; the lowest is 5L.
         assertEquals(
             500_000.0,
             HraCalculator.exemption(600_000.0, 1_000_000.0, 500_000.0, true, fy),
-            eps
+            eps,
         )
         // Actual HRA received of 1L is the lowest.
         assertEquals(
             100_000.0,
             HraCalculator.exemption(600_000.0, 1_000_000.0, 100_000.0, true, fy),
-            eps
+            eps,
         )
     }
 
@@ -39,7 +38,7 @@ class HraCalculatorTest {
         assertEquals(
             400_000.0,
             HraCalculator.exemption(600_000.0, 1_000_000.0, 500_000.0, false, fy),
-            eps
+            eps,
         )
         val b = HraCalculator.breakdown(600_000.0, 1_000_000.0, 500_000.0, false, fy)
         assertEquals(400_000.0, b.percentOfBasic, eps)
@@ -54,12 +53,12 @@ class HraCalculatorTest {
         assertEquals(
             0.0,
             HraCalculator.exemption(50_000.0, 1_000_000.0, 500_000.0, true, fy),
-            eps
+            eps,
         )
         assertEquals(
             0.0,
             HraCalculator.exemption(100_000.0, 1_000_000.0, 500_000.0, true, fy),
-            eps
+            eps,
         )
         val b = HraCalculator.breakdown(50_000.0, 1_000_000.0, 500_000.0, true, fy)
         assertEquals(0.0, b.rentMinusTenPercentOfBasic, eps)

@@ -24,75 +24,92 @@ fun SalaryRegimeCheckSection(
     selectedRegime: Regime,
     selectedTax: Double,
     otherRegime: Regime,
-    otherTax: Double
+    otherTax: Double,
 ) {
     val selectedName = selectedRegime.displayLabel()
     val otherDisplayName = otherRegime.displayLabel()
-    val otherName = stringResource(
-        if (otherRegime == Regime.NEW) R.string.regime_new_lower
-        else R.string.regime_old_lower
-    )
+    val otherName =
+        stringResource(
+            if (otherRegime == Regime.NEW) {
+                R.string.regime_new_lower
+            } else {
+                R.string.regime_old_lower
+            },
+        )
     val headline: String
     val detail: String
     when {
         otherTax < selectedTax -> {
-            headline = stringResource(
-                R.string.salary_regime_save,
-                otherName,
-                formatInr(selectedTax - otherTax)
-            )
-            detail = stringResource(
-                R.string.salary_regime_switch_detail,
-                selectedName,
-                otherDisplayName
-            )
+            headline =
+                stringResource(
+                    R.string.salary_regime_save,
+                    otherName,
+                    formatInr(selectedTax - otherTax),
+                )
+            detail =
+                stringResource(
+                    R.string.salary_regime_switch_detail,
+                    selectedName,
+                    otherDisplayName,
+                )
         }
+
         otherTax > selectedTax -> {
             headline = stringResource(R.string.salary_regime_cheaper)
-            detail = stringResource(
-                R.string.salary_regime_cost_more,
-                otherName,
-                formatInr(otherTax - selectedTax)
-            )
+            detail =
+                stringResource(
+                    R.string.salary_regime_cost_more,
+                    otherName,
+                    formatInr(otherTax - selectedTax),
+                )
         }
+
         else -> {
             headline = stringResource(R.string.salary_regime_same)
             detail = stringResource(R.string.salary_regime_same_detail)
         }
     }
-    val note = stringResource(
-        if (selectedRegime == Regime.NEW) R.string.salary_regime_note_new
-        else R.string.salary_regime_note_old
-    )
+    val note =
+        stringResource(
+            if (selectedRegime == Regime.NEW) {
+                R.string.salary_regime_note_new
+            } else {
+                R.string.salary_regime_note_old
+            },
+        )
 
     SectionCard(title = stringResource(R.string.salary_regime_check_title)) {
         ResultRow(
             stringResource(R.string.salary_regime_selected, selectedName),
-            formatInr(selectedTax)
+            formatInr(selectedTax),
         )
         ResultRow(
             stringResource(R.string.salary_regime_comparison, otherDisplayName),
-            formatInr(otherTax)
+            formatInr(otherTax),
         )
         Spacer(Modifier.height(6.dp))
         Text(
             text = headline,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (otherTax == selectedTax) MaterialTheme.colorScheme.onSurface
-            else LocalSalaryCalcColors.current.positive
+            color =
+                if (otherTax == selectedTax) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    LocalSalaryCalcColors.current.positive
+                },
         )
         Spacer(Modifier.height(2.dp))
         Text(
             text = detail,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(6.dp))
         Text(
             text = note,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

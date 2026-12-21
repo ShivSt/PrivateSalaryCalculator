@@ -11,41 +11,41 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CalculatorStateTest {
-
     /** Every input set away from its default, to prove what each reset leaves alone. */
-    private fun customisedState(): CalculatorState = CalculatorState(
-        fy = FinancialYear.FY_2025_26,
-        regime = Regime.OLD,
-        ageBand = AgeBand.SENIOR_60_80,
-        proTax = "5000",
-        d80c = "150000",
-        d80d = "25000",
-        dNps1b = "50000",
-        dHome = "200000",
-        dHra = "120000",
-        dOther = "10000",
-        pfIn80c = false,
-        ctc = "2000000",
-        basicPercent = 40f,
-        metro = false,
-        pfCapped = true,
-        gratuity = true,
-        employerNps = "50000",
-        income = "1800000",
-        salaried = false,
-        dNps2 = "40000",
-        taxBasic = "1000000",
-        hraRent = "240000",
-        hraBasic = "600000",
-        hraReceived = "300000",
-        hraMetro = false,
-        c80Ppf = "50000",
-        c80Elss = "20000",
-        c80Life = "15000",
-        c80Tuition = "10000",
-        c80HomePrincipal = "25000",
-        c80Other = "5000"
-    )
+    private fun customisedState(): CalculatorState =
+        CalculatorState(
+            fy = FinancialYear.FY_2025_26,
+            regime = Regime.OLD,
+            ageBand = AgeBand.SENIOR_60_80,
+            proTax = "5000",
+            d80c = "150000",
+            d80d = "25000",
+            dNps1b = "50000",
+            dHome = "200000",
+            dHra = "120000",
+            dOther = "10000",
+            pfIn80c = false,
+            ctc = "2000000",
+            basicPercent = 40f,
+            metro = false,
+            pfCapped = true,
+            gratuity = true,
+            employerNps = "50000",
+            income = "1800000",
+            salaried = false,
+            dNps2 = "40000",
+            taxBasic = "1000000",
+            hraRent = "240000",
+            hraBasic = "600000",
+            hraReceived = "300000",
+            hraMetro = false,
+            c80Ppf = "50000",
+            c80Elss = "20000",
+            c80Life = "15000",
+            c80Tuition = "10000",
+            c80HomePrincipal = "25000",
+            c80Other = "5000",
+        )
 
     @Test
     fun resetSalaryInputs_clearsOnlySalaryFields_andKeepsFyAndSharedSettings() {
@@ -160,5 +160,4 @@ class CalculatorStateTest {
         assertEquals(state.c80Other, restored.c80Other)
         assertEquals(state.taxBasic, restored.taxBasic)
     }
-
 }

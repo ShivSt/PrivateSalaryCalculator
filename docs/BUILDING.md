@@ -27,6 +27,9 @@ so no separate Gradle installation is needed:
 
 # run the JVM unit tests (tax logic + Compose UI smoke tests)
 ./gradlew testDebugUnitTest
+
+# check Kotlin formatting/style
+./gradlew ktlintCheck
 ```
 
 On Windows, use `gradlew.bat` instead of `./gradlew`. The APK outputs are

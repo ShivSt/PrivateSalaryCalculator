@@ -8,7 +8,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LayoutTest {
-
     @Test
     fun phoneWidthsStaySingleColumn() {
         assertFalse(isTwoPaneLayout(0f))

@@ -26,7 +26,7 @@ fun WithTooltip(
     tooltip: String,
     modifier: Modifier = Modifier,
     showBelow: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val anchorPosition =
         if (showBelow) TooltipAnchorPosition.Below else TooltipAnchorPosition.Above
@@ -34,7 +34,7 @@ fun WithTooltip(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(anchorPosition),
         tooltip = { PlainTooltip { Text(tooltip) } },
         state = rememberTooltipState(),
-        modifier = modifier
+        modifier = modifier,
     ) {
         content()
     }
@@ -48,7 +48,7 @@ fun TooltipIconButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showBelow: Boolean = false
+    showBelow: Boolean = false,
 ) {
     val hapticClick = rememberHapticClick(onClick)
     WithTooltip(tooltip = tooltip, modifier = modifier, showBelow = showBelow) {

@@ -82,7 +82,6 @@ import app.shiv.salarycalc.ui.theme.SalaryCalcTheme
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
 class MainActivity : ComponentActivity() {
-
     private var blockScreenshots = false
     private var inBackground = false
 
@@ -113,11 +112,12 @@ class MainActivity : ComponentActivity() {
             var dynamicColor by remember { mutableStateOf(store.dynamicColor) }
             var hapticsEnabled by remember { mutableStateOf(store.hapticFeedback) }
             var blockCapture by remember { mutableStateOf(store.blockScreenshots) }
-            val darkTheme = when (themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
+            val darkTheme =
+                when (themeMode) {
+                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                }
             CompositionLocalProvider(LocalHapticsEnabled provides hapticsEnabled) {
                 SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
                     Surface(color = MaterialTheme.colorScheme.background) {
@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
                                 blockScreenshots = enabled
                                 store.blockScreenshots = enabled
                                 applyScreenshotFlags()
-                            }
+                            },
                         )
                     }
                 }
@@ -179,8 +179,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun applyScreenshotFlags() {
-        val secure = blockScreenshots ||
-            (inBackground && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+        val secure =
+            blockScreenshots ||
+                (inBackground && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
         if (secure) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
@@ -189,7 +190,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Tab(@StringRes val titleRes: Int, val icon: ImageVector)
+private data class Tab(
+    @StringRes val titleRes: Int,
+    val icon: ImageVector,
+)
 
 /** Launcher-shortcut intent contract, shared with `res/xml/shortcuts.xml` (#107). */
 private const val ACTION_OPEN_TAB = "app.shiv.salarycalc.action.OPEN_TAB"
@@ -202,11 +206,12 @@ private const val EXTRA_TAB_INDEX = "app.shiv.salarycalc.extra.TAB_INDEX"
  */
 private fun Intent.requestedTabIndex(): Int? {
     if (action != ACTION_OPEN_TAB) return null
-    val index = when (val value = extras?.get(EXTRA_TAB_INDEX)) {
-        is Int -> value
-        is String -> value.toIntOrNull()
-        else -> null
-    }
+    val index =
+        when (val value = extras?.get(EXTRA_TAB_INDEX)) {
+            is Int -> value
+            is String -> value.toIntOrNull()
+            else -> null
+        }
     return index?.takeIf { it in 0..2 }
 }
 
@@ -222,15 +227,16 @@ private fun AppScaffold(
     hapticFeedback: Boolean,
     onHapticFeedbackChange: (Boolean) -> Unit,
     blockScreenshots: Boolean,
-    onBlockScreenshotsChange: (Boolean) -> Unit
+    onBlockScreenshotsChange: (Boolean) -> Unit,
 ) {
-    val tabs = remember {
-        listOf(
-            Tab(R.string.tab_salary, Icons.Filled.AccountBalanceWallet),
-            Tab(R.string.tab_tax, Icons.AutoMirrored.Filled.ReceiptLong),
-            Tab(R.string.tab_compare, Icons.Filled.CompareArrows)
-        )
-    }
+    val tabs =
+        remember {
+            listOf(
+                Tab(R.string.tab_salary, Icons.Filled.AccountBalanceWallet),
+                Tab(R.string.tab_tax, Icons.AutoMirrored.Filled.ReceiptLong),
+                Tab(R.string.tab_compare, Icons.Filled.CompareArrows),
+            )
+        }
     var selected by rememberSaveable { mutableIntStateOf(requestedTab ?: 0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
 
@@ -254,12 +260,13 @@ private fun AppScaffold(
     val taxTopBarBehavior = rememberCollapsingTopBarBehavior()
     val compareTopBarBehavior = rememberCollapsingTopBarBehavior()
     val settingsTopBarBehavior = rememberCollapsingTopBarBehavior()
-    val scrollBehavior = when {
-        showSettings -> settingsTopBarBehavior
-        selected == 0 -> salaryTopBarBehavior
-        selected == 1 -> taxTopBarBehavior
-        else -> compareTopBarBehavior
-    }
+    val scrollBehavior =
+        when {
+            showSettings -> settingsTopBarBehavior
+            selected == 0 -> salaryTopBarBehavior
+            selected == 1 -> taxTopBarBehavior
+            else -> compareTopBarBehavior
+        }
 
     BackHandler(enabled = showSettings) { showSettings = false }
 
@@ -267,10 +274,14 @@ private fun AppScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             CollapsingTitleTopBar(
-                title = stringResource(
-                    if (showSettings) R.string.settings_title
-                    else tabs[selected].titleRes
-                ),
+                title =
+                    stringResource(
+                        if (showSettings) {
+                            R.string.settings_title
+                        } else {
+                            tabs[selected].titleRes
+                        },
+                    ),
                 showBack = showSettings,
                 backLabel = backLabel,
                 onBack = { showSettings = false },
@@ -286,39 +297,41 @@ private fun AppScaffold(
                                 stringResource(R.string.fy_option, it.label, it.assessmentYear)
                             },
                             leadingIcon = Icons.Filled.CalendarMonth,
-                            contentDescription = stringResource(
-                                R.string.fy_selector_content_description,
-                                calculatorState.fy.label
-                            )
+                            contentDescription =
+                                stringResource(
+                                    R.string.fy_selector_content_description,
+                                    calculatorState.fy.label,
+                                ),
                         )
                         TooltipIconButton(
                             tooltip = settingsLabel,
                             icon = Icons.Filled.Settings,
                             contentDescription = settingsLabel,
                             onClick = { showSettings = true },
-                            showBelow = true
+                            showBelow = true,
                         )
                     }
-                }
+                },
             )
         },
         bottomBar = {
             NavigationBar {
                 tabs.forEachIndexed { index, tab ->
-                    val hapticSelect = rememberHapticClick {
-                        selected = index
-                        showSettings = false
-                    }
+                    val hapticSelect =
+                        rememberHapticClick {
+                            selected = index
+                            showSettings = false
+                        }
                     val title = stringResource(tab.titleRes)
                     NavigationBarItem(
                         selected = !showSettings && selected == index,
                         onClick = hapticSelect,
                         icon = { Icon(tab.icon, contentDescription = title) },
-                        label = { Text(title) }
+                        label = { Text(title) },
                     )
                 }
             }
-        }
+        },
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
             // The selected tab stays composed underneath Settings so its inputs, scroll
@@ -333,18 +346,20 @@ private fun AppScaffold(
             AnimatedVisibility(
                 visible = showSettings,
                 modifier = Modifier.fillMaxSize(),
-                enter = slideInHorizontally(
-                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
-                    initialOffsetX = { it }
-                ) + fadeIn(animationSpec = tween(durationMillis = 180)),
-                exit = slideOutHorizontally(
-                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-                    targetOffsetX = { it }
-                ) + fadeOut(animationSpec = tween(durationMillis = 180))
+                enter =
+                    slideInHorizontally(
+                        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+                        initialOffsetX = { it },
+                    ) + fadeIn(animationSpec = tween(durationMillis = 180)),
+                exit =
+                    slideOutHorizontally(
+                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                        targetOffsetX = { it },
+                    ) + fadeOut(animationSpec = tween(durationMillis = 180)),
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    color = MaterialTheme.colorScheme.background,
                 ) {
                     tabStateHolder.SaveableStateProvider("settings") {
                         SettingsScreen(
@@ -356,7 +371,7 @@ private fun AppScaffold(
                             hapticFeedback = hapticFeedback,
                             onHapticFeedbackChange = onHapticFeedbackChange,
                             blockScreenshots = blockScreenshots,
-                            onBlockScreenshotsChange = onBlockScreenshotsChange
+                            onBlockScreenshotsChange = onBlockScreenshotsChange,
                         )
                     }
                 }
@@ -392,36 +407,39 @@ private fun CollapsingTitleTopBar(
     backLabel: String,
     onBack: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
-    actions: @Composable RowScope.() -> Unit
+    actions: @Composable RowScope.() -> Unit,
 ) {
     val density = LocalDensity.current
     val heightOffsetLimit = with(density) { (CompactBarHeight - ExpandedBarHeight).toPx() }
     // Keep the shared scroll behavior's limit in sync with the custom bar heights.
     SideEffect { scrollBehavior.state.heightOffsetLimit = heightOffsetLimit }
-    val collapsedFraction = if (heightOffsetLimit == 0f) {
-        0f
-    } else {
-        (scrollBehavior.state.heightOffset / heightOffsetLimit).coerceIn(0f, 1f)
-    }
+    val collapsedFraction =
+        if (heightOffsetLimit == 0f) {
+            0f
+        } else {
+            (scrollBehavior.state.heightOffset / heightOffsetLimit).coerceIn(0f, 1f)
+        }
     val barHeight = lerp(ExpandedBarHeight, CompactBarHeight, collapsedFraction)
     val compactTitleSp = MaterialTheme.typography.titleLarge.fontSize.value
-    val titleSp = compactTitleSp *
-        (EXPANDED_TITLE_SCALE - collapsedFraction * (EXPANDED_TITLE_SCALE - 1f))
+    val titleSp =
+        compactTitleSp *
+            (EXPANDED_TITLE_SCALE - collapsedFraction * (EXPANDED_TITLE_SCALE - 1f))
     val titleSize = titleSp.sp
     val titleLineHeight = (titleSp * 1.2f).sp
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground
+        contentColor = MaterialTheme.colorScheme.onBackground,
     ) {
         Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(barHeight)
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(barHeight)
+                        .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showBack) {
                     TooltipIconButton(
@@ -429,23 +447,25 @@ private fun CollapsingTitleTopBar(
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = backLabel,
                         onClick = onBack,
-                        showBelow = true
+                        showBelow = true,
                     )
                 }
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = titleSize,
-                        lineHeight = titleLineHeight
-                    ),
+                    style =
+                        MaterialTheme.typography.titleLarge.copy(
+                            fontSize = titleSize,
+                            lineHeight = titleLineHeight,
+                        ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(
-                            start = if (showBack) 0.dp else 12.dp,
-                            end = 8.dp
-                        )
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .padding(
+                                start = if (showBack) 0.dp else 12.dp,
+                                end = 8.dp,
+                            ),
                 )
                 actions()
             }

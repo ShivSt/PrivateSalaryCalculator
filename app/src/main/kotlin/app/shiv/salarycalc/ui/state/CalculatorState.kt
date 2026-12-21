@@ -35,7 +35,12 @@ class CalculatorState(
     fy: FinancialYear = FinancialYear.latest,
     regime: Regime = Regime.NEW,
     ageBand: AgeBand = AgeBand.BELOW_60,
-    proTax: String = TaxData.config(fy).salary.professionalTaxDefault.toLong().toString(),
+    proTax: String =
+        TaxData
+            .config(fy)
+            .salary.professionalTaxDefault
+            .toLong()
+            .toString(),
     d80c: String = "",
     d80d: String = "",
     dNps1b: String = "",
@@ -66,7 +71,7 @@ class CalculatorState(
     c80Life: String = "",
     c80Tuition: String = "",
     c80HomePrincipal: String = "",
-    c80Other: String = ""
+    c80Other: String = "",
 ) {
     // Shared across tabs
     var fy by mutableStateOf(fy)
@@ -149,63 +154,64 @@ class CalculatorState(
 
     companion object {
         /** Cold-start values for [financialYear], shared by construction and the resets. */
-        fun defaults(financialYear: FinancialYear = FinancialYear.latest): CalculatorState =
-            CalculatorState(fy = financialYear)
+        fun defaults(financialYear: FinancialYear = FinancialYear.latest): CalculatorState = CalculatorState(fy = financialYear)
 
         /**
          * Keyed saver: fields are stored by name, so adding one cannot shift the others.
          */
-        fun saver(): Saver<CalculatorState, Any> = Saver(
-            save = { s ->
-                mapOf(
-                    KEY_FY to s.fy.name,
-                    KEY_REGIME to s.regime.name,
-                    KEY_AGE_BAND to s.ageBand.name,
-                    KEY_PRO_TAX to s.proTax,
-                    KEY_80C to s.d80c,
-                    KEY_80D to s.d80d,
-                    KEY_NPS_1B to s.dNps1b,
-                    KEY_HOME to s.dHome,
-                    KEY_HRA to s.dHra,
-                    KEY_OTHER to s.dOther,
-                    KEY_PF_IN_80C to s.pfIn80c,
-                    KEY_CTC to s.ctc,
-                    KEY_BASIC_PERCENT to s.basicPercent,
-                    KEY_METRO to s.metro,
-                    KEY_PF_CAPPED to s.pfCapped,
-                    KEY_GRATUITY to s.gratuity,
-                    KEY_EMPLOYER_NPS to s.employerNps,
-                    KEY_INCOME to s.income,
-                    KEY_SALARIED to s.salaried,
-                    KEY_NPS_2 to s.dNps2,
-                    KEY_HRA_RENT to s.hraRent,
-                    KEY_HRA_BASIC to s.hraBasic,
-                    KEY_HRA_RECEIVED to s.hraReceived,
-                    KEY_HRA_METRO to s.hraMetro,
-                    KEY_C80_PPF to s.c80Ppf,
-                    KEY_C80_ELSS to s.c80Elss,
-                    KEY_C80_LIFE to s.c80Life,
-                    KEY_C80_TUITION to s.c80Tuition,
-                    KEY_C80_HOME to s.c80HomePrincipal,
-                    KEY_C80_OTHER to s.c80Other,
-                    KEY_TAX_BASIC to s.taxBasic
-                )
-            },
-            restore = { saved ->
-                when (saved) {
-                    is Map<*, *> -> fromMap(saved)
-                    else -> null
-                }
-            }
-        )
+        fun saver(): Saver<CalculatorState, Any> =
+            Saver(
+                save = { s ->
+                    mapOf(
+                        KEY_FY to s.fy.name,
+                        KEY_REGIME to s.regime.name,
+                        KEY_AGE_BAND to s.ageBand.name,
+                        KEY_PRO_TAX to s.proTax,
+                        KEY_80C to s.d80c,
+                        KEY_80D to s.d80d,
+                        KEY_NPS_1B to s.dNps1b,
+                        KEY_HOME to s.dHome,
+                        KEY_HRA to s.dHra,
+                        KEY_OTHER to s.dOther,
+                        KEY_PF_IN_80C to s.pfIn80c,
+                        KEY_CTC to s.ctc,
+                        KEY_BASIC_PERCENT to s.basicPercent,
+                        KEY_METRO to s.metro,
+                        KEY_PF_CAPPED to s.pfCapped,
+                        KEY_GRATUITY to s.gratuity,
+                        KEY_EMPLOYER_NPS to s.employerNps,
+                        KEY_INCOME to s.income,
+                        KEY_SALARIED to s.salaried,
+                        KEY_NPS_2 to s.dNps2,
+                        KEY_HRA_RENT to s.hraRent,
+                        KEY_HRA_BASIC to s.hraBasic,
+                        KEY_HRA_RECEIVED to s.hraReceived,
+                        KEY_HRA_METRO to s.hraMetro,
+                        KEY_C80_PPF to s.c80Ppf,
+                        KEY_C80_ELSS to s.c80Elss,
+                        KEY_C80_LIFE to s.c80Life,
+                        KEY_C80_TUITION to s.c80Tuition,
+                        KEY_C80_HOME to s.c80HomePrincipal,
+                        KEY_C80_OTHER to s.c80Other,
+                        KEY_TAX_BASIC to s.taxBasic,
+                    )
+                },
+                restore = { saved ->
+                    when (saved) {
+                        is Map<*, *> -> fromMap(saved)
+                        else -> null
+                    }
+                },
+            )
 
         private fun fromMap(saved: Map<*, *>): CalculatorState {
             val d = defaults()
             return CalculatorState(
                 fy = (saved[KEY_FY] as? String)?.let { FinancialYear.valueOf(it) } ?: d.fy,
                 regime = (saved[KEY_REGIME] as? String)?.let { Regime.valueOf(it) } ?: d.regime,
-                ageBand = (saved[KEY_AGE_BAND] as? String)?.let { AgeBand.valueOf(it) }
-                    ?: d.ageBand,
+                ageBand =
+                    (saved[KEY_AGE_BAND] as? String)?.let { AgeBand.valueOf(it) }
+                        ?: d.ageBand,
                 proTax = saved[KEY_PRO_TAX] as? String ?: d.proTax,
                 d80c = saved[KEY_80C] as? String ?: d.d80c,
                 d80d = saved[KEY_80D] as? String ?: d.d80d,
@@ -233,7 +239,7 @@ class CalculatorState(
                 c80Tuition = saved[KEY_C80_TUITION] as? String ?: d.c80Tuition,
                 c80HomePrincipal = saved[KEY_C80_HOME] as? String ?: d.c80HomePrincipal,
                 c80Other = saved[KEY_C80_OTHER] as? String ?: d.c80Other,
-                taxBasic = saved[KEY_TAX_BASIC] as? String ?: d.taxBasic
+                taxBasic = saved[KEY_TAX_BASIC] as? String ?: d.taxBasic,
             )
         }
 
@@ -272,5 +278,4 @@ class CalculatorState(
 }
 
 @Composable
-fun rememberCalculatorState(): CalculatorState =
-    rememberSaveable(saver = CalculatorState.saver()) { CalculatorState() }
+fun rememberCalculatorState(): CalculatorState = rememberSaveable(saver = CalculatorState.saver()) { CalculatorState() }

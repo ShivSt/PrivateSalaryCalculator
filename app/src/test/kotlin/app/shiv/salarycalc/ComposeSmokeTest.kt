@@ -2,7 +2,6 @@ package app.shiv.salarycalc
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -19,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextRange
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.formatAmountInput
 import app.shiv.salarycalc.ui.theme.ThemeMode
@@ -45,47 +45,56 @@ import org.robolectric.annotation.GraphicsMode
 // on API 35 until the upgrade tracked in #154. The app itself targets 37.
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
 class ComposeSmokeTest {
-
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     private fun enterCtc(amount: String) {
-        composeRule.onNode(hasSetTextAction() and hasText("Annual CTC (Cost to Company)"))
+        composeRule
+            .onNode(hasSetTextAction() and hasText("Annual CTC (Cost to Company)"))
             .performScrollTo()
             .performTextInput(amount)
         composeRule.waitForIdle()
     }
 
     private fun textContaining(fragment: String): String {
-        val nodes = composeRule.onAllNodesWithText(fragment, substring = true)
-            .fetchSemanticsNodes()
+        val nodes =
+            composeRule
+                .onAllNodesWithText(fragment, substring = true)
+                .fetchSemanticsNodes()
         assertEquals("expected one node containing '$fragment'", 1, nodes.size)
-        return nodes.single().config.getOrNull(SemanticsProperties.Text)
+        return nodes
+            .single()
+            .config
+            .getOrNull(SemanticsProperties.Text)
             .orEmpty()
             .joinToString(" ") { it.text }
     }
 
     @Test
     fun enteringCtc_showsTakeHomeResult() {
-        composeRule.onNodeWithText("Enter your annual CTC to see the full breakdown.")
+        composeRule
+            .onNodeWithText("Enter your annual CTC to see the full breakdown.")
             .assertExists()
 
         enterCtc("1200000")
 
-        composeRule.onNodeWithText("MONTHLY TAKE-HOME")
+        composeRule
+            .onNodeWithText("MONTHLY TAKE-HOME")
             .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithText("ANNUAL IN-HAND").assertExists()
-        composeRule.onNodeWithText("Enter your annual CTC to see the full breakdown.")
+        composeRule
+            .onNodeWithText("Enter your annual CTC to see the full breakdown.")
             .assertDoesNotExist()
     }
 
     @Test
     fun typingAmountDigitsOneByOne_keepsCaretAtEndAndShowsGrouping() {
         val raw = "1234567"
-        val field = composeRule.onNode(
-            hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
-        )
+        val field =
+            composeRule.onNode(
+                hasSetTextAction() and hasText("Annual CTC (Cost to Company)"),
+            )
         for ((index, digit) in raw.withIndex()) {
             field.performTextInput(digit.toString())
             composeRule.waitForIdle()
@@ -93,32 +102,33 @@ class ComposeSmokeTest {
             val config = field.fetchSemanticsNode().config
             assertEquals(
                 formatAmountInput(prefix),
-                config.getOrNull(SemanticsProperties.EditableText)?.text
+                config.getOrNull(SemanticsProperties.EditableText)?.text,
             )
             assertEquals(
                 "caret should stay at the end after ${prefix.length} digits",
                 TextRange(prefix.length),
-                config.getOrNull(SemanticsProperties.TextSelectionRange)
+                config.getOrNull(SemanticsProperties.TextSelectionRange),
             )
         }
     }
 
     @Test
     fun pastingGroupedAmount_sanitizesAndKeepsCaretAtEnd() {
-        val field = composeRule.onNode(
-            hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
-        )
+        val field =
+            composeRule.onNode(
+                hasSetTextAction() and hasText("Annual CTC (Cost to Company)"),
+            )
         field.performTextInput("12,34,567")
         composeRule.waitForIdle()
         val config = field.fetchSemanticsNode().config
         assertEquals(
             "12,34,567",
-            config.getOrNull(SemanticsProperties.EditableText)?.text
+            config.getOrNull(SemanticsProperties.EditableText)?.text,
         )
         assertEquals(
             "pasted commas should be dropped from the raw value before the caret",
             TextRange(7),
-            config.getOrNull(SemanticsProperties.TextSelectionRange)
+            config.getOrNull(SemanticsProperties.TextSelectionRange),
         )
     }
 
@@ -130,11 +140,13 @@ class ComposeSmokeTest {
         val newRegimeNote = textContaining("Income tax under the")
         assertTrue(newRegimeNote.contains("New Regime"))
 
-        composeRule.onNodeWithText("Old Regime")
+        composeRule
+            .onNodeWithText("Old Regime")
             .performScrollTo()
             .performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodes(hasText("Old Regime") and isSelected())
+            composeRule
+                .onAllNodes(hasText("Old Regime") and isSelected())
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
@@ -144,7 +156,7 @@ class ComposeSmokeTest {
         assertNotEquals(
             "switching regime should recompute the tax result",
             newRegimeNote,
-            oldRegimeNote
+            oldRegimeNote,
         )
         composeRule.onNodeWithText("Old Regime (selected)").assertExists()
         composeRule.onNodeWithText("New Regime (comparison)").assertExists()
@@ -156,14 +168,16 @@ class ComposeSmokeTest {
         composeRule.onNodeWithContentDescription("Open settings").performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("Appearance")
+        composeRule
+            .onNodeWithText("Appearance")
             .performScrollTo()
             .performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Dark").fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithText("Dark")
+        composeRule
+            .onNodeWithText("Dark")
             .performScrollTo()
             .performClick()
         composeRule.waitForIdle()
@@ -171,7 +185,7 @@ class ComposeSmokeTest {
         composeRule.onNodeWithText("Dark").assertIsSelected()
         assertEquals(
             ThemeMode.DARK,
-            SettingsStore(composeRule.activity).themeMode
+            SettingsStore(composeRule.activity).themeMode,
         )
     }
 
@@ -181,9 +195,10 @@ class ComposeSmokeTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Copy").assertDoesNotExist()
 
-        val ctcFields = composeRule.onAllNodes(
-            hasSetTextAction() and hasText("Annual CTC (Cost to Company)")
-        )
+        val ctcFields =
+            composeRule.onAllNodes(
+                hasSetTextAction() and hasText("Annual CTC (Cost to Company)"),
+            )
         composeRule.waitUntil(timeoutMillis = 5_000) {
             ctcFields.fetchSemanticsNodes().size == 2
         }
@@ -196,9 +211,10 @@ class ComposeSmokeTest {
         composeRule.onNodeWithText("Share comparison").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Copy").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Share").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText(
-            composeRule.activity.getString(R.string.summary_privacy_note)
-        ).assertExists()
+        composeRule
+            .onNodeWithText(
+                composeRule.activity.getString(R.string.summary_privacy_note),
+            ).assertExists()
     }
 
     @Test
@@ -208,16 +224,19 @@ class ComposeSmokeTest {
 
         composeRule.onNodeWithContentDescription("Open settings").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Appearance")
+        composeRule
+            .onNodeWithText("Appearance")
             .performScrollTo()
             .performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("haptic_feedback_switch")
+            composeRule
+                .onAllNodesWithTag("haptic_feedback_switch")
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("haptic_feedback_switch")
+        composeRule
+            .onNodeWithTag("haptic_feedback_switch")
             .performScrollTo()
             .assertIsOn()
 

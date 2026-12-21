@@ -30,7 +30,10 @@ import kotlin.math.roundToLong
 
 /** Itemised 80C tracker for the Income Tax tab (moved out of TaxScreen, #132). */
 @Composable
-fun Section80CTrackerSection(state: CalculatorState, employeePf: Double) {
+fun Section80CTrackerSection(
+    state: CalculatorState,
+    employeePf: Double,
+) {
     val cap80C = InputLimits.section80CCap(state.fy)
     val ppf = state.c80Ppf.toAmount()
     val elss = state.c80Elss.toAmount()
@@ -38,43 +41,54 @@ fun Section80CTrackerSection(state: CalculatorState, employeePf: Double) {
     val tuition = state.c80Tuition.toAmount()
     val homePrincipal = state.c80HomePrincipal.toAmount()
     val other = state.c80Other.toAmount()
-    val summary = remember(
-        employeePf, state.pfIn80c, ppf, elss, life, tuition, homePrincipal, other, cap80C
-    ) {
-        Section80CTracker.summarize(
-            employeePf = employeePf,
-            includeEmployeePf = state.pfIn80c,
-            ppf = ppf,
-            elss = elss,
-            lifeInsurance = life,
-            tuitionFees = tuition,
-            homeLoanPrincipal = homePrincipal,
-            other = other,
-            cap = cap80C
-        )
-    }
+    val summary =
+        remember(
+            employeePf,
+            state.pfIn80c,
+            ppf,
+            elss,
+            life,
+            tuition,
+            homePrincipal,
+            other,
+            cap80C,
+        ) {
+            Section80CTracker.summarize(
+                employeePf = employeePf,
+                includeEmployeePf = state.pfIn80c,
+                ppf = ppf,
+                elss = elss,
+                lifeInsurance = life,
+                tuitionFees = tuition,
+                homeLoanPrincipal = homePrincipal,
+                other = other,
+                cap = cap80C,
+            )
+        }
     val capPercent = if (summary.cap > 0) summary.eligible / summary.cap * 100.0 else 0.0
-    val hapticUseTotal = rememberHapticClick {
-        val value = if (state.pfIn80c) summary.nonEmployeePfTotal else summary.total
-        val capped = minOf(value, CalculatorProjections.section80CInputCap(state))
-        state.d80c = capped.roundToLong().toString()
-    }
+    val hapticUseTotal =
+        rememberHapticClick {
+            val value = if (state.pfIn80c) summary.nonEmployeePfTotal else summary.total
+            val capped = minOf(value, CalculatorProjections.section80CInputCap(state))
+            state.d80c = capped.roundToLong().toString()
+        }
     ExpandableSectionCard(
         title = stringResource(R.string.tracker_title),
-        subtitle = if (summary.total > 0) {
-            stringResource(
-                R.string.tracker_subtitle_progress,
-                formatInr(summary.total),
-                formatInr(summary.cap)
-            )
-        } else {
-            stringResource(R.string.tracker_subtitle_empty)
-        }
+        subtitle =
+            if (summary.total > 0) {
+                stringResource(
+                    R.string.tracker_subtitle_progress,
+                    formatInr(summary.total),
+                    formatInr(summary.cap),
+                )
+            } else {
+                stringResource(R.string.tracker_subtitle_empty)
+            },
     ) {
         Text(
             stringResource(R.string.tracker_intro, formatInr(summary.cap)),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
         ResultRow(
@@ -84,37 +98,37 @@ fun Section80CTrackerSection(state: CalculatorState, employeePf: Double) {
             } else {
                 stringResource(
                     R.string.tracker_employee_pf_excluded,
-                    formatInr(employeePf)
+                    formatInr(employeePf),
                 )
-            }
+            },
         )
         Spacer(Modifier.height(8.dp))
         AmountField(
             stringResource(R.string.label_ppf_annual),
             state.c80Ppf,
             { state.c80Ppf = it },
-            maxValue = cap80C
+            maxValue = cap80C,
         )
         Spacer(Modifier.height(8.dp))
         AmountField(
             stringResource(R.string.label_elss_annual),
             state.c80Elss,
             { state.c80Elss = it },
-            maxValue = cap80C
+            maxValue = cap80C,
         )
         Spacer(Modifier.height(8.dp))
         AmountField(
             stringResource(R.string.label_life_insurance_annual),
             state.c80Life,
             { state.c80Life = it },
-            maxValue = cap80C
+            maxValue = cap80C,
         )
         Spacer(Modifier.height(8.dp))
         AmountField(
             stringResource(R.string.label_tuition_fees_annual),
             state.c80Tuition,
             { state.c80Tuition = it },
-            maxValue = cap80C
+            maxValue = cap80C,
         )
         Spacer(Modifier.height(8.dp))
         AmountField(
@@ -122,53 +136,60 @@ fun Section80CTrackerSection(state: CalculatorState, employeePf: Double) {
             state.c80HomePrincipal,
             { state.c80HomePrincipal = it },
             supporting = stringResource(R.string.supporting_home_loan_principal),
-            maxValue = cap80C
+            maxValue = cap80C,
         )
         Spacer(Modifier.height(8.dp))
         AmountField(
             stringResource(R.string.label_other_80c),
             state.c80Other,
             { state.c80Other = it },
-            maxValue = cap80C
+            maxValue = cap80C,
         )
         Spacer(Modifier.height(4.dp))
         HorizontalDivider(
             Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant
+            color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
             stringResource(R.string.tracker_total_row),
             formatInr(summary.total),
-            emphasize = true
+            emphasize = true,
         )
         ResultRow(
             stringResource(
-                if (summary.withinCap) R.string.tracker_remaining_room
-                else R.string.tracker_over_cap
+                if (summary.withinCap) {
+                    R.string.tracker_remaining_room
+                } else {
+                    R.string.tracker_over_cap
+                },
             ),
             formatInr(if (summary.withinCap) summary.remaining else summary.overCap),
-            valueColor = if (summary.withinCap) LocalSalaryCalcColors.current.positive
-            else MaterialTheme.colorScheme.error
+            valueColor =
+                if (summary.withinCap) {
+                    LocalSalaryCalcColors.current.positive
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
         )
         ResultRow(
             stringResource(R.string.tracker_eligible_capped),
-            formatInr(summary.eligible)
+            formatInr(summary.eligible),
         )
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(
                 R.string.tracker_percent_used,
                 formatDecimal(capPercent, 0),
-                formatInr(summary.cap)
+                formatInr(summary.cap),
             ),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
         Button(
             onClick = hapticUseTotal,
             modifier = Modifier.fillMaxWidth(),
-            enabled = summary.total > 0
+            enabled = summary.total > 0,
         ) {
             Text(stringResource(R.string.button_use_total_as_80c))
         }
@@ -180,7 +201,7 @@ fun Section80CTrackerSection(state: CalculatorState, employeePf: Double) {
                 stringResource(R.string.tracker_use_total_note_plain, formatInr(cap80C))
             },
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

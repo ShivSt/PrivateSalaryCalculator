@@ -10,12 +10,16 @@ import app.shiv.salarycalc.model.SalaryResult
 import app.shiv.salarycalc.model.TaxResult
 
 /** Localised salary summary for the Copy / Share actions. */
-fun buildSalarySummary(context: Context, inputs: SalaryInputs, result: SalaryResult): String {
-    return listOf(
+fun buildSalarySummary(
+    context: Context,
+    inputs: SalaryInputs,
+    result: SalaryResult,
+): String =
+    listOf(
         context.getString(
             R.string.summary_salary_title,
             result.tax.financialYear.label,
-            context.getString(inputs.regime.labelRes())
+            context.getString(inputs.regime.labelRes()),
         ),
         "",
         context.getString(R.string.summary_annual_ctc, formatInr(result.annualCtc)),
@@ -23,40 +27,43 @@ fun buildSalarySummary(context: Context, inputs: SalaryInputs, result: SalaryRes
         context.getString(R.string.summary_employee_pf, formatInr(result.employeePf)),
         context.getString(
             R.string.summary_professional_tax,
-            formatInr(result.professionalTax)
+            formatInr(result.professionalTax),
         ),
         context.getString(R.string.summary_income_tax_tds, formatInr(result.incomeTax)),
         context.getString(R.string.summary_annual_in_hand, formatInr(result.annualInHand)),
         context.getString(R.string.summary_monthly_in_hand, formatInr(result.monthlyInHand)),
         context.getString(
             R.string.summary_effective_tax_rate_gross,
-            formatDecimal(result.tax.effectiveRate)
+            formatDecimal(result.tax.effectiveRate),
         ),
         "",
-        context.getString(R.string.summary_disclaimer)
+        context.getString(R.string.summary_disclaimer),
     ).joinToString("\n")
-}
 
 /** Localised income-tax summary for the Copy / Share actions. */
-fun buildTaxSummary(context: Context, result: TaxResult): String {
-    val lines = mutableListOf(
-        context.getString(
-            R.string.summary_tax_title,
-            result.financialYear.label,
-            context.getString(result.regime.labelRes())
-        ),
-        "",
-        context.getString(R.string.summary_gross_income, formatInr(result.grossIncome)),
-        context.getString(
-            R.string.summary_total_deductions,
-            formatInr(result.totalDeductions)
-        ),
-        context.getString(R.string.summary_taxable_income, formatInr(result.taxableIncome)),
-        context.getString(
-            R.string.summary_tax_before_rebate,
-            formatInr(result.taxBeforeRebate)
+fun buildTaxSummary(
+    context: Context,
+    result: TaxResult,
+): String {
+    val lines =
+        mutableListOf(
+            context.getString(
+                R.string.summary_tax_title,
+                result.financialYear.label,
+                context.getString(result.regime.labelRes()),
+            ),
+            "",
+            context.getString(R.string.summary_gross_income, formatInr(result.grossIncome)),
+            context.getString(
+                R.string.summary_total_deductions,
+                formatInr(result.totalDeductions),
+            ),
+            context.getString(R.string.summary_taxable_income, formatInr(result.taxableIncome)),
+            context.getString(
+                R.string.summary_tax_before_rebate,
+                formatInr(result.taxBeforeRebate),
+            ),
         )
-    )
     if (result.rebate87A > 0) {
         lines.add(context.getString(R.string.summary_rebate_87a, formatInr(result.rebate87A)))
     }
@@ -69,8 +76,8 @@ fun buildTaxSummary(context: Context, result: TaxResult): String {
     lines.add(
         context.getString(
             R.string.summary_effective_rate_gross,
-            formatDecimal(result.effectiveRate, 2)
-        )
+            formatDecimal(result.effectiveRate, 2),
+        ),
     )
     lines.add("")
     lines.add(context.getString(R.string.summary_disclaimer))
@@ -78,15 +85,23 @@ fun buildTaxSummary(context: Context, result: TaxResult): String {
 }
 
 /** Localised comparison summary for the Copy / Share actions on the Compare tab. */
-fun buildCompareSummary(context: Context, comparison: OfferComparison): String {
-    val lines = mutableListOf(
-        context.getString(
-            R.string.summary_compare_title,
-            comparison.offerA.result.tax.financialYear.label
-        ),
-        ""
-    )
-    fun addOffer(label: String, offer: OfferResult) {
+fun buildCompareSummary(
+    context: Context,
+    comparison: OfferComparison,
+): String {
+    val lines =
+        mutableListOf(
+            context.getString(
+                R.string.summary_compare_title,
+                comparison.offerA.result.tax.financialYear.label,
+            ),
+            "",
+        )
+
+    fun addOffer(
+        label: String,
+        offer: OfferResult,
+    ) {
         val profile = offer.profile
         val result = offer.result
         lines.add(label)
@@ -94,30 +109,33 @@ fun buildCompareSummary(context: Context, comparison: OfferComparison): String {
         lines.add(
             context.getString(
                 R.string.summary_compare_basic_percent,
-                formatBasicPercent(profile.basicPercentOfCtc)
-            )
+                formatBasicPercent(profile.basicPercentOfCtc),
+            ),
         )
         lines.add(
             context.getString(
                 R.string.summary_compare_regime,
-                context.getString(profile.regime.labelRes())
-            )
+                context.getString(profile.regime.labelRes()),
+            ),
         )
         lines.add(
             context.getString(
                 R.string.summary_compare_city,
                 context.getString(
-                    if (profile.metro) R.string.summary_compare_metro
-                    else R.string.summary_compare_non_metro
-                )
-            )
+                    if (profile.metro) {
+                        R.string.summary_compare_metro
+                    } else {
+                        R.string.summary_compare_non_metro
+                    },
+                ),
+            ),
         )
         if (profile.employerNps80CCD2 > 0.0) {
             lines.add(
                 context.getString(
                     R.string.summary_compare_employer_nps,
-                    formatInr(profile.employerNps80CCD2)
-                )
+                    formatInr(profile.employerNps80CCD2),
+                ),
             )
         }
         if (profile.regime == Regime.OLD) {
@@ -126,59 +144,59 @@ fun buildCompareSummary(context: Context, comparison: OfferComparison): String {
                 lines.add(
                     context.getString(
                         R.string.summary_compare_section_80c,
-                        formatInr(d.section80C)
-                    )
+                        formatInr(d.section80C),
+                    ),
                 )
             }
             if (d.section80D > 0.0) {
                 lines.add(
                     context.getString(
                         R.string.summary_compare_section_80d,
-                        formatInr(d.section80D)
-                    )
+                        formatInr(d.section80D),
+                    ),
                 )
             }
             if (d.nps80CCD1B > 0.0) {
                 lines.add(
                     context.getString(
                         R.string.summary_compare_nps_80ccd1b,
-                        formatInr(d.nps80CCD1B)
-                    )
+                        formatInr(d.nps80CCD1B),
+                    ),
                 )
             }
             if (d.homeLoanInterest > 0.0) {
                 lines.add(
                     context.getString(
                         R.string.summary_compare_home_loan,
-                        formatInr(d.homeLoanInterest)
-                    )
+                        formatInr(d.homeLoanInterest),
+                    ),
                 )
             }
             if (d.hraExemption > 0.0) {
                 lines.add(
                     context.getString(
                         R.string.summary_compare_hra,
-                        formatInr(d.hraExemption)
-                    )
+                        formatInr(d.hraExemption),
+                    ),
                 )
             }
             if (d.otherDeductions > 0.0) {
                 lines.add(
                     context.getString(
                         R.string.summary_compare_other_deductions,
-                        formatInr(d.otherDeductions)
-                    )
+                        formatInr(d.otherDeductions),
+                    ),
                 )
             }
         }
         lines.add(
-            context.getString(R.string.summary_monthly_in_hand, formatInr(result.monthlyInHand))
+            context.getString(R.string.summary_monthly_in_hand, formatInr(result.monthlyInHand)),
         )
         lines.add(
-            context.getString(R.string.summary_annual_in_hand, formatInr(result.annualInHand))
+            context.getString(R.string.summary_annual_in_hand, formatInr(result.annualInHand)),
         )
         lines.add(
-            context.getString(R.string.summary_compare_income_tax, formatInr(result.incomeTax))
+            context.getString(R.string.summary_compare_income_tax, formatInr(result.incomeTax)),
         )
         lines.add("")
     }
@@ -191,44 +209,58 @@ fun buildCompareSummary(context: Context, comparison: OfferComparison): String {
     val taxDiffLabel = context.getString(R.string.compare_row_tax_diff)
     lines.add(
         monthlyDiffLabel + ": " +
-            formatSignedInr(context, comparison.monthlyInHandDifference)
+            formatSignedInr(context, comparison.monthlyInHandDifference),
     )
     lines.add(
         annualDiffLabel + ": " +
-            formatSignedInr(context, comparison.annualInHandDifference)
+            formatSignedInr(context, comparison.annualInHandDifference),
     )
     lines.add(
         taxDiffLabel + ": " +
-            formatSignedInr(context, comparison.annualTaxDifference)
+            formatSignedInr(context, comparison.annualTaxDifference),
     )
     lines.add("")
     lines.add(context.getString(R.string.summary_disclaimer))
     return lines.joinToString("\n")
 }
 
-private fun formatBasicPercent(fractionOfCtc: Double): String =
-    formatDecimal(fractionOfCtc * 100.0, 1).trimEnd('0').trimEnd('.')
+private fun formatBasicPercent(fractionOfCtc: Double): String = formatDecimal(fractionOfCtc * 100.0, 1).trimEnd('0').trimEnd('.')
 
-private fun formatSignedInr(context: Context, value: Double): String = when {
-    value > 0 -> context.getString(R.string.value_positive, formatInr(value))
-    value < 0 -> context.getString(R.string.value_negative, formatInr(-value))
-    else -> formatInr(0.0)
-}
+private fun formatSignedInr(
+    context: Context,
+    value: Double,
+): String =
+    when {
+        value > 0 -> context.getString(R.string.value_positive, formatInr(value))
+        value < 0 -> context.getString(R.string.value_negative, formatInr(-value))
+        else -> formatInr(0.0)
+    }
 
-private fun compareVerdictLocalized(context: Context, comparison: OfferComparison): String {
+private fun compareVerdictLocalized(
+    context: Context,
+    comparison: OfferComparison,
+): String {
     val diffAnnual = comparison.annualInHandDifference
     val diffMonthly = comparison.monthlyInHandDifference
     return when {
-        diffAnnual > 0 -> context.getString(
-            R.string.compare_verdict_b_more,
-            formatInr(diffAnnual),
-            formatInr(diffMonthly)
-        )
-        diffAnnual < 0 -> context.getString(
-            R.string.compare_verdict_a_more,
-            formatInr(-diffAnnual),
-            formatInr(-diffMonthly)
-        )
-        else -> context.getString(R.string.compare_verdict_same)
+        diffAnnual > 0 -> {
+            context.getString(
+                R.string.compare_verdict_b_more,
+                formatInr(diffAnnual),
+                formatInr(diffMonthly),
+            )
+        }
+
+        diffAnnual < 0 -> {
+            context.getString(
+                R.string.compare_verdict_a_more,
+                formatInr(-diffAnnual),
+                formatInr(-diffMonthly),
+            )
+        }
+
+        else -> {
+            context.getString(R.string.compare_verdict_same)
+        }
     }
 }

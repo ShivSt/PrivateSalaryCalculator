@@ -15,18 +15,18 @@ import app.shiv.salarycalc.model.AppDefaults
 fun BasicPercentSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         Text(
             stringResource(R.string.salary_basic_percent, value.toInt()),
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
         )
         Slider(
             value = value,
             onValueChange = onValueChange,
             valueRange = AppDefaults.BASIC_PERCENT_MIN..AppDefaults.BASIC_PERCENT_MAX,
-            steps = AppDefaults.BASIC_PERCENT_STEPS
+            steps = AppDefaults.BASIC_PERCENT_STEPS,
         )
     }
 }
