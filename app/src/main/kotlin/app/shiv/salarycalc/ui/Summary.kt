@@ -9,28 +9,6 @@ import app.shiv.salarycalc.model.SalaryInputs
 import app.shiv.salarycalc.model.SalaryResult
 import app.shiv.salarycalc.model.TaxResult
 
-/**
- * Plain-text summary of a salary estimate, for the user-initiated copy/share actions.
- * The UI uses the [Context] overload so every label comes from `strings.xml`; this pure
- * overload keeps the original English output available to JVM unit tests.
- */
-fun buildSalarySummary(inputs: SalaryInputs, result: SalaryResult): String {
-    return listOf(
-        "Salary estimate — FY ${result.tax.financialYear.label} (${inputs.regime.label})",
-        "",
-        "Annual CTC: ${formatInr(result.annualCtc)}",
-        "Gross salary: ${formatInr(result.grossSalary)}",
-        "Employee PF: ${formatInr(result.employeePf)}",
-        "Professional tax: ${formatInr(result.professionalTax)}",
-        "Income tax (TDS): ${formatInr(result.incomeTax)}",
-        "Annual in-hand: ${formatInr(result.annualInHand)}",
-        "Monthly in-hand: ${formatInr(result.monthlyInHand)}",
-        "Effective tax rate on gross: ${formatDecimal(result.tax.effectiveRate)}%",
-        "",
-        "Estimate only — not tax advice."
-    ).joinToString("\n")
-}
-
 /** Localised salary summary for the Copy / Share actions. */
 fun buildSalarySummary(context: Context, inputs: SalaryInputs, result: SalaryResult): String {
     return listOf(
@@ -57,31 +35,6 @@ fun buildSalarySummary(context: Context, inputs: SalaryInputs, result: SalaryRes
         "",
         context.getString(R.string.summary_disclaimer)
     ).joinToString("\n")
-}
-
-/**
- * Plain-text summary of an income-tax estimate, for the user-initiated copy/share actions.
- * The UI uses the [Context] overload so every label comes from `strings.xml`; this pure
- * overload keeps the original English output available to JVM unit tests.
- */
-fun buildTaxSummary(result: TaxResult): String {
-    val lines = mutableListOf(
-        "Income tax estimate — FY ${result.financialYear.label} (${result.regime.label})",
-        "",
-        "Gross income: ${formatInr(result.grossIncome)}",
-        "Total deductions: ${formatInr(result.totalDeductions)}",
-        "Taxable income: ${formatInr(result.taxableIncome)}",
-        "Tax before rebate: ${formatInr(result.taxBeforeRebate)}"
-    )
-    if (result.rebate87A > 0) lines.add("Rebate u/s 87A: ${formatInr(result.rebate87A)}")
-    if (result.surcharge > 0) lines.add("Surcharge: ${formatInr(result.surcharge)}")
-    lines.add("Health & education cess: ${formatInr(result.cess)}")
-    lines.add("Total tax (annual): ${formatInr(result.totalTax)}")
-    lines.add("Per month: ${formatInr(result.monthlyTax)}")
-    lines.add("Effective rate on gross: ${formatDecimal(result.effectiveRate, 2)}%")
-    lines.add("")
-    lines.add("Estimate only — not tax advice.")
-    return lines.joinToString("\n")
 }
 
 /** Localised income-tax summary for the Copy / Share actions. */
@@ -121,66 +74,6 @@ fun buildTaxSummary(context: Context, result: TaxResult): String {
     )
     lines.add("")
     lines.add(context.getString(R.string.summary_disclaimer))
-    return lines.joinToString("\n")
-}
-
-/**
- * Plain-text summary of a two-offer comparison, for the user-initiated copy/share actions.
- * The UI uses the [Context] overload so every label comes from `strings.xml`; this pure
- * overload keeps the original English output available to JVM unit tests.
- */
-fun buildCompareSummary(comparison: OfferComparison): String {
-    val lines = mutableListOf(
-        "Offer comparison — FY ${comparison.offerA.result.tax.financialYear.label}",
-        ""
-    )
-    fun addOffer(label: String, offer: OfferResult) {
-        val profile = offer.profile
-        val result = offer.result
-        lines.add(label)
-        lines.add("Annual CTC: ${formatInr(profile.annualCtc)}")
-        lines.add("Basic salary: ${formatBasicPercent(profile.basicPercentOfCtc)}% of CTC")
-        lines.add("Tax regime: ${profile.regime.label}")
-        lines.add("City: ${if (profile.metro) "Metro" else "Non-metro"}")
-        if (profile.employerNps80CCD2 > 0.0) {
-            lines.add("Employer NPS 80CCD(2): ${formatInr(profile.employerNps80CCD2)}")
-        }
-        if (profile.regime == Regime.OLD) {
-            val d = profile.deductions
-            if (d.section80C > 0.0) lines.add("Section 80C: ${formatInr(d.section80C)}")
-            if (d.section80D > 0.0) lines.add("Section 80D: ${formatInr(d.section80D)}")
-            if (d.nps80CCD1B > 0.0) lines.add("NPS 80CCD(1B): ${formatInr(d.nps80CCD1B)}")
-            if (d.homeLoanInterest > 0.0) {
-                lines.add("Home loan interest: ${formatInr(d.homeLoanInterest)}")
-            }
-            if (d.hraExemption > 0.0) lines.add("HRA exemption: ${formatInr(d.hraExemption)}")
-            if (d.otherDeductions > 0.0) {
-                lines.add("Other deductions: ${formatInr(d.otherDeductions)}")
-            }
-        }
-        lines.add("Monthly in-hand: ${formatInr(result.monthlyInHand)}")
-        lines.add("Annual in-hand: ${formatInr(result.annualInHand)}")
-        lines.add("Income tax (annual): ${formatInr(result.incomeTax)}")
-        lines.add("")
-    }
-    addOffer("Offer A", comparison.offerA)
-    addOffer("Offer B", comparison.offerB)
-    lines.add(compareVerdictPlain(comparison))
-    lines.add("")
-    lines.add(
-        "Monthly in-hand difference (B - A): " +
-            formatSignedInr(comparison.monthlyInHandDifference)
-    )
-    lines.add(
-        "Annual in-hand difference (B - A): " +
-            formatSignedInr(comparison.annualInHandDifference)
-    )
-    lines.add(
-        "Annual tax difference (B - A): " +
-            formatSignedInr(comparison.annualTaxDifference)
-    )
-    lines.add("")
-    lines.add("Estimate only — not tax advice.")
     return lines.joinToString("\n")
 }
 
@@ -316,28 +209,10 @@ fun buildCompareSummary(context: Context, comparison: OfferComparison): String {
 private fun formatBasicPercent(fractionOfCtc: Double): String =
     formatDecimal(fractionOfCtc * 100.0, 1).trimEnd('0').trimEnd('.')
 
-private fun formatSignedInr(value: Double): String = when {
-    value > 0 -> "+ ${formatInr(value)}"
-    value < 0 -> "- ${formatInr(-value)}"
-    else -> formatInr(0.0)
-}
-
 private fun formatSignedInr(context: Context, value: Double): String = when {
     value > 0 -> context.getString(R.string.value_positive, formatInr(value))
     value < 0 -> context.getString(R.string.value_negative, formatInr(-value))
     else -> formatInr(0.0)
-}
-
-private fun compareVerdictPlain(comparison: OfferComparison): String {
-    val diffAnnual = comparison.annualInHandDifference
-    val diffMonthly = comparison.monthlyInHandDifference
-    return when {
-        diffAnnual > 0 -> "Offer B leaves ${formatInr(diffAnnual)} more per year " +
-            "(${formatInr(diffMonthly)}/month) in hand than Offer A."
-        diffAnnual < 0 -> "Offer A leaves ${formatInr(-diffAnnual)} more per year " +
-            "(${formatInr(-diffMonthly)}/month) in hand than Offer B."
-        else -> "Both offers give the same estimated take-home."
-    }
 }
 
 private fun compareVerdictLocalized(context: Context, comparison: OfferComparison): String {
