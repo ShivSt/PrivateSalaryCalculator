@@ -155,6 +155,12 @@ class ProjectConventionsTest(unittest.TestCase):
             'SaveableStateProvider("settings")',
         ):
             self.assertIn(fragment, main)
+        # The whole Settings page (top bar included) slides, and the tab bar is
+        # underneath it rather than part of the Settings layout (#121).
+        overlay = main[main.index("AnimatedVisibility(") :]
+        for fragment in ("Scaffold(", "R.string.settings_title", "settingsTopBarBehavior"):
+            self.assertIn(fragment, overlay)
+        self.assertLess(main.index("NavigationBar"), main.index("AnimatedVisibility("))
 
     def test_settings_screen_reads_version_from_build_config(self):
         gradle = read("app/build.gradle.kts")
