@@ -161,26 +161,4 @@ class CalculatorStateTest {
         assertEquals(state.taxBasic, restored.taxBasic)
     }
 
-    @Test
-    fun saver_restoresTheLegacyPositionalList() {
-        // The order written by the old listSaver.
-        val legacy = listOf(
-            FinancialYear.FY_2025_26.name, Regime.OLD.name, AgeBand.SENIOR_60_80.name, "5000",
-            "150000", "25000", "50000", "200000", "120000", "10000", false,
-            "2000000", 40f, false, true, true, "50000",
-            "1800000", false, "40000",
-            "240000", "600000", "300000", false,
-            "50000", "20000", "15000", "10000", "25000", "5000",
-            "1000000"
-        )
-        val restored = requireNotNull(CalculatorState.saver().restore(legacy))
-
-        assertEquals(FinancialYear.FY_2025_26, restored.fy)
-        assertEquals(Regime.OLD, restored.regime)
-        assertEquals("5000", restored.proTax)
-        assertEquals("2000000", restored.ctc)
-        assertEquals("1000000", restored.taxBasic)
-        assertEquals("5000", restored.c80Other)
-        assertEquals(false, restored.hraMetro)
-    }
 }

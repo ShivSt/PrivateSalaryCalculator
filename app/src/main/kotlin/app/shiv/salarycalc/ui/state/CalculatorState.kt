@@ -154,7 +154,6 @@ class CalculatorState(
 
         /**
          * Keyed saver: fields are stored by name, so adding one cannot shift the others.
-         * The restore path still accepts the positional list written by older versions.
          */
         fun saver(): Saver<CalculatorState, Any> = Saver(
             save = { s ->
@@ -195,7 +194,6 @@ class CalculatorState(
             restore = { saved ->
                 when (saved) {
                     is Map<*, *> -> fromMap(saved)
-                    is List<*> -> fromLegacyList(saved)
                     else -> null
                 }
             }
@@ -236,44 +234,6 @@ class CalculatorState(
                 c80HomePrincipal = saved[KEY_C80_HOME] as? String ?: d.c80HomePrincipal,
                 c80Other = saved[KEY_C80_OTHER] as? String ?: d.c80Other,
                 taxBasic = saved[KEY_TAX_BASIC] as? String ?: d.taxBasic
-            )
-        }
-
-        /** Restores the positional list written before the keyed saver. */
-        private fun fromLegacyList(v: List<*>): CalculatorState {
-            val d = defaults()
-            return CalculatorState(
-                fy = FinancialYear.valueOf(v[0] as String),
-                regime = Regime.valueOf(v[1] as String),
-                ageBand = AgeBand.valueOf(v[2] as String),
-                proTax = v[3] as String,
-                d80c = v[4] as String,
-                d80d = v[5] as String,
-                dNps1b = v[6] as String,
-                dHome = v[7] as String,
-                dHra = v[8] as String,
-                dOther = v[9] as String,
-                pfIn80c = v[10] as Boolean,
-                ctc = v[11] as String,
-                basicPercent = v[12] as Float,
-                metro = v[13] as Boolean,
-                pfCapped = v[14] as Boolean,
-                gratuity = v[15] as Boolean,
-                employerNps = v[16] as String,
-                income = v[17] as String,
-                salaried = v[18] as Boolean,
-                dNps2 = v[19] as String,
-                hraRent = v.getOrNull(20) as? String ?: d.hraRent,
-                hraBasic = v.getOrNull(21) as? String ?: d.hraBasic,
-                hraReceived = v.getOrNull(22) as? String ?: d.hraReceived,
-                hraMetro = v.getOrNull(23) as? Boolean ?: d.hraMetro,
-                c80Ppf = v.getOrNull(24) as? String ?: d.c80Ppf,
-                c80Elss = v.getOrNull(25) as? String ?: d.c80Elss,
-                c80Life = v.getOrNull(26) as? String ?: d.c80Life,
-                c80Tuition = v.getOrNull(27) as? String ?: d.c80Tuition,
-                c80HomePrincipal = v.getOrNull(28) as? String ?: d.c80HomePrincipal,
-                c80Other = v.getOrNull(29) as? String ?: d.c80Other,
-                taxBasic = v.getOrNull(30) as? String ?: d.taxBasic
             )
         }
 
