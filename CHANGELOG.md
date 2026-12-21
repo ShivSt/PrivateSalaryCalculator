@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Repository, documentation, CI and source-structure convention checks moved from JUnit into `scripts/test_project_conventions.py`; the Kotlin suite now covers behavior and privacy invariants (#134).
 - Salary, Income Tax and Compare screens are split into section files under `ui/sections/<tab>/`, leaving each screen with only its layout and shared state (no behavior change) (#133).
 - Calculator state now has one defaults source for the constructor and both per-tab resets, and a keyed saver (#131).
 - Offer-profile state now has one defaults source (using `AppDefaults`) and a keyed saver (#130).
