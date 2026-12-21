@@ -1,5 +1,7 @@
 package app.shiv.salarycalc
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import app.shiv.salarycalc.logic.OfferComparer
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.logic.TaxCalculator
@@ -16,14 +18,21 @@ import app.shiv.salarycalc.ui.formatInr
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class SummaryTest {
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
     fun salarySummary_includesKeyFiguresAndDisclaimer() {
         val inputs = SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW)
         val result = SalaryCalculator.calculate(inputs)
-        val summary = buildSalarySummary(inputs, result)
+        val summary = buildSalarySummary(context, inputs, result)
 
         assertTrue(summary.contains("Salary estimate"))
         assertTrue(summary.contains("New Regime"))
@@ -38,7 +47,7 @@ class SummaryTest {
     @Test
     fun taxSummary_includesBreakupAndOnlyApplicableConditionalLines() {
         val result = TaxCalculator.calculate(2_000_000.0, Regime.NEW)
-        val summary = buildTaxSummary(result)
+        val summary = buildTaxSummary(context, result)
 
         assertTrue(summary.contains("Income tax estimate"))
         assertTrue(summary.contains("New Regime"))
@@ -52,7 +61,7 @@ class SummaryTest {
         assertFalse(summary.contains("Surcharge:"))
 
         val surchargeResult = TaxCalculator.calculate(10_075_000.0, Regime.NEW)
-        val withSurcharge = buildTaxSummary(surchargeResult)
+        val withSurcharge = buildTaxSummary(context, surchargeResult)
         assertTrue(withSurcharge.contains("Surcharge: ${formatInr(surchargeResult.surcharge)}"))
     }
 
@@ -82,7 +91,7 @@ class SummaryTest {
         val comparison = OfferComparer.compare(offerA, offerB, SalaryAssumptions())
         val resultA = comparison.offerA.result
         val resultB = comparison.offerB.result
-        val summary = buildCompareSummary(comparison)
+        val summary = buildCompareSummary(context, comparison)
 
         assertTrue(summary.contains("Offer comparison — FY ${FinancialYear.latest.label}"))
         assertTrue(summary.contains("Offer A\n"))
@@ -145,7 +154,7 @@ class SummaryTest {
         val offerA = OfferProfile(annualCtc = 2_000_000.0, regime = Regime.NEW, metro = true)
         val offerB = OfferProfile(annualCtc = 1_200_000.0, regime = Regime.NEW, metro = true)
         val comparison = OfferComparer.compare(offerA, offerB, SalaryAssumptions())
-        val summary = buildCompareSummary(comparison)
+        val summary = buildCompareSummary(context, comparison)
 
         val diffAnnual = comparison.annualInHandDifference
         val diffMonthly = comparison.monthlyInHandDifference
@@ -177,7 +186,7 @@ class SummaryTest {
             regime = Regime.NEW,
             metro = true
         )
-        val summary = buildCompareSummary(OfferComparer.compare(offerA, offerB, SalaryAssumptions()))
+        val summary = buildCompareSummary(context, OfferComparer.compare(offerA, offerB, SalaryAssumptions()))
 
         assertTrue(summary.contains("Both offers give the same estimated take-home."))
         assertFalse(summary.contains("Employer NPS"))
