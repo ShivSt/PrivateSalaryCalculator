@@ -38,6 +38,14 @@ fun TaxInputsSection(state: CalculatorState) {
     val oldNpsRatePercent = InputLimits.employerNpsRatePercent(Regime.OLD, state.fy)
     val salaryCfg = TaxData.config(state.fy).salary
     val maxEmployerNps = CalculatorProjections.taxEmployerNpsCap(state)
+    val employeePf = CalculatorProjections.employeePf(state)
+    val salaryHra = CalculatorProjections.salaryHra(state)
+    val npsBasic = CalculatorProjections.npsBasic(state)
+    val max80C = CalculatorProjections.section80CInputCap(state)
+    val max80D = InputLimits.section80DCap(state.ageBand, state.fy)
+    val max80CCD1B = InputLimits.section80CCD1BCap(state.fy)
+    val maxHomeLoan = InputLimits.homeLoanInterestCap(state.fy)
+    val maxHraExemption = CalculatorProjections.hraExemptionInputCap(state)
     val hapticUseSalaryBasic = rememberHapticClick {
     state.taxBasic = salaryBasic.roundToLong().toString()
     }
