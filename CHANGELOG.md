@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Offer-profile state now has one defaults source (using `AppDefaults`) and a keyed saver (#130).
 - Shared field groups (regime selector, basic slider, metro switch, age-band chooser) and one shared deductions card now back the Salary, Income Tax and Compare tabs; the HRA and 80C cards moved out of `TaxScreen` into their own section files (#132).
 - Every statutory rate, cap and default now comes from the per-FY `TaxConfig` (including a new salary block for PF, gratuity, HRA and professional tax); screens read it through projections, and statutory amounts in UI strings are format parameters instead of literals (#124, #125, #126, #127).
 - Per-FY tax data is split into one file per financial year with shared structural blocks, so a schema or rate change shows exactly which years it touches (#146).
