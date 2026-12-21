@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Salary, Income Tax and Compare screens are split into section files under `ui/sections/<tab>/`, leaving each screen with only its layout and shared state (no behavior change) (#133).
 - Calculator state now has one defaults source for the constructor and both per-tab resets, and a keyed saver (#131).
 - Offer-profile state now has one defaults source (using `AppDefaults`) and a keyed saver (#130).
 - Shared field groups (regime selector, basic slider, metro switch, age-band chooser) and one shared deductions card now back the Salary, Income Tax and Compare tabs; the HRA and 80C cards moved out of `TaxScreen` into their own section files (#132).
