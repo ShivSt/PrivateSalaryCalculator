@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 plugins {
     // AGP 9 compiles Kotlin itself (built-in Kotlin) — no kotlin-android plugin.
     id("com.android.application")

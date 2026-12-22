@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import android.content.Intent
@@ -71,7 +73,7 @@ import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.components.CompactDropdownSelector
 import app.shiv.salarycalc.ui.components.LocalHapticsEnabled
-import app.shiv.salarycalc.ui.components.TooltipIconButton
+import app.shiv.salarycalc.ui.components.TopBarTooltipIconButton
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.screens.CompareScreen
 import app.shiv.salarycalc.ui.screens.SalaryScreen
@@ -295,12 +297,11 @@ private fun AppScaffold(
                                     calculatorState.fy.label,
                                 ),
                         )
-                        TooltipIconButton(
+                        TopBarTooltipIconButton(
                             tooltip = settingsLabel,
                             icon = Icons.Filled.Settings,
                             contentDescription = settingsLabel,
                             onClick = { showSettings = true },
-                            showBelow = true,
                         )
                     },
                 )
@@ -455,12 +456,11 @@ private fun CollapsingTitleTopBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showBack) {
-                    TooltipIconButton(
+                    TopBarTooltipIconButton(
                         tooltip = backLabel,
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = backLabel,
                         onClick = onBack,
-                        showBelow = true,
                     )
                 }
                 Text(

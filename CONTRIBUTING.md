@@ -60,6 +60,11 @@ maintainer as part of a release
 ([Releasing › Version bump policy](docs/RELEASING.md#version-bump-policy)): never bump
 `versionCode`/`versionName` in a feature PR.
 
+## Licensing of contributions
+
+By opening a pull request you agree that your contribution is licensed under
+GPL-3.0-or-later, the same license as the project (inbound = outbound).
+
 ## Issues
 
 New issues use the forms in `.github/ISSUE_TEMPLATE`: **Request a feature** starts the

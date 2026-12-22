@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc.ui.components
 
 /** Minimum available width (dp) at which calculator screens switch to a two-pane layout. */
