@@ -30,30 +30,30 @@ All core functionality for an "Indian Salary Calculator" app — with
 <div align="center">
 
 <b>Salary</b><br />
-<img src="docs/images/screenshot-salary.png" width="45%" alt="Salary tab (light)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-salary.png" width="45%" alt="Salary tab (light)" />
 &nbsp;
-<img src="docs/images/screenshot-salary-dark.png" width="45%" alt="Salary tab (dark)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-salary-dark.png" width="45%" alt="Salary tab (dark)" />
 
 <br /><br />
 
 <b>Income Tax</b><br />
-<img src="docs/images/screenshot-tax.png" width="45%" alt="Income Tax tab (light)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-tax.png" width="45%" alt="Income Tax tab (light)" />
 &nbsp;
-<img src="docs/images/screenshot-tax-dark.png" width="45%" alt="Income Tax tab (dark)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6-tax-dark.png" width="45%" alt="Income Tax tab (dark)" />
 
 <br /><br />
 
 <b>Compare</b><br />
-<img src="docs/images/screenshot-compare.png" width="45%" alt="Compare tab (light)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-compare.png" width="45%" alt="Compare tab (light)" />
 &nbsp;
-<img src="docs/images/screenshot-compare-dark.png" width="45%" alt="Compare tab (dark)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7-compare-dark.png" width="45%" alt="Compare tab (dark)" />
 
 <br /><br />
 
 <b>Settings</b><br />
-<img src="docs/images/screenshot-settings.png" width="45%" alt="Settings screen (light)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-settings.png" width="45%" alt="Settings screen (light)" />
 &nbsp;
-<img src="docs/images/screenshot-settings-dark.png" width="45%" alt="Settings screen (dark)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8-settings-dark.png" width="45%" alt="Settings screen (dark)" />
 
 </div>
 

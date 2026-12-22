@@ -521,25 +521,33 @@ class ProjectConventionsTest(unittest.TestCase):
         for fragment in ("Row(", "OutlinedButton(", "Button("):
             self.assertIn(fragment, summary)
 
-    def test_readme_screenshots_are_committed_pngs(self):
-        readme = read("README.md")
+    def test_fastlane_metadata_is_ready_for_app_listing(self):
+        meta = ROOT / "fastlane" / "metadata" / "android" / "en-US"
+        for name in ("title.txt", "short_description.txt", "full_description.txt"):
+            self.assertTrue((meta / name).is_file(), f"missing fastlane {name}")
+        self.assertEqual(
+            "Salary Calculator", (meta / "title.txt").read_text(encoding="utf-8").strip()
+        )
+        short = (meta / "short_description.txt").read_text(encoding="utf-8").strip()
+        self.assertTrue(0 < len(short) <= 80, f"short description is {len(short)} chars")
+        self.assertIn("internet", short.lower())
+        full = (meta / "full_description.txt").read_text(encoding="utf-8")
+        self.assertGreater(len(full), 200)
+        self.assertIn("- ", full, "full description should use bullet points")
+
         png_magic = b"\x89PNG\r\n\x1a\n"
-        for name in (
-            "screenshot-salary",
-            "screenshot-salary-dark",
-            "screenshot-tax",
-            "screenshot-tax-dark",
-            "screenshot-compare",
-            "screenshot-compare-dark",
-            "screenshot-settings",
-            "screenshot-settings-dark",
-        ):
-            path = f"docs/images/{name}.png"
-            self.assertIn(path, readme)
-            self.assertTrue(exists(path), f"missing {path}")
-            self.assertEqual(
-                png_magic, (ROOT / path).read_bytes()[:8], f"{path} should be a PNG"
-            )
+        icon = (meta / "images" / "icon.png").read_bytes()
+        self.assertEqual(png_magic, icon[:8], "icon.png should be a PNG")
+        size = (int.from_bytes(icon[16:20], "big"), int.from_bytes(icon[20:24], "big"))
+        self.assertEqual((512, 512), size, "icon.png should be 512x512")
+
+        readme = read("README.md")
+        shots = sorted((meta / "images" / "phoneScreenshots").glob("*.png"))
+        self.assertEqual(8, len(shots), "expected light and dark screenshots for every page")
+        for shot in shots:
+            self.assertEqual(png_magic, shot.read_bytes()[:8], f"{shot.name} should be a PNG")
+            relative = shot.relative_to(ROOT).as_posix()
+            self.assertIn(relative, readme, f"README should show {relative}")
 
     def test_release_workflow_scopes_permissions_per_job(self):
         workflow = read(".github/workflows/release.yml")

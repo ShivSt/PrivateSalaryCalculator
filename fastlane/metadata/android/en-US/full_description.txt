@@ -1,0 +1,21 @@
+Salary Calculator is a private, ad-free salary and income-tax calculator for India.
+
+What it does:
+- Break your CTC into basic, HRA, special allowance, employer PF, gratuity and employer NPS 80CCD(2)
+- See gross salary plus monthly and annual take-home
+- Estimate income tax under the New and Old regimes for FY 2025-26 and FY 2026-27
+- Apply standard deduction, professional tax, 80C, 80D, NPS 80CCD(1B) and 80CCD(2), home-loan interest, HRA exemption and other deductions
+- Include the 87A rebate, surcharge with marginal relief and cess automatically
+- Work out your HRA exemption and track your 80C investments with the built-in helpers
+- Compare two job offers side by side: in-hand, income tax and the difference
+- Copy or share a summary of any estimate
+
+Privacy:
+- No internet permission at all, so the app cannot send your figures anywhere
+- No ads, no trackers, no analytics, no accounts and no sign-in
+- Backups and device-to-device transfer are disabled
+- Only four appearance/privacy preferences are stored; every salary or tax figure stays in memory
+
+Notes:
+- This is an estimator, not tax advice. For filing, use the Income Tax Department's official utility or a qualified professional.
+- Supports Android 7.0 (API 24) and newer.
