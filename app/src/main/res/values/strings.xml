@@ -49,7 +49,7 @@
     <string name="label_pf_in_80c">Include employee PF in 80C</string>
     <string name="desc_pf_in_80c_salary">Adds %1$s employee PF; 80C total is capped at %2$s</string>
     <string name="desc_pf_in_80c_tax_with_pf">Adds %1$s employee PF from the Salary tab CTC; 80C total is capped at %2$s</string>
-    <string name="desc_pf_in_80c_tax_no_pf">Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at %2$s</string>
+    <string name="desc_pf_in_80c_tax_no_pf">Uses employee PF from the Salary tab CTC (enter a CTC there to include it); 80C total is capped at %1$s</string>
     <string name="label_80d">Section 80D (health insurance, max %1$s)</string>
     <string name="supporting_80d">For self, spouse and children only. Parents\' premiums have a separate cap and aren\'t included in this estimate.</string>
     <string name="label_nps_80ccd1b">NPS 80CCD(1B) (max %1$s)</string>
