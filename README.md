@@ -92,6 +92,7 @@ Full reference: [Features](docs/FEATURES.md).
 | Page | What it covers |
 |---|---|
 | [Features](docs/FEATURES.md) | Every tab, helper, shared input and known gaps |
+| [Architecture](docs/ARCHITECTURE.md) | Package map, state flow, TaxConfig and adding a financial year |
 | [Privacy by design](docs/PRIVACY.md) | Permissions, storage, backups, clipboard and share |
 | [Building the app](docs/BUILDING.md) | Toolchain, Android Studio / CLI steps, CI |
 | [Releasing](docs/RELEASING.md) | Version bump policy, workflows, signing, download |
