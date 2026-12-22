@@ -275,6 +275,9 @@ class ComposeSmokeTest {
                 .boundsInRoot
                 .top / density
         assertTrue("first card starts too low: $cardTitleTopDp dp", cardTitleTopDp <= 160f)
+    }
+
+    @Test
     fun taxTab_withEmptyCtc_rendersWithoutCrashing() {
         // Regression: in the Old regime, the PF-in-80C supporting text used %2$s with a
         // single argument, so Resources.getString threw MissingFormatArgumentException
