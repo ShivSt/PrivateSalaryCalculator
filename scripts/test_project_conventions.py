@@ -525,6 +525,16 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertIn("contents: write", release_job)
         self.assertIn("pull-requests: write", release_job)
 
+    def test_dependency_review_and_runtime_report_are_wired(self):
+        review = read(".github/workflows/dependency-review.yml")
+        self.assertIn("pull_request:", review)
+        self.assertIn("actions/dependency-review-action@", review)
+        self.assertIn("contents: read", review)
+
+        ci = read(".github/workflows/android.yml")
+        self.assertIn("--configuration releaseRuntimeClasspath", ci)
+        self.assertIn("name: runtime-dependencies", ci)
+
 
 class UiPolishTest(unittest.TestCase):
     def test_haptics_use_compose_feedback_without_adding_permissions(self):
