@@ -560,6 +560,28 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertIn("--configuration releaseRuntimeClasspath", ci)
         self.assertIn("name: runtime-dependencies", ci)
 
+    def test_architecture_guide_documents_the_code_map_and_fy_workflow(self):
+        self.assertIn("docs/ARCHITECTURE.md", read("README.md"))
+        self.assertIn("docs/ARCHITECTURE.md", read("CONTRIBUTING.md"))
+
+        architecture = read("docs/ARCHITECTURE.md")
+        for heading in (
+            "## Package map",
+            "## State and data flow",
+            "## TaxConfig",
+            "## Adding a financial year",
+        ):
+            self.assertIn(heading, architecture)
+        for path in (
+            "app/src/main/kotlin/app/shiv/salarycalc/logic",
+            "app/src/main/kotlin/app/shiv/salarycalc/model/TaxConfig.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/model/TaxDataBlocks.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/model/Fy2026_27.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/state/CalculatorProjections.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/settings/SettingsStore.kt",
+        ):
+            self.assertTrue(exists(path), f"ARCHITECTURE.md references missing {path}")
+
     def test_license_is_gpl3_or_later_with_spdx_headers(self):
         license_text = read("LICENSE")
         self.assertIn("GNU GENERAL PUBLIC LICENSE", license_text)

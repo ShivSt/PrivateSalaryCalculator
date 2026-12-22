@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - A security policy (`SECURITY.md`) with private vulnerability reporting, scope, supported versions and response expectations, linked from the README and CONTRIBUTING (#167).
 - Release APKs now carry a build provenance attestation and the release notes end with the APK's SHA-256 and the signing certificate's SHA-256, so a download can be verified with `gh attestation verify`, a checksum or the certificate fingerprint (#168).
+- An architecture guide (`docs/ARCHITECTURE.md`): package map, the `CalculatorState` to projections to sections data flow, the `TaxConfig` schema and a checklist for adding a financial year (#169).
 
 ### Changed
 - Every GitHub Action used by the workflows is pinned to a full commit SHA (with the version in a comment) instead of a floating major tag, so a retagged or compromised action cannot change what CI runs; Dependabot keeps the pins updated (#136).

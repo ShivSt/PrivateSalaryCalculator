@@ -34,6 +34,9 @@ committed Gradle wrapper are all you need (no separate Gradle install).
 On Windows use `gradlew.bat`. There is no emulator job: the Compose UI tests run on the
 JVM with Robolectric as part of the unit-test task.
 
+Code layout, the state flow and how to add a financial year:
+[Architecture](docs/ARCHITECTURE.md).
+
 ## Privacy guardrails
 
 These are non-negotiable and are enforced by tests (`PrivacyConfigTest`,
