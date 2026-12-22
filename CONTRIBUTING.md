@@ -72,6 +72,9 @@ title with `feat: ` and **Report a bug** with `bug: `. A blank issue is also ava
 For questions or open-ended ideas, use
 [Discussions](https://github.com/ShivSt/PrivateSalaryCalculator/discussions).
 
+For a security or privacy vulnerability, do not open a public issue - follow the
+[security policy](SECURITY.md) instead.
+
 ## Picking a good first issue
 
 - Start with issues labeled
