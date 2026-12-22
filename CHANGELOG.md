@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Per-FY tax data is split into one file per financial year with shared structural blocks, so a schema or rate change shows exactly which years it touches (#146).
 
 ### Fixed
+- Opening the Income Tax tab with an empty CTC no longer crashes: the PF-in-80C supporting text referenced a second format argument that was never passed.
 - The screenshot-blocking preference is written synchronously, so a crash right after toggling cannot leave the app unblocked on the next launch (#141).
 - The employer NPS 80CCD(2) cap percentage shown on the Salary, Income Tax and Compare
   tabs now comes from the tax-year config instead of a hardcoded 14%/10%, so it cannot

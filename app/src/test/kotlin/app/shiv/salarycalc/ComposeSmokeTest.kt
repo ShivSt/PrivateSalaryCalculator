@@ -275,6 +275,22 @@ class ComposeSmokeTest {
                 .boundsInRoot
                 .top / density
         assertTrue("first card starts too low: $cardTitleTopDp dp", cardTitleTopDp <= 160f)
+    fun taxTab_withEmptyCtc_rendersWithoutCrashing() {
+        // Regression: in the Old regime, the PF-in-80C supporting text used %2$s with a
+        // single argument, so Resources.getString threw MissingFormatArgumentException
+        // while the CTC (and therefore employee PF) was empty.
+        composeRule.onNodeWithText("Income Tax").performClick()
+        composeRule.waitForIdle()
+
+        composeRule
+            .onNodeWithText("Enter your annual income to see the tax for the selected regime.")
+            .assertExists()
+        composeRule.onNodeWithText("Old Regime").performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule
+            .onNodeWithText("Uses employee PF from the Salary tab CTC", substring = true)
+            .assertExists()
     }
 
     @Test
