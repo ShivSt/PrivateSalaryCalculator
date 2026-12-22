@@ -535,6 +535,30 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertIn("--configuration releaseRuntimeClasspath", ci)
         self.assertIn("name: runtime-dependencies", ci)
 
+    def test_license_is_gpl3_or_later_with_spdx_headers(self):
+        license_text = read("LICENSE")
+        self.assertIn("GNU GENERAL PUBLIC LICENSE", license_text)
+        self.assertIn("Version 3, 29 June 2007", license_text)
+        self.assertNotIn("MIT License", license_text)
+
+        readme = read("README.md")
+        self.assertIn("License-GPLv3", readme)
+        self.assertIn("GPL-3.0-or-later", readme)
+        self.assertNotIn("License-MIT", readme)
+        self.assertIn("Releases up to v1.4.0 were published under the MIT License", readme)
+        self.assertIn("GPL-3.0-or-later", read("CONTRIBUTING.md"))
+
+        spdx = "// SPDX-License-Identifier: GPL-3.0-or-later"
+        sources = sorted((ROOT / "app" / "src").rglob("*.kt"))
+        sources += [
+            ROOT / "build.gradle.kts",
+            ROOT / "settings.gradle.kts",
+            ROOT / "app" / "build.gradle.kts",
+        ]
+        for path in sources:
+            first_line = path.read_text(encoding="utf-8").splitlines()[0]
+            self.assertEqual(spdx, first_line, f"{path} is missing the SPDX header")
+
 
 class UiPolishTest(unittest.TestCase):
     def test_haptics_use_compose_feedback_without_adding_permissions(self):

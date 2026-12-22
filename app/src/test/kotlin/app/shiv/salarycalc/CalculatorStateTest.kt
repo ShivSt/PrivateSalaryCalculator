@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import androidx.compose.runtime.saveable.SaverScope

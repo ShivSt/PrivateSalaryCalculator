@@ -11,7 +11,7 @@ All core functionality for an "Indian Salary Calculator" app — with
 
 [![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
 [![Release](https://img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator?label=Release)](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
-[![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![License](https://img.shields.io/badge/License-GPLv3-blue)](LICENSE)
 
 <a href="https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest"><img src="docs/get-it-on-github.png" height="64" alt="Get it on GitHub" /></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator"><img src="docs/get-it-on-obtainium.png" height="64" alt="Get it on Obtainium" /></a>
@@ -142,4 +142,7 @@ official utility or consult a qualified professional.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [GNU General Public License v3.0 or later](LICENSE)
+(GPL-3.0-or-later). Copyright (C) 2026 Shiv Thakur.
+
+Releases up to v1.4.0 were published under the MIT License.

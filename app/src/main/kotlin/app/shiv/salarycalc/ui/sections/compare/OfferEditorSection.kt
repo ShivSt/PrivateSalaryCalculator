@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc.ui.sections.compare
 
 import androidx.compose.foundation.layout.Spacer
