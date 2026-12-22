@@ -549,6 +549,14 @@ class ProjectConventionsTest(unittest.TestCase):
             relative = shot.relative_to(ROOT).as_posix()
             self.assertIn(relative, readme, f"README should show {relative}")
 
+    def test_release_apk_disables_dependency_metadata(self):
+        gradle = read("app/build.gradle.kts")
+        self.assertIn("dependenciesInfo {", gradle)
+        block = gradle[gradle.index("dependenciesInfo {") :]
+        block = block[: block.index("}")]
+        self.assertIn("includeInApk = false", block)
+        self.assertIn("includeInBundle = false", block)
+
     def test_release_workflow_scopes_permissions_per_job(self):
         workflow = read(".github/workflows/release.yml")
         self.assertIn("permissions:\n  contents: read", workflow)

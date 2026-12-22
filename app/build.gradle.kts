@@ -93,6 +93,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    dependenciesInfo {
+        // The embedded dependency metadata is only consumed by Google Play's SDK index
+        // and the app is distributed via GitHub Releases, Obtainium and IzzyOnDroid (#177).
+        includeInApk = false
+        includeInBundle = false
+    }
     testOptions {
         unitTests {
             // Robolectric Compose UI smoke tests need merged Android resources and manifest (#33).
