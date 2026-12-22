@@ -37,6 +37,7 @@ jobs:
     outputs:
       tag: ${{ steps.prepare.outputs.tag }}
       version: ${{ steps.prepare.outputs.version }}
+      cert_sha256: ${{ steps.verify_apk.outputs.cert_sha256 }}
 
     steps:
       - name: Check out main with the release deploy key
@@ -155,6 +156,7 @@ jobs:
         run: ./gradlew lintDebug testDebugUnitTest assembleRelease
 
       - name: Verify signed release APK
+        id: verify_apk
         run: |
           APK="app/build/outputs/apk/release/PrivateSalaryCalc.apk"
           if [ ! -f "${APK}" ]; then
@@ -167,7 +169,17 @@ jobs:
             exit 1
           fi
           echo "Verifying ${APK} with ${APKSIGNER}"
-          "${APKSIGNER}" verify --verbose --print-certs "${APK}"
+          CERTS="$("${APKSIGNER}" verify --verbose --print-certs "${APK}" 2>&1)"
+          echo "${CERTS}"
+
+          CERT_SHA256="$(grep -o 'SHA-256 digest: [0-9a-fA-F]\{64\}' <<< "${CERTS}" | head -n 1 | cut -d' ' -f3)"
+          if [ -z "${CERT_SHA256}" ]; then
+            echo "::error::Could not read the signer certificate SHA-256 digest from apksigner."
+            exit 1
+          fi
+          CERT_FINGERPRINT="$(echo "${CERT_SHA256}" | tr 'a-f' 'A-F' | fold -w 2 | paste -sd ':' -)"
+          echo "Signer certificate SHA-256: ${CERT_FINGERPRINT}"
+          echo "cert_sha256=${CERT_FINGERPRINT}" >> "${GITHUB_OUTPUT}"
 
       - name: Upload release APK artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -206,6 +218,9 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # Build provenance for the published APK - scoped to this job only (#168).
+      attestations: write
+      id-token: write
 
     steps:
       - name: Check out main with the release deploy key
@@ -238,6 +253,24 @@ jobs:
           cp release-metadata/app/build.gradle.kts app/build.gradle.kts
           cp release-metadata/CHANGELOG.md CHANGELOG.md
           cp release-metadata/release-notes.md release-notes.md
+
+      - name: Attest the release APK
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: app/build/outputs/apk/release/PrivateSalaryCalc.apk
+
+      - name: Add the APK checksum and certificate to the release notes
+        run: |
+          APK="app/build/outputs/apk/release/PrivateSalaryCalc.apk"
+          HASH="$(sha256sum "${APK}" | cut -d ' ' -f 1)"
+          CERT="${{ needs.build.outputs.cert_sha256 }}"
+          echo "APK SHA-256: ${HASH}"
+          echo "Signing certificate SHA-256: ${CERT}"
+          {
+            printf '\n---\n\n'
+            printf '**APK SHA-256:** `%s`\n\n' "${HASH}"
+            printf '**Signing certificate SHA-256:** `%s`\n' "${CERT}"
+          } >> release-notes.md
 
       - name: Commit, tag and push the release
         env:
