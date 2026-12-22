@@ -95,6 +95,7 @@ Full reference: [Features](docs/FEATURES.md).
 | [Privacy by design](docs/PRIVACY.md) | Permissions, storage, backups, clipboard and share |
 | [Building the app](docs/BUILDING.md) | Toolchain, Android Studio / CLI steps, CI |
 | [Releasing](docs/RELEASING.md) | Version bump policy, workflows, signing, download |
+| [Security policy](SECURITY.md) | Private vulnerability reporting, scope and supported versions |
 
 ---
 
