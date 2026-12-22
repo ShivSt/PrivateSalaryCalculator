@@ -79,6 +79,10 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
 - **Settings:** theme, Material You, haptic feedback, screenshot blocking, privacy notes
   and About.
 
+Scope: an individual resident with salaried, normal-rate income - capital gains,
+business income and other special provisions are not modelled. See
+[Features › Scope](docs/FEATURES.md#scope-what-is-covered-and-what-is-not).
+
 Full reference: [Features](docs/FEATURES.md).
 
 ---

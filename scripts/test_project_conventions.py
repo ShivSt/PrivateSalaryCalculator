@@ -142,7 +142,7 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertNotIn("about_features_body", settings)
         self.assertIn("BulletPoint(stringResource(R.string.feature_point_", settings)
         strings = read("app/src/main/res/values/strings.xml")
-        self.assertEqual(8, len(re.findall(r'name="(feature_point_[a-z0-9_]+)"', strings)))
+        self.assertEqual(9, len(re.findall(r'name="(feature_point_[a-z0-9_]+)"', strings)))
         self.assertNotIn("\u2022", strings)
         self.assertNotIn("\\n", strings)
 
