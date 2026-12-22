@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
+
 ### Added
 - A Dependency Review workflow for pull requests and a CI artifact with the resolved release runtime dependency graph, so Dependabot alerts can be triaged as runtime vs build-tooling.
 
