@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Every GitHub Action used by the workflows is pinned to a full commit SHA (with the version in a comment) instead of a floating major tag, so a retagged or compromised action cannot change what CI runs; Dependabot keeps the pins updated (#136).
 - The expanded title banner is shorter (104dp instead of 152dp), so page content starts closer under the title instead of after a large empty gap (#122).
 - The documented scope now states explicitly what the tax engine covers and what it does not (capital gains, business income, non-resident/HUF status, further deductions and filing utilities), in `docs/FEATURES.md`, the README and a Settings bullet (#128).
 

@@ -191,6 +191,25 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertIn("app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk", workflow)
         self.assertIn("app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk", workflow)
 
+    def test_github_actions_are_pinned_to_full_commit_shas(self):
+        workflows = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        self.assertTrue(workflows)
+        for workflow in workflows:
+            for line in workflow.read_text(encoding="utf-8").splitlines():
+                if "uses:" not in line:
+                    continue
+                ref = re.search(r"uses:\s*([^\s#]+)", line).group(1)
+                action, _, version = ref.partition("@")
+                self.assertTrue(
+                    re.fullmatch(r"[0-9a-f]{40}", version),
+                    f"{workflow.name}: {action} must be pinned to a commit SHA, got {version!r}",
+                )
+                self.assertIn(
+                    "# v",
+                    line,
+                    f"{workflow.name}: keep the version in a comment next to the SHA",
+                )
+
     def test_release_bump_policy_is_documented_and_implemented(self):
         docs = read("docs/RELEASING.md")
         for fragment in (
@@ -240,7 +259,8 @@ class ProjectConventionsTest(unittest.TestCase):
             "cancel-in-progress: false",
             "needs: build",
             "name: release-metadata",
-            "actions/download-artifact@v8",
+            "actions/download-artifact@",
+            "# v8",
         ):
             self.assertIn(fragment, workflow)
         self.assertRegex(workflow, r"(?m)^  build:\s*$")
@@ -462,7 +482,7 @@ class ProjectConventionsTest(unittest.TestCase):
     def test_dependency_submission_workflow_runs_on_main_and_documents_fork_limitation(self):
         workflow = read(".github/workflows/dependency-submission.yml")
         for fragment in (
-            "gradle/actions/dependency-submission@v6",
+            "gradle/actions/dependency-submission@",
             "contents: write",
             "dependency-graph-continue-on-failure: true",
             "dependency-graph/sbom",
