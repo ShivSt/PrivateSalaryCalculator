@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The expanded title banner is shorter (104dp instead of 152dp), so page content starts closer under the title instead of after a large empty gap (#122).
+
 ## [1.5.0] - 2026-12-22
 
 ### Added

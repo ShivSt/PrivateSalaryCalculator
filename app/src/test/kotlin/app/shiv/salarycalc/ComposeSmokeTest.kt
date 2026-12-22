@@ -264,6 +264,20 @@ class ComposeSmokeTest {
     }
 
     @Test
+    fun topBar_leavesCompactSpaceAboveTheFirstCard() {
+        // Regression for #122: the expanded title bar used to be 152dp tall, which pushed
+        // the first card's title down to ~190dp. It should now sit well above that.
+        val density = composeRule.density.density
+        val cardTitleTopDp =
+            composeRule
+                .onNodeWithText("Your CTC")
+                .fetchSemanticsNode()
+                .boundsInRoot
+                .top / density
+        assertTrue("first card starts too low: $cardTitleTopDp dp", cardTitleTopDp <= 160f)
+    }
+
+    @Test
     fun salaryReset_keepsTheSelectedFinancialYear() {
         composeRule.onNodeWithContentDescription("Financial year, FY 2026-27").performClick()
         composeRule.waitForIdle()
