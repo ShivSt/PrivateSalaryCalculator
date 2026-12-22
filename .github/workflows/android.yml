@@ -37,6 +37,9 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Check Kotlin formatting
+        run: ./gradlew ktlintCheck
+
       - name: Run JVM unit tests (including Compose smoke tests)
         run: ./gradlew testDebugUnitTest
 
@@ -88,3 +91,19 @@ jobs:
               exit 1
             fi
           done
+
+      # Dependabot alerts also cover build tooling on the Gradle plugin classpath.
+      # This report shows what actually ships, so alerts can be triaged as runtime
+      # vs build-only without guessing.
+      - name: Capture the release runtime dependency graph
+        run: |
+          ./gradlew :app:dependencies --configuration releaseRuntimeClasspath \
+            > runtime-dependencies.txt
+
+      - name: Upload the release runtime dependency graph
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: runtime-dependencies
+          path: runtime-dependencies.txt
+          if-no-files-found: ignore

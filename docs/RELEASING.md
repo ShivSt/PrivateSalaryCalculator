@@ -159,6 +159,9 @@ policy applies to publishing as well as signing.
   `git tag -a vX.Y.Z -m "vX.Y.Z"`.
 - Create the GitHub Release from the matching changelog section and upload the signed
   release APK (`PrivateSalaryCalc.apk`).
+- The project is GPL-3.0-or-later: keep the license notice in the release notes and link
+  both the [`LICENSE`](../LICENSE) file and the source tag whenever the license or its
+  notices change.
 
 ## Downloading a release
 

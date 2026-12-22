@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import org.junit.Assert.assertEquals
@@ -12,7 +14,6 @@ import java.io.File
  * store only persists appearance/privacy preferences.
  */
 class PrivacyConfigTest {
-
     private fun appFile(path: String): File {
         val fromModule = File(path)
         return if (fromModule.exists()) fromModule else File("app/$path")
@@ -42,13 +43,14 @@ class PrivacyConfigTest {
     @Test
     fun settingsStore_persistsOnlyAppearanceAndPrivacyPreferences() {
         val src = appFile("src/main/kotlin/app/shiv/salarycalc/settings/SettingsStore.kt").readText()
-        val keys = Regex("const val KEY_[A-Z_]+ = \"([^\"]+)\"")
-            .findAll(src)
-            .map { it.groupValues[1] }
-            .toSet()
+        val keys =
+            Regex("const val KEY_[A-Z_]+ = \"([^\"]+)\"")
+                .findAll(src)
+                .map { it.groupValues[1] }
+                .toSet()
         assertEquals(
             setOf("theme_mode", "dynamic_color", "haptic_feedback", "block_screenshots"),
-            keys
+            keys,
         )
     }
 }

@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A Dependency Review workflow for pull requests and a CI artifact with the resolved release runtime dependency graph, so Dependabot alerts can be triaged as runtime vs build-tooling.
+
+### Changed
+- The project is now licensed under GPL-3.0-or-later instead of MIT, with SPDX headers in every Kotlin source file; releases up to v1.4.0 remain MIT.
+- Settings now opens as a full-page destination that slides in and out as one unit (header included) and hides the bottom navigation while open (#121).
+- Dependency submission now emits a workflow warning instead of passing silently when the repository's Dependency graph is unavailable, so missing Dependabot alerts are visible (#140).
+- ktlint now enforces the declared Kotlin style: the Gradle plugin and a CI `ktlintCheck` step were added, and the codebase was formatted once (Compose composables are exempt from the function-naming rule) (#138).
+- The release workflow grants write permissions only to the publishing job; the build/sign job now runs read-only (#137).
+- Summary text now has one implementation per summary, backed by `strings.xml`; the parallel hardcoded English builders used only by tests are gone, and `SummaryTest` runs against the real resources (#129).
+- `targetSdk` raised from 35 to 37 (Android 17) to match the compile SDK; the Robolectric UI tests stay at API 35 until the Robolectric upgrade tracked in #154 (#142).
+- Repository, documentation, CI and source-structure convention checks moved from JUnit into `scripts/test_project_conventions.py`; the Kotlin suite now covers behavior and privacy invariants (#134).
+- Salary, Income Tax and Compare screens are split into section files under `ui/sections/<tab>/`, leaving each screen with only its layout and shared state (no behavior change) (#133).
+- Calculator state now has one defaults source for the constructor and both per-tab resets, and a keyed saver (#131).
+- Offer-profile state now has one defaults source (using `AppDefaults`) and a keyed saver (#130).
+- Shared field groups (regime selector, basic slider, metro switch, age-band chooser) and one shared deductions card now back the Salary, Income Tax and Compare tabs; the HRA and 80C cards moved out of `TaxScreen` into their own section files (#132).
+- Every statutory rate, cap and default now comes from the per-FY `TaxConfig` (including a new salary block for PF, gratuity, HRA and professional tax); screens read it through projections, and statutory amounts in UI strings are format parameters instead of literals (#124, #125, #126, #127).
+- Per-FY tax data is split into one file per financial year with shared structural blocks, so a schema or rate change shows exactly which years it touches (#146).
+
+### Fixed
+- The screenshot-blocking preference is written synchronously, so a crash right after toggling cannot leave the app unblocked on the next launch (#141).
+- The employer NPS 80CCD(2) cap percentage shown on the Salary, Income Tax and Compare
+  tabs now comes from the tax-year config instead of a hardcoded 14%/10%, so it cannot
+  drift from the calculation (#123).
+
 ## [1.4.0] - 2026-12-20
 
 ### Added

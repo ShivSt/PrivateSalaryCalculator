@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc.ui.components
 
 import androidx.compose.foundation.horizontalScroll
@@ -45,11 +47,11 @@ fun <T> ChipChooser(
     selected: T?,
     onSelected: (T) -> Unit,
     label: @Composable (T) -> String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEach { option ->
             val hapticSelect = rememberHapticClick { onSelected(option) }
@@ -57,15 +59,17 @@ fun <T> ChipChooser(
                 selected = option == selected,
                 onClick = hapticSelect,
                 label = { Text(label(option)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                border = FilterChipDefaults.filterChipBorder(
-                    enabled = true,
-                    selected = option == selected
-                ),
-                modifier = Modifier.padding(vertical = 2.dp)
+                colors =
+                    FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                border =
+                    FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = option == selected,
+                    ),
+                modifier = Modifier.padding(vertical = 2.dp),
             )
         }
     }
@@ -79,7 +83,7 @@ fun <T> SegmentedSelector(
     selected: T,
     onSelected: (T) -> Unit,
     label: @Composable (T) -> String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
@@ -88,12 +92,13 @@ fun <T> SegmentedSelector(
                 selected = option == selected,
                 onClick = hapticSelect,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primary,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
-                    activeBorderColor = MaterialTheme.colorScheme.primary
-                ),
-                label = { Text(label(option)) }
+                colors =
+                    SegmentedButtonDefaults.colors(
+                        activeContainerColor = MaterialTheme.colorScheme.primary,
+                        activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                        activeBorderColor = MaterialTheme.colorScheme.primary,
+                    ),
+                label = { Text(label(option)) },
             )
         }
     }
@@ -108,14 +113,14 @@ fun <T> DropdownSelector(
     selected: T,
     onSelected: (T) -> Unit,
     optionLabel: @Composable (T) -> String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val hapticExpandedChange = rememberHapticChange { value: Boolean -> expanded = value }
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = hapticExpandedChange,
-        modifier = modifier
+        modifier = modifier,
     ) {
         OutlinedTextField(
             value = optionLabel(selected),
@@ -124,19 +129,21 @@ fun <T> DropdownSelector(
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = TileShape,
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
+            modifier =
+                Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth(),
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
-                val hapticSelect = rememberHapticClick {
-                    onSelected(option)
-                    expanded = false
-                }
+                val hapticSelect =
+                    rememberHapticClick {
+                        onSelected(option)
+                        expanded = false
+                    }
                 DropdownMenuItem(
                     text = { Text(optionLabel(option)) },
-                    onClick = hapticSelect
+                    onClick = hapticSelect,
                 )
             }
         }
@@ -156,7 +163,7 @@ fun <T> CompactDropdownSelector(
     optionLabel: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
-    contentDescription: String? = null
+    contentDescription: String? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val hapticExpandedChange = rememberHapticChange { value: Boolean -> expanded = value }
@@ -164,40 +171,44 @@ fun <T> CompactDropdownSelector(
         AssistChip(
             onClick = { hapticExpandedChange(true) },
             label = { Text(selectedLabel(selected)) },
-            leadingIcon = if (leadingIcon != null) {
-                {
-                    Icon(
-                        imageVector = leadingIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            } else {
-                null
-            },
-            modifier = Modifier.semantics {
-                if (contentDescription != null) {
-                    this.contentDescription = contentDescription
-                }
-            }
+            leadingIcon =
+                if (leadingIcon != null) {
+                    {
+                        Icon(
+                            imageVector = leadingIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                } else {
+                    null
+                },
+            modifier =
+                Modifier.semantics {
+                    if (contentDescription != null) {
+                        this.contentDescription = contentDescription
+                    }
+                },
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
         ) {
             options.forEach { option ->
-                val hapticSelect = rememberHapticClick {
-                    onSelected(option)
-                    expanded = false
-                }
+                val hapticSelect =
+                    rememberHapticClick {
+                        onSelected(option)
+                        expanded = false
+                    }
                 DropdownMenuItem(
                     text = { Text(optionLabel(option)) },
                     onClick = hapticSelect,
-                    trailingIcon = if (option == selected) {
-                        { Icon(Icons.Filled.Check, contentDescription = null) }
-                    } else {
-                        null
-                    }
+                    trailingIcon =
+                        if (option == selected) {
+                            { Icon(Icons.Filled.Check, contentDescription = null) }
+                        } else {
+                            null
+                        },
                 )
             }
         }

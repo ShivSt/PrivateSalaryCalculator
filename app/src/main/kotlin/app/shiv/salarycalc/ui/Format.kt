@@ -1,25 +1,60 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc.ui
 
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToLong
 
-private val INDIA = Locale.Builder().setLanguage("en").setRegion("IN").build()
+private val INDIA =
+    Locale
+        .Builder()
+        .setLanguage("en")
+        .setRegion("IN")
+        .build()
 
-private val currencyFormat: NumberFormat = NumberFormat.getCurrencyInstance(INDIA).apply {
-    maximumFractionDigits = 0
-    minimumFractionDigits = 0
-}
+private val currencyFormat: NumberFormat =
+    NumberFormat.getCurrencyInstance(INDIA).apply {
+        maximumFractionDigits = 0
+        minimumFractionDigits = 0
+    }
 
 /** e.g. 1234567 -> "₹12,34,567" */
 fun formatInr(value: Double): String = currencyFormat.format(value.roundToLong())
 
 /**
+ * Short Indian-scale amount for dense reference text, e.g. 5,000,000 -> "₹50L" and
+ * 10,000,000 -> "₹1Cr". Falls back to [formatInr] below a lakh.
+ */
+fun formatCompactInr(value: Double): String {
+    fun scaled(
+        unit: Double,
+        suffix: String,
+    ): String {
+        val amount = value / unit
+        val text =
+            if (amount == amount.toLong().toDouble()) {
+                amount.toLong().toString()
+            } else {
+                formatDecimal(amount, 2).trimEnd('0').trimEnd('.')
+            }
+        return "₹$text$suffix"
+    }
+    return when {
+        value >= 10_000_000.0 -> scaled(10_000_000.0, "Cr")
+        value >= 100_000.0 -> scaled(100_000.0, "L")
+        else -> formatInr(value)
+    }
+}
+
+/**
  * Locale-stable decimal formatting using an explicit en-IN locale, so rates always use a
  * dot on every device, e.g. formatDecimal(12.5, 2) -> "12.50".
  */
-fun formatDecimal(value: Double, decimals: Int = 1): String =
-    String.format(INDIA, "%.${decimals}f", value)
+fun formatDecimal(
+    value: Double,
+    decimals: Int = 1,
+): String = String.format(INDIA, "%.${decimals}f", value)
 
 /** Maximum number of digits allowed before / after the decimal point in amount fields. */
 const val MAX_AMOUNT_INTEGER_DIGITS = 10
@@ -49,12 +84,14 @@ fun sanitizeAmountInput(raw: String): String {
                     integerDigits++
                 }
             }
+
             ch in '0'..'9' && seenDot -> {
                 if (fractionDigits < MAX_AMOUNT_DECIMALS) {
                     out.append(ch)
                     fractionDigits++
                 }
             }
+
             ch == '.' && !seenDot -> {
                 seenDot = true
                 out.append(ch)
@@ -82,7 +119,10 @@ fun formatAmountInput(raw: String): String {
  * [raw]. Characters dropped by sanitisation (stray commas, extra dots or digits, etc.)
  * do not move the caret past the characters that remain before it.
  */
-fun mapSanitizedOffset(raw: String, offset: Int): Int {
+fun mapSanitizedOffset(
+    raw: String,
+    offset: Int,
+): Int {
     var seenDot = false
     var integerDigits = 0
     var fractionDigits = 0
@@ -90,20 +130,25 @@ fun mapSanitizedOffset(raw: String, offset: Int): Int {
     val end = offset.coerceIn(0, raw.length)
     for (i in 0 until end) {
         when (val ch = raw[i]) {
-            in '0'..'9' -> if (!seenDot) {
-                if (integerDigits < MAX_AMOUNT_INTEGER_DIGITS) {
-                    integerDigits++
-                    kept++
-                }
-            } else {
-                if (fractionDigits < MAX_AMOUNT_DECIMALS) {
-                    fractionDigits++
-                    kept++
+            in '0'..'9' -> {
+                if (!seenDot) {
+                    if (integerDigits < MAX_AMOUNT_INTEGER_DIGITS) {
+                        integerDigits++
+                        kept++
+                    }
+                } else {
+                    if (fractionDigits < MAX_AMOUNT_DECIMALS) {
+                        fractionDigits++
+                        kept++
+                    }
                 }
             }
-            '.' -> if (!seenDot) {
-                seenDot = true
-                kept++
+
+            '.' -> {
+                if (!seenDot) {
+                    seenDot = true
+                    kept++
+                }
             }
         }
     }
@@ -125,13 +170,19 @@ private fun groupIndian(digits: String): String {
 }
 
 /** Result of clamping an amount field's raw text to a maximum allowed value. */
-data class CappedAmountInput(val text: String, val clamped: Boolean)
+data class CappedAmountInput(
+    val text: String,
+    val clamped: Boolean,
+)
 
 /**
  * Sanitizes raw amount input and, when it parses above [maxValue], returns the text
  * for [maxValue] with [CappedAmountInput.clamped] set so the field can show a warning.
  */
-fun capAmountInput(raw: String, maxValue: Double?): CappedAmountInput {
+fun capAmountInput(
+    raw: String,
+    maxValue: Double?,
+): CappedAmountInput {
     val sanitized = sanitizeAmountInput(raw)
     val parsed = sanitized.toAmountOrNull()
     if (maxValue != null && parsed != null && parsed > maxValue) {

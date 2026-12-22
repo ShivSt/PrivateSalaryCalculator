@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
@@ -72,22 +74,24 @@ val TileShape = RoundedCornerShape(20.dp)
 fun AdaptiveScreen(
     modifier: Modifier = Modifier,
     maxContentWidth: androidx.compose.ui.unit.Dp = 640.dp,
-    content: ColumnScopeContent
+    content: ColumnScopeContent,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val wide = maxWidth >= maxContentWidth
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter,
         ) {
             Column(
-                modifier = Modifier
-                    .widthIn(max = maxContentWidth)
-                    .fillMaxWidth()
-                    .padding(horizontal = if (wide) 24.dp else 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier =
+                    Modifier
+                        .widthIn(max = maxContentWidth)
+                        .fillMaxWidth()
+                        .padding(horizontal = if (wide) 24.dp else 16.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 content()
             }
@@ -107,23 +111,25 @@ fun AdaptiveTwoPane(
     modifier: Modifier = Modifier,
     maxContentWidth: Dp = 1200.dp,
     inputs: ColumnScopeContent,
-    results: ColumnScopeContent
+    results: ColumnScopeContent,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (!isTwoPaneLayout(maxWidth.value)) {
             val sidePadding = if (maxWidth >= 640.dp) 24.dp else 16.dp
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-                contentAlignment = Alignment.TopCenter
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                contentAlignment = Alignment.TopCenter,
             ) {
                 Column(
-                    modifier = Modifier
-                        .widthIn(max = 640.dp)
-                        .fillMaxWidth()
-                        .padding(horizontal = sidePadding, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    modifier =
+                        Modifier
+                            .widthIn(max = 640.dp)
+                            .fillMaxWidth()
+                            .padding(horizontal = sidePadding, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     inputs()
                     results()
@@ -132,29 +138,32 @@ fun AdaptiveTwoPane(
         } else {
             Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.TopCenter
+                contentAlignment = Alignment.TopCenter,
             ) {
                 Row(
-                    modifier = Modifier
-                        .widthIn(max = maxContentWidth)
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    modifier =
+                        Modifier
+                            .widthIn(max = maxContentWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    verticalAlignment = Alignment.Top
+                    verticalAlignment = Alignment.Top,
                 ) {
                     Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState()),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
-                        content = inputs
+                        content = inputs,
                     )
                     Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .verticalScroll(rememberScrollState()),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
-                        content = results
+                        content = results,
                     )
                 }
             }
@@ -166,24 +175,24 @@ fun AdaptiveTwoPane(
 fun SectionCard(
     title: String? = null,
     modifier: Modifier = Modifier,
-    content: ColumnScopeContent
+    content: ColumnScopeContent,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             if (title != null) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(vertical = 10.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                 )
             }
             content()
@@ -198,7 +207,7 @@ fun ExpandableSectionCard(
     modifier: Modifier = Modifier,
     initiallyExpanded: Boolean = false,
     subtitle: String? = null,
-    content: ColumnScopeContent
+    content: ColumnScopeContent,
 ) {
     var expanded by rememberSaveable(title) { mutableStateOf(initiallyExpanded) }
     val expandedState = stringResource(R.string.state_expanded)
@@ -211,48 +220,48 @@ fun ExpandableSectionCard(
         modifier = modifier.fillMaxWidth(),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        stateDescription = if (expanded) expandedState else collapsedState
-                    }
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = toggleLabel,
-                        onClick = hapticToggle
-                    ),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            stateDescription = if (expanded) expandedState else collapsedState
+                        }.clickable(
+                            role = Role.Button,
+                            onClickLabel = toggleLabel,
+                            onClick = hapticToggle,
+                        ),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                     if (subtitle != null && !expanded) {
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 Icon(
                     imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                     contentDescription = toggleLabel,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             AnimatedVisibility(visible = expanded) {
                 Column {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 10.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                     )
                     content()
                 }
@@ -267,33 +276,34 @@ fun StatTile(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    caption: String? = null
+    caption: String? = null,
 ) {
     Card(
         modifier = modifier,
         shape = TileShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(
                 label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 value,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (caption != null) {
                 Text(
                     caption,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -306,7 +316,7 @@ fun ResultRow(
     value: String,
     modifier: Modifier = Modifier,
     emphasize: Boolean = false,
-    valueColor: androidx.compose.ui.graphics.Color? = null
+    valueColor: androidx.compose.ui.graphics.Color? = null,
 ) {
     val labelStyle =
         if (emphasize) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge
@@ -317,14 +327,15 @@ fun ResultRow(
         // At large accessibility font sizes a side-by-side row leaves no room for long
         // labels, so stack the value under the label and keep it end-aligned.
         Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
         ) {
             Text(
                 text = label,
                 style = labelStyle,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(2.dp))
             Text(
@@ -333,25 +344,26 @@ fun ResultRow(
                 fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
                 color = resolvedValueColor,
                 textAlign = TextAlign.End,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     } else {
         BoxWithConstraints(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
         ) {
             val rowMaxWidth = maxWidth
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.Top,
             ) {
                 Text(
                     text = label,
                     style = labelStyle,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(12.dp))
                 // Cap the value at 55% so a very large number can never squeeze the
@@ -362,7 +374,7 @@ fun ResultRow(
                     fontWeight = if (emphasize) FontWeight.Bold else FontWeight.SemiBold,
                     color = resolvedValueColor,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.widthIn(max = rowMaxWidth * 0.55f)
+                    modifier = Modifier.widthIn(max = rowMaxWidth * 0.55f),
                 )
             }
         }
@@ -377,7 +389,7 @@ fun AmountField(
     modifier: Modifier = Modifier,
     prefix: String? = null,
     supporting: String? = null,
-    maxValue: Double? = null
+    maxValue: Double? = null,
 ) {
     val malformed = value.isMalformedAmount()
     var maxWarning by rememberSaveable { mutableStateOf(false) }
@@ -385,16 +397,18 @@ fun AmountField(
     val externallyOverMax = maxValue != null && parsed != null && parsed > maxValue
     val resolvedPrefix = prefix ?: stringResource(R.string.currency_symbol)
     val invalidAmountMessage = stringResource(R.string.amount_error_invalid)
-    val maxAmountMessage = if (maxValue != null) {
-        stringResource(R.string.amount_error_max, formatInr(maxValue))
-    } else {
-        ""
-    }
-    val supportingMessage = when {
-        malformed -> invalidAmountMessage
-        maxWarning && maxValue != null -> maxAmountMessage
-        else -> supporting
-    }
+    val maxAmountMessage =
+        if (maxValue != null) {
+            stringResource(R.string.amount_error_max, formatInr(maxValue))
+        } else {
+            ""
+        }
+    val supportingMessage =
+        when {
+            malformed -> invalidAmountMessage
+            maxWarning && maxValue != null -> maxAmountMessage
+            else -> supporting
+        }
 
     // If another input (basic %, regime, age, PF toggle…) lowers the cap below the
     // stored value, clamp the state and surface the warning immediately.
@@ -411,11 +425,12 @@ fun AmountField(
     var fieldValue by remember {
         mutableStateOf(TextFieldValue(value, TextRange(value.length)))
     }
-    val displayValue = if (fieldValue.text == value) {
-        fieldValue
-    } else {
-        TextFieldValue(value, TextRange(value.length))
-    }
+    val displayValue =
+        if (fieldValue.text == value) {
+            fieldValue
+        } else {
+            TextFieldValue(value, TextRange(value.length))
+        }
 
     OutlinedTextField(
         value = displayValue,
@@ -423,15 +438,18 @@ fun AmountField(
             val capped = capAmountInput(new.text, maxValue)
             maxWarning = capped.clamped
             val nextText = capped.text
-            val nextSelection = if (capped.clamped) {
-                TextRange(nextText.length)
-            } else {
-                val start = mapSanitizedOffset(new.text, new.selection.start)
-                    .coerceIn(0, nextText.length)
-                val end = mapSanitizedOffset(new.text, new.selection.end)
-                    .coerceIn(0, nextText.length)
-                TextRange(start, end)
-            }
+            val nextSelection =
+                if (capped.clamped) {
+                    TextRange(nextText.length)
+                } else {
+                    val start =
+                        mapSanitizedOffset(new.text, new.selection.start)
+                            .coerceIn(0, nextText.length)
+                    val end =
+                        mapSanitizedOffset(new.text, new.selection.end)
+                            .coerceIn(0, nextText.length)
+                    TextRange(start, end)
+                }
             fieldValue = TextFieldValue(nextText, nextSelection)
             if (nextText != value) onValueChange(nextText)
         },
@@ -442,12 +460,13 @@ fun AmountField(
         shape = TileShape,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         visualTransformation = IndianAmountVisualTransformation,
-        supportingText = if (supportingMessage != null) {
-            { Text(supportingMessage) }
-        } else {
-            null
-        },
-        modifier = modifier.fillMaxWidth()
+        supportingText =
+            if (supportingMessage != null) {
+                { Text(supportingMessage) }
+            } else {
+                null
+            },
+        modifier = modifier.fillMaxWidth(),
     )
 }
 
@@ -458,14 +477,15 @@ fun LabeledSwitch(
     onCheckedChange: (Boolean) -> Unit,
     description: String? = null,
     modifier: Modifier = Modifier,
-    switchModifier: Modifier = Modifier
+    switchModifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
@@ -473,7 +493,7 @@ fun LabeledSwitch(
                 Text(
                     description,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -481,7 +501,7 @@ fun LabeledSwitch(
         Switch(
             checked = checked,
             onCheckedChange = rememberHapticChange(onCheckedChange),
-            modifier = switchModifier
+            modifier = switchModifier,
         )
     }
 }

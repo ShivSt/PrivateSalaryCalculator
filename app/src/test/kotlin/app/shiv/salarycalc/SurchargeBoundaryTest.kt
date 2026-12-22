@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.logic.TaxCalculator
@@ -12,10 +14,10 @@ import org.junit.Test
  * below are chosen to land on exact taxable incomes around each threshold.
  */
 class SurchargeBoundaryTest {
-
     private val eps = 0.01
 
     private fun newTax(gross: Double) = TaxCalculator.calculate(gross, Regime.NEW)
+
     private fun oldTax(gross: Double) = TaxCalculator.calculate(gross, Regime.OLD)
 
     @Test

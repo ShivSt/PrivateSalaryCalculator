@@ -2,7 +2,8 @@ name: Dependency Submission
 
 # Submits the Gradle dependency graph to GitHub for Dependabot vulnerability alerts.
 # Requires the repository's Dependency graph setting (Settings -> Code security and
-# analysis) to be enabled; until then the action warns and the job stays green.
+# analysis) to be enabled; until then the action warns, the job stays green, and the
+# follow-up step emits a workflow warning so the missing alerts are visible.
 # Runs on pushes to main only: pull requests from public forks receive a read-only
 # GITHUB_TOKEN, so the required `contents: write` permission is unavailable there.
 on:
@@ -35,3 +36,14 @@ jobs:
         with:
           # Keep pushes green until the repository's Dependency graph setting is enabled.
           dependency-graph-continue-on-failure: true
+
+      - name: Warn when the Dependency graph is unavailable
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The submission action cannot fail the job in continue-on-failure mode, so
+          # check whether the graph actually exists and surface it as an annotation.
+          if ! gh api "repos/${GITHUB_REPOSITORY}/dependency-graph/sbom" > /dev/null 2>&1; then
+            echo "::warning::Dependency graph unavailable - Dependabot alerts may be missing. Enable it under Settings -> Code security and analysis -> Dependency graph."
+          fi

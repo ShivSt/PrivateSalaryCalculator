@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import androidx.compose.ui.text.AnnotatedString
@@ -6,9 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AmountVisualTransformationTest {
-
-    private fun transformed(raw: String) =
-        IndianAmountVisualTransformation.filter(AnnotatedString(raw))
+    private fun transformed(raw: String) = IndianAmountVisualTransformation.filter(AnnotatedString(raw))
 
     @Test
     fun groupsIndianDigitsAndLeavesMalformedInputUnchanged() {

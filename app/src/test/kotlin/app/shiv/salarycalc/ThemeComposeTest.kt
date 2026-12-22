@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import androidx.compose.material3.MaterialTheme
@@ -18,9 +20,10 @@ import org.robolectric.annotation.GraphicsMode
 /** Verifies that toggling [SalaryCalcTheme] actually applies the light/dark color schemes (#33). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+// Robolectric 4.18.1 (latest stable) has no API 37 runtime here, so the UI tests stay
+// on API 35 until the upgrade tracked in #154. The app itself targets 37.
 @Config(sdk = [35])
 class ThemeComposeTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 

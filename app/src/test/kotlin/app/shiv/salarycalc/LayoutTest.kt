@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.ui.components.TWO_PANE_MIN_WIDTH_DP
@@ -8,7 +10,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LayoutTest {
-
     @Test
     fun phoneWidthsStaySingleColumn() {
         assertFalse(isTwoPaneLayout(0f))

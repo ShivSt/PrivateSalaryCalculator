@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.logic.SalaryCalculator
@@ -14,7 +16,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TaxCalculatorTest {
-
     private val eps = 1.0
 
     // ---------- New regime ----------
@@ -173,9 +174,9 @@ class TaxCalculatorTest {
                 1_600_000.0 to 0.15,
                 2_000_000.0 to 0.20,
                 2_400_000.0 to 0.25,
-                null to 0.30
+                null to 0.30,
             ),
-            nr.slabs.map { it.upTo to it.rate }
+            nr.slabs.map { it.upTo to it.rate },
         )
 
         val or = cfg.oldRegime
@@ -187,7 +188,7 @@ class TaxCalculatorTest {
         assertEquals(500_000.0, or.exemptionSuperSenior, eps)
         assertEquals(
             listOf(500_000.0 to 0.05, 1_000_000.0 to 0.20, null to 0.30),
-            or.upperBrackets.map { it.upTo to it.rate }
+            or.upperBrackets.map { it.upTo to it.rate },
         )
         assertEquals(150_000.0, or.cap80C, eps)
         assertEquals(50_000.0, or.cap80CCD1B, eps)
@@ -202,9 +203,9 @@ class TaxCalculatorTest {
                 5_000_000.0 to 0.10,
                 10_000_000.0 to 0.15,
                 20_000_000.0 to 0.25,
-                50_000_000.0 to 0.37
+                50_000_000.0 to 0.37,
             ),
-            cfg.surchargeBands.map { it.incomeAbove to it.rate }
+            cfg.surchargeBands.map { it.incomeAbove to it.rate },
         )
         assertEquals(0.25, cfg.newRegimeSurchargeCap, eps)
     }
@@ -270,9 +271,13 @@ class TaxCalculatorTest {
     fun oldRegime_80D_isCappedAt50k_seniorAndSuperSenior() {
         val d = TaxDeductions(section80D = 80_000.0)
         for (band in listOf(AgeBand.SENIOR_60_80, AgeBand.SUPER_SENIOR_80_PLUS)) {
-            val r = TaxCalculator.calculate(
-                1_200_000.0, Regime.OLD, ageBand = band, deductions = d
-            )
+            val r =
+                TaxCalculator.calculate(
+                    1_200_000.0,
+                    Regime.OLD,
+                    ageBand = band,
+                    deductions = d,
+                )
             assertEquals(1_100_000.0, r.taxableIncome, eps) // 12L - 50k std - 50k cap
         }
     }
@@ -384,9 +389,13 @@ class TaxCalculatorTest {
 
     @Test
     fun professionalTax_ignored_whenNotSalaried() {
-        val r = TaxCalculator.calculate(
-            1_000_000.0, Regime.OLD, salaried = false, professionalTax = 2_400.0
-        )
+        val r =
+            TaxCalculator.calculate(
+                1_000_000.0,
+                Regime.OLD,
+                salaried = false,
+                professionalTax = 2_400.0,
+            )
         assertEquals(1_000_000.0, r.taxableIncome, eps)
     }
 
@@ -394,13 +403,14 @@ class TaxCalculatorTest {
 
     @Test
     fun salary_breakdown_addsUp() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(annualCtc = 1_200_000.0, regime = Regime.NEW)
-        )
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(annualCtc = 1_200_000.0, regime = Regime.NEW),
+            )
         assertEquals(
             res.annualCtc,
             res.grossSalary + res.employerPf + res.gratuity + res.employerNps,
-            eps
+            eps,
         )
         assertEquals(res.grossSalary, res.basic + res.hra + res.specialAllowance, eps)
         assertEquals(0.0, res.incomeTax, eps) // 12L new regime -> no tax after rebate
@@ -410,20 +420,27 @@ class TaxCalculatorTest {
     fun salary_structureClamped_clampsSpecialAllowanceToZero() {
         // Basic 60% + metro HRA 30% = 90% of CTC, while employer PF (7.2%) and gratuity
         // (4.81% of basic) leave only 89.914% as cash gross -> the split doesn't fit.
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 1_000_000.0,
-                basicPercentOfCtc = 0.60,
-                metro = true,
-                includeGratuity = true,
-                regime = Regime.NEW
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 1_000_000.0,
+                    basicPercentOfCtc = 0.60,
+                    metro = true,
+                    includeGratuity = true,
+                    regime = Regime.NEW,
+                ),
             )
-        )
         assertTrue(res.structureClamped)
         assertEquals(0.0, res.specialAllowance, eps)
         listOf(
-            res.basic, res.hra, res.specialAllowance, res.employerPf, res.employeePf,
-            res.gratuity, res.employerNps, res.grossSalary
+            res.basic,
+            res.hra,
+            res.specialAllowance,
+            res.employerPf,
+            res.employeePf,
+            res.gratuity,
+            res.employerNps,
+            res.grossSalary,
         ).forEach { assertTrue("negative component: $it", it >= 0.0) }
     }
 
@@ -437,14 +454,15 @@ class TaxCalculatorTest {
 
     @Test
     fun salary_employerNps_isCarvedFromCtc_andCapped() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 2_000_000.0,
-                basicPercentOfCtc = 0.50,
-                employerNps80CCD2 = 200_000.0,
-                regime = Regime.NEW
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 2_000_000.0,
+                    basicPercentOfCtc = 0.50,
+                    employerNps80CCD2 = 200_000.0,
+                    regime = Regime.NEW,
+                ),
             )
-        )
         assertEquals(200_000.0, res.employerNps, eps)
         // basic = 10L, new-regime cap 14% => 1.4L deductible
         assertEquals(140_000.0, res.nps80CCD2Applied, eps)
@@ -452,16 +470,17 @@ class TaxCalculatorTest {
 
     @Test
     fun salary_oldRegime_employerNps_isCappedAt10PercentOfBasic() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 2_000_000.0,
-                basicPercentOfCtc = 0.50,
-                employerNps80CCD2 = 200_000.0,
-                regime = Regime.OLD,
-                professionalTaxAnnual = 0.0,
-                includeEmployeePfIn80C = false
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 2_000_000.0,
+                    basicPercentOfCtc = 0.50,
+                    employerNps80CCD2 = 200_000.0,
+                    regime = Regime.OLD,
+                    professionalTaxAnnual = 0.0,
+                    includeEmployeePfIn80C = false,
+                ),
             )
-        )
         // basic = ₹10L; old-regime cap 10% => ₹1L deductible (new regime stays 14%)
         assertEquals(100_000.0, res.nps80CCD2Applied, eps)
         // taxable = 20L - 1.2L employer PF - 50k std - 1L NPS = 17.3L
@@ -470,21 +489,23 @@ class TaxCalculatorTest {
 
     @Test
     fun salary_oldRegime_employeePf_isAddedTo80C_andCapped() {
-        val base = SalaryInputs(
-            annualCtc = 2_000_000.0,
-            basicPercentOfCtc = 0.50,
-            regime = Regime.OLD,
-            professionalTaxAnnual = 0.0
-        )
+        val base =
+            SalaryInputs(
+                annualCtc = 2_000_000.0,
+                basicPercentOfCtc = 0.50,
+                regime = Regime.OLD,
+                professionalTaxAnnual = 0.0,
+            )
         // gross for tax = 20L - 1.2L employer PF = 18.8L; employee PF = 12% of 10L = 1.2L
 
         val withPf = SalaryCalculator.calculate(base)
         // 18.8L - 50k std - 1.2L 80C = 17.1L
         assertEquals(1_710_000.0, withPf.tax.taxableIncome, eps)
 
-        val manualPlusPf = SalaryCalculator.calculate(
-            base.copy(deductions = TaxDeductions(section80C = 100_000.0))
-        )
+        val manualPlusPf =
+            SalaryCalculator.calculate(
+                base.copy(deductions = TaxDeductions(section80C = 100_000.0)),
+            )
         // 1L manual + 1.2L PF = 2.2L, capped at 1.5L -> 18.8L - 50k - 1.5L = 16.8L
         assertEquals(1_680_000.0, manualPlusPf.tax.taxableIncome, eps)
 
@@ -495,79 +516,87 @@ class TaxCalculatorTest {
 
     @Test
     fun salary_newRegime_ignores80C() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(
-                annualCtc = 2_000_000.0,
-                basicPercentOfCtc = 0.50,
-                regime = Regime.NEW,
-                professionalTaxAnnual = 0.0,
-                deductions = TaxDeductions(section80C = 100_000.0)
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(
+                    annualCtc = 2_000_000.0,
+                    basicPercentOfCtc = 0.50,
+                    regime = Regime.NEW,
+                    professionalTaxAnnual = 0.0,
+                    deductions = TaxDeductions(section80C = 100_000.0),
+                ),
             )
-        )
         // 18.8L gross - 75k std = 18.05L; neither PF nor 80C applies in the new regime
         assertEquals(1_805_000.0, res.tax.taxableIncome, eps)
     }
 
     @Test
     fun salary_professionalTaxReducesTaxableIncome() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW, professionalTaxAnnual = 2_400.0)
-        )
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW, professionalTaxAnnual = 2_400.0),
+            )
         // gross 18.8L - 75k std - 2.4k PT
         assertEquals(1_802_600.0, res.tax.taxableIncome, eps)
     }
 
     @Test
     fun employeePf_helper_matchesSalaryBreakdown() {
-        val normal = SalaryCalculator.calculate(
-            SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50)
-        )
-        assertEquals(normal.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, false), eps)
+        val normal =
+            SalaryCalculator.calculate(
+                SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50),
+            )
+        assertEquals(normal.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, false, FinancialYear.latest), eps)
 
-        val capped = SalaryCalculator.calculate(
-            SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50, pfCappedAt15k = true)
-        )
+        val capped =
+            SalaryCalculator.calculate(
+                SalaryInputs(annualCtc = 2_000_000.0, basicPercentOfCtc = 0.50, pfCappedAt15k = true),
+            )
         assertEquals(21_600.0, capped.employeePf, eps)
-        assertEquals(capped.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, true), eps)
+        assertEquals(capped.employeePf, SalaryCalculator.employeePf(2_000_000.0, 0.50, true, FinancialYear.latest), eps)
     }
 
     @Test
     fun salary_and_taxTabs_agree_withSharedInputs() {
-        val inputs = SalaryInputs(
-            annualCtc = 2_000_000.0,
-            basicPercentOfCtc = 0.50,
-            regime = Regime.OLD,
-            professionalTaxAnnual = 2_400.0,
-            includeEmployeePfIn80C = true,
-            deductions = TaxDeductions(section80C = 50_000.0, section80D = 25_000.0)
-        )
+        val inputs =
+            SalaryInputs(
+                annualCtc = 2_000_000.0,
+                basicPercentOfCtc = 0.50,
+                regime = Regime.OLD,
+                professionalTaxAnnual = 2_400.0,
+                includeEmployeePfIn80C = true,
+                deductions = TaxDeductions(section80C = 50_000.0, section80D = 25_000.0),
+            )
         val salary = SalaryCalculator.calculate(inputs)
 
         // Income Tax tab: same shared fields + gross income = the salary's gross for tax.
-        val pf = SalaryCalculator.employeePf(2_000_000.0, 0.50, false)
+        val pf = SalaryCalculator.employeePf(2_000_000.0, 0.50, false, FinancialYear.latest)
         assertEquals(salary.employeePf, pf, eps)
-        val direct = TaxCalculator.calculate(
-            grossIncome = salary.grossSalary + salary.employerNps,
-            regime = Regime.OLD,
-            financialYear = inputs.financialYear,
-            ageBand = inputs.ageBand,
-            deductions = TaxDeductions(
-                nps80CCD2 = salary.nps80CCD2Applied,
-                section80C = 50_000.0 + pf,
-                section80D = 25_000.0
-            ),
-            salaried = true,
-            professionalTax = 2_400.0
-        )
+        val direct =
+            TaxCalculator.calculate(
+                grossIncome = salary.grossSalary + salary.employerNps,
+                regime = Regime.OLD,
+                financialYear = inputs.financialYear,
+                ageBand = inputs.ageBand,
+                deductions =
+                    TaxDeductions(
+                        nps80CCD2 = salary.nps80CCD2Applied,
+                        section80C = 50_000.0 + pf,
+                        section80D = 25_000.0,
+                    ),
+                salaried = true,
+                professionalTax = 2_400.0,
+            )
         assertEquals(salary.tax.taxableIncome, direct.taxableIncome, eps)
         assertEquals(salary.tax.totalTax, direct.totalTax, eps)
     }
 
     @Test
     fun salary_inHand_isPositiveAndBelowGross() {
-        val res = SalaryCalculator.calculate(
-            SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW)
-        )
+        val res =
+            SalaryCalculator.calculate(
+                SalaryInputs(annualCtc = 2_000_000.0, regime = Regime.NEW),
+            )
         assertTrue(res.annualInHand > 0)
         assertTrue(res.annualInHand < res.grossSalary)
     }

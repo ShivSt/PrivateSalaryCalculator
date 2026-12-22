@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc
 
 import app.shiv.salarycalc.logic.InputLimits
@@ -8,9 +10,9 @@ import app.shiv.salarycalc.model.TaxData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.roundToInt
 
 class InputLimitsTest {
-
     private val eps = 0.01
 
     @Test
@@ -23,20 +25,38 @@ class InputLimitsTest {
             assertEquals(
                 140_000.0,
                 InputLimits.employerNpsCap(1_000_000.0, Regime.NEW, fy),
-                eps
+                eps,
             )
             assertEquals(
                 100_000.0,
                 InputLimits.employerNpsCap(1_000_000.0, Regime.OLD, fy),
-                eps
+                eps,
             )
         }
         assertEquals(0.0, InputLimits.employerNpsCap(0.0, Regime.NEW, FinancialYear.latest), eps)
         assertEquals(
             0.0,
             InputLimits.employerNpsCap(-100_000.0, Regime.OLD, FinancialYear.latest),
-            eps
+            eps,
         )
+    }
+
+    @Test
+    fun employerNpsRatePercent_matchesTaxDataForEveryRegimeAndFinancialYear() {
+        for (fy in FinancialYear.entries) {
+            for (regime in Regime.entries) {
+                val rate =
+                    when (regime) {
+                        Regime.NEW -> TaxData.config(fy).newRegime.npsEmployerCapRate
+                        Regime.OLD -> TaxData.config(fy).oldRegime.npsEmployerCapRate
+                    }
+                assertEquals(rate, InputLimits.employerNpsCapRate(regime, fy), 1e-9)
+                assertEquals(
+                    (rate * 100).roundToInt(),
+                    InputLimits.employerNpsRatePercent(regime, fy),
+                )
+            }
+        }
     }
 
     @Test
@@ -51,7 +71,7 @@ class InputLimitsTest {
             assertEquals(
                 or.cap80DSenior,
                 InputLimits.section80DCap(AgeBand.SUPER_SENIOR_80_PLUS, fy),
-                eps
+                eps,
             )
         }
         assertEquals(150_000.0, InputLimits.section80CCap(FinancialYear.latest), eps)
@@ -73,6 +93,6 @@ class InputLimitsTest {
     @Test
     fun practicalLimits_coverAllUserDataPoints() {
         assertTrue(InputLimits.MAX_ANNUAL_AMOUNT >= 10_000_000.0)
-        assertEquals(2_500.0, InputLimits.PROFESSIONAL_TAX_MAX, eps)
+        assertEquals(2_500.0, InputLimits.professionalTaxMax(FinancialYear.latest), eps)
     }
 }

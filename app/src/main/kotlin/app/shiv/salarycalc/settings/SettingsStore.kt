@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package app.shiv.salarycalc.settings
 
+import android.annotation.SuppressLint
 import android.content.Context
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
@@ -10,15 +13,18 @@ import app.shiv.salarycalc.ui.theme.ThemeMode
  * color, haptic feedback, screenshot blocking). No salary, income, or any other
  * user-entered value is ever persisted. There is no network access.
  */
-class SettingsStore(context: Context) {
-
-    private val prefs = context.applicationContext
-        .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+class SettingsStore(
+    context: Context,
+) {
+    private val prefs =
+        context.applicationContext
+            .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
     var themeMode: ThemeMode
-        get() = runCatching {
-            ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.SYSTEM.name)!!)
-        }.getOrDefault(ThemeMode.SYSTEM)
+        get() =
+            runCatching {
+                ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.SYSTEM.name)!!)
+            }.getOrDefault(ThemeMode.SYSTEM)
         set(value) {
             prefs.edit().putString(KEY_THEME, value.name).apply()
         }
@@ -37,11 +43,20 @@ class SettingsStore(context: Context) {
             prefs.edit().putBoolean(KEY_HAPTIC_FEEDBACK, value).apply()
         }
 
-    /** Block screenshots and screen recording with FLAG_SECURE. Off by default. */
+    /**
+     * Block screenshots and screen recording with FLAG_SECURE. Off by default.
+     *
+     * Written with commit() rather than apply(): this is a security flag, and an
+     * asynchronous write lost to a crash right after the toggle would silently leave
+     * the app unblocked on the next launch. The value is a single boolean, so the
+     * synchronous write is negligible.
+     */
     var blockScreenshots: Boolean
         get() = prefs.getBoolean(KEY_BLOCK_SCREENSHOTS, false)
+
+        @SuppressLint("ApplySharedPref")
         set(value) {
-            prefs.edit().putBoolean(KEY_BLOCK_SCREENSHOTS, value).apply()
+            prefs.edit().putBoolean(KEY_BLOCK_SCREENSHOTS, value).commit()
         }
 
     private companion object {

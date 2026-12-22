@@ -27,6 +27,9 @@ so no separate Gradle installation is needed:
 
 # run the JVM unit tests (tax logic + Compose UI smoke tests)
 ./gradlew testDebugUnitTest
+
+# check Kotlin formatting/style
+./gradlew ktlintCheck
 ```
 
 On Windows, use `gradlew.bat` instead of `./gradlew`. The APK outputs are
@@ -37,7 +40,7 @@ variables are set.
 
 ## Requirements
 
-- **compileSdk:** 37.2 (minor API level 2), **targetSdk:** 35
+- **compileSdk:** 37.2 (minor API level 2), **targetSdk:** 37
 - **minSdk:** 24 (Android 7.0) — runs on ~98% of active devices
 - **JDK:** 17
 - **Kotlin:** 2.5.0 (via AGP 9 built-in Kotlin), **AGP:** 9.5.3, **Gradle:** 9.9.4
