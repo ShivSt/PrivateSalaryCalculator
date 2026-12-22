@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Fastlane metadata for app-store listings (`fastlane/metadata/android/en-US`): title, short and full descriptions, a 512px icon and light/dark screenshots for all four pages, which the README now also uses (#176).
 - A security policy (`SECURITY.md`) with private vulnerability reporting, scope, supported versions and response expectations, linked from the README and CONTRIBUTING (#167).
 - Release APKs now carry a build provenance attestation and the release notes end with the APK's SHA-256 and the signing certificate's SHA-256, so a download can be verified with `gh attestation verify`, a checksum or the certificate fingerprint (#168).
 - An architecture guide (`docs/ARCHITECTURE.md`): package map, the `CalculatorState` to projections to sections data flow, the `TaxConfig` schema and a checklist for adding a financial year (#169).
