@@ -334,8 +334,8 @@ class ProjectConventionsTest(unittest.TestCase):
             "actions/workflows/android.yml/badge.svg",
             "img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator",
             "apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator",
-            "docs/get-it-on-github.png",
-            "docs/get-it-on-obtainium.png",
+            "docs/images/get-it-on-github.png",
+            "docs/images/get-it-on-obtainium.png",
             "## Continuous integration",
             "JDK 17",
             "Gradle wrapper",
@@ -357,10 +357,10 @@ class ProjectConventionsTest(unittest.TestCase):
         ):
             self.assertIn(fragment, readme)
         self.assertLess(
-            readme.index("github/v/release"), readme.index("docs/get-it-on-github.png")
+            readme.index("github/v/release"), readme.index("docs/images/get-it-on-github.png")
         )
-        self.assertTrue(exists("docs/get-it-on-github.png"))
-        self.assertTrue(exists("docs/get-it-on-obtainium.png"))
+        self.assertTrue(exists("docs/images/get-it-on-github.png"))
+        self.assertTrue(exists("docs/images/get-it-on-obtainium.png"))
         self.assertNotIn("app-release.apk", readme)
         self.assertNotIn("app-debug.apk", readme)
 
@@ -526,13 +526,15 @@ class ProjectConventionsTest(unittest.TestCase):
         png_magic = b"\x89PNG\r\n\x1a\n"
         for name in (
             "screenshot-salary",
+            "screenshot-salary-dark",
             "screenshot-tax",
+            "screenshot-tax-dark",
             "screenshot-compare",
-            "screenshot-settings",
             "screenshot-compare-dark",
+            "screenshot-settings",
             "screenshot-settings-dark",
         ):
-            path = f"docs/{name}.png"
+            path = f"docs/images/{name}.png"
             self.assertIn(path, readme)
             self.assertTrue(exists(path), f"missing {path}")
             self.assertEqual(
