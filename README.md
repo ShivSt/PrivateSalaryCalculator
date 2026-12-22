@@ -133,6 +133,10 @@ To install and auto-update straight from these releases, add
 `https://github.com/ShivSt/PrivateSalaryCalculator` in
 [Obtainium](https://github.com/ImranR98/Obtainium) (or tap the Obtainium badge above).
 
+Every APK is attested by the release workflow and its SHA-256 is listed in the release
+notes. To verify a download, see
+[Privacy by design › Verify the binary](docs/PRIVACY.md#verify-the-binary).
+
 
 ---
 

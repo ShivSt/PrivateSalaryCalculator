@@ -261,6 +261,11 @@ class ProjectConventionsTest(unittest.TestCase):
             "name: release-metadata",
             "actions/download-artifact@",
             "# v8",
+            "attest-build-provenance",
+            "attestations: write",
+            "id-token: write",
+            "sha256sum",
+            "Signing certificate SHA-256",
         ):
             self.assertIn(fragment, workflow)
         self.assertRegex(workflow, r"(?m)^  build:\s*$")

@@ -94,7 +94,8 @@ version. Major bumps are only produced by the manual release path or an explicit
 Both paths use the same scripts and follow the same order, shown as two visible jobs in
 the workflow: prepare the version and changelog, build, test and sign the release, verify
 the signed APK with `apksigner`, commit `chore(release): vX.Y.Z`, create an annotated tag
-`vX.Y.Z` on that same commit, push the commit and tag to `main`, create the GitHub Release
+`vX.Y.Z` on that same commit, push the commit and tag to `main`, attest the APK's build
+provenance, append its SHA-256 to the release notes, create the GitHub Release
 with the signed release APK and the new changelog section as release notes, and sync
 `main` back into `beta`. Because the version bump, changelog and tag all point at the same
 commit, the tag always matches what is built into the APK. A failed signing, verification
@@ -112,7 +113,10 @@ The workflow stages are:
   [`app/proguard-rules.pro`](../app/proguard-rules.pro).
 - **`release`** runs after `build` (`needs: build`) and is skipped for a dry run. It
   downloads the artifacts, applies the prepared version and changelog, commits, tags and
-  pushes to `main`, creates the GitHub Release and syncs `main` back into `beta`.
+  pushes to `main`, attests the APK's build provenance, appends its SHA-256 to the
+  release notes, creates the GitHub Release and syncs `main` back into `beta`. The
+  attestation permissions (`attestations: write`, `id-token: write`) are granted to this
+  job only.
 
 Both jobs use the `release-android` environment, so the `main`-only deployment branch
 policy applies to publishing as well as signing.
@@ -175,7 +179,13 @@ and the [latest release](https://github.com/ShivSt/PrivateSalaryCalculator/relea
   intentionally omits the version because each release's assets are scoped to its tag.
 - Verify the signing certificate locally with
   `apksigner verify --verbose --print-certs PrivateSalaryCalc.apk` (from Android SDK
-  build-tools).
+  build-tools). Its SHA-256 digest should match the **Signing certificate SHA-256** line
+  at the end of the release notes.
+- Verify the build provenance and checksum:
+  - `gh attestation verify PrivateSalaryCalc.apk -R ShivSt/PrivateSalaryCalculator`
+    checks that the APK was produced by this repository's release workflow.
+  - `sha256sum PrivateSalaryCalc.apk` (or `certutil -hashfile PrivateSalaryCalc.apk SHA256`
+    on Windows) should match the **APK SHA-256** line at the end of the release notes.
 - On a device, download `PrivateSalaryCalc.apk` from the release's **Assets**, open it and
   allow installation from the browser or file manager when prompted (Android 7.0 / API 24
   or newer). From a computer with `adb`, run `adb install -r PrivateSalaryCalc.apk`.
@@ -283,6 +293,9 @@ anything is built.
   `apksigner verify --verbose --print-certs` before uploading the `PrivateSalaryCalc`
   artifact and attaching `PrivateSalaryCalc.apk` to the GitHub Release. If signing or
   verification fails, the run stops before any commit, tag or release is created.
+- The verification step reads the signer certificate's SHA-256 digest from `apksigner`,
+  and the release job adds it (colon-separated, uppercase) to the release notes, so
+  users can compare it with `apksigner verify --print-certs` on their download.
 - [`app/proguard-rules.pro`](../app/proguard-rules.pro) holds the R8 rules. Add narrow
   keep rules there only if a release build surfaces a minification problem; do not
   disable obfuscation.
