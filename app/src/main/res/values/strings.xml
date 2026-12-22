@@ -322,6 +322,7 @@
     <string name="feature_point_deductions">Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA</string>
     <string name="feature_point_hra_80c_helpers">Work out your HRA exemption and track your 80C investments</string>
     <string name="feature_point_offer_compare">Compare two job offers side by side (kept in memory only)</string>
+    <string name="feature_point_scope">Estimate salaried, normal-rate income tax - capital gains and other special-rate income aren\'t covered</string>
     <string name="about_disclaimer_title">Disclaimer</string>
     <string name="about_disclaimer_subtitle">Estimator only — not financial or tax advice</string>
     <string name="about_disclaimer_body">This is an estimator to help you understand your salary and taxes. Actual figures depend on your employer\'s structure and your full tax situation. It is not financial or tax advice. For filing, consult a qualified professional or the Income Tax Department\'s official utility.</string>

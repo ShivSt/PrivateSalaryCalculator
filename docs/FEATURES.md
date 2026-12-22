@@ -133,6 +133,34 @@ into the compact top bar while you scroll down and expands again when you scroll
 the top. Each destination keeps its own banner and scroll state, so switching tabs keeps
 the header in step with that tab's scroll position.
 
+## Scope: what is covered and what is not
+
+The estimator models one taxpayer profile: an **individual resident** with
+**salaried income** (entered as gross salary), under the New or Old regime for the
+selected financial year.
+
+Covered:
+
+- Salary structure from CTC (basic, HRA, special allowance, employer PF, gratuity,
+  employer NPS), professional tax and the standard deduction.
+- Old-regime deductions: 80C (including employee PF), 80D (by age band), 80CCD(1B),
+  80CCD(2) in both regimes, home-loan interest, HRA exemption and other deductions.
+- 87A rebate, surcharge (both with marginal relief) and cess.
+
+Not covered, so the figure can differ from a real return:
+
+- Special-rate income such as long-/short-term capital gains (s. 111A/112A), crypto
+  (s. 115BBH), lottery or other winnings.
+- Non-resident status, HUF or other taxpayer types, and clubbing of income.
+- House-property income or loss, capital losses, set-off and carry-forward.
+- Business, professional or presumptive income.
+- Deductions beyond the ones listed above, e.g. 80TTA/80TTB, 80E, 80EE/80EEA/80EEB,
+  80G, 80GG, 80U, 80DD/80DDB.
+- Multiple employers or Form 16 reconciliation, TDS, advance tax and interest under
+  s. 234A/234B/234C, AMT, arrears relief (s. 89), foreign income or DTAA relief.
+- State-specific professional-tax slabs (one annual amount is used).
+- Filing utilities (ITR JSON, challans).
+
 ## Known gaps and planned work
 
 Real device screenshots are tracked in [issue #87](https://github.com/ShivSt/PrivateSalaryCalculator/issues/87);
