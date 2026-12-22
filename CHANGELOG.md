@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-22
+
 ### Added
 - Fastlane metadata for app-store listings (`fastlane/metadata/android/en-US`): title, short and full descriptions, a 512px icon and light/dark screenshots for all four pages, which the README now also uses (#176).
 - A security policy (`SECURITY.md`) with private vulnerability reporting, scope, supported versions and response expectations, linked from the README and CONTRIBUTING (#167).
