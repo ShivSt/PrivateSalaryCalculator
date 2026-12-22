@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icon.svg" width="120" alt="App icon" />
+<img src="docs/images/icon.svg" width="120" alt="App icon" />
 
 # Salary Calculator
 
@@ -13,8 +13,8 @@ All core functionality for an "Indian Salary Calculator" app — with
 [![Release](https://img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator?label=Release)](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
 [![License](https://img.shields.io/badge/License-GPLv3-blue)](LICENSE)
 
-<a href="https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest"><img src="docs/get-it-on-github.png" height="64" alt="Get it on GitHub" /></a>
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator"><img src="docs/get-it-on-obtainium.png" height="64" alt="Get it on Obtainium" /></a>
+<a href="https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest"><img src="docs/images/get-it-on-github.png" height="64" alt="Get it on GitHub" /></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator"><img src="docs/images/get-it-on-obtainium.png" height="64" alt="Get it on Obtainium" /></a>
 
 </div>
 
@@ -29,19 +29,31 @@ All core functionality for an "Indian Salary Calculator" app — with
 
 <div align="center">
 
-<img src="docs/screenshot-salary.png" width="23%" alt="Salary tab (light)" />
+<b>Salary</b><br />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-salary.png" width="45%" alt="Salary tab (light)" />
 &nbsp;
-<img src="docs/screenshot-tax.png" width="23%" alt="Income Tax tab (light)" />
-&nbsp;
-<img src="docs/screenshot-compare.png" width="23%" alt="Compare tab (light)" />
-&nbsp;
-<img src="docs/screenshot-settings.png" width="23%" alt="Settings screen (light)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-salary-dark.png" width="45%" alt="Salary tab (dark)" />
 
 <br /><br />
 
-<img src="docs/screenshot-compare-dark.png" width="23%" alt="Compare tab (dark)" />
+<b>Income Tax</b><br />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-tax.png" width="45%" alt="Income Tax tab (light)" />
 &nbsp;
-<img src="docs/screenshot-settings-dark.png" width="23%" alt="Settings screen (dark)" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6-tax-dark.png" width="45%" alt="Income Tax tab (dark)" />
+
+<br /><br />
+
+<b>Compare</b><br />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-compare.png" width="45%" alt="Compare tab (light)" />
+&nbsp;
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7-compare-dark.png" width="45%" alt="Compare tab (dark)" />
+
+<br /><br />
+
+<b>Settings</b><br />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-settings.png" width="45%" alt="Settings screen (light)" />
+&nbsp;
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8-settings-dark.png" width="45%" alt="Settings screen (dark)" />
 
 </div>
 
@@ -79,6 +91,10 @@ Full detail, including how to verify it: [Privacy by design](docs/PRIVACY.md).
 - **Settings:** theme, Material You, haptic feedback, screenshot blocking, privacy notes
   and About.
 
+Scope: an individual resident with salaried, normal-rate income - capital gains,
+business income and other special provisions are not modelled. See
+[Features › Scope](docs/FEATURES.md#scope-what-is-covered-and-what-is-not).
+
 Full reference: [Features](docs/FEATURES.md).
 
 ---
@@ -88,9 +104,11 @@ Full reference: [Features](docs/FEATURES.md).
 | Page | What it covers |
 |---|---|
 | [Features](docs/FEATURES.md) | Every tab, helper, shared input and known gaps |
+| [Architecture](docs/ARCHITECTURE.md) | Package map, state flow, TaxConfig and adding a financial year |
 | [Privacy by design](docs/PRIVACY.md) | Permissions, storage, backups, clipboard and share |
 | [Building the app](docs/BUILDING.md) | Toolchain, Android Studio / CLI steps, CI |
 | [Releasing](docs/RELEASING.md) | Version bump policy, workflows, signing, download |
+| [Security policy](SECURITY.md) | Private vulnerability reporting, scope and supported versions |
 
 ---
 
@@ -127,6 +145,10 @@ Every release publishes a single asset,
 To install and auto-update straight from these releases, add
 `https://github.com/ShivSt/PrivateSalaryCalculator` in
 [Obtainium](https://github.com/ImranR98/Obtainium) (or tap the Obtainium badge above).
+
+Every APK is attested by the release workflow and its SHA-256 is listed in the release
+notes. To verify a download, see
+[Privacy by design › Verify the binary](docs/PRIVACY.md#verify-the-binary).
 
 
 ---

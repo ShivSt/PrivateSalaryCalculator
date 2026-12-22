@@ -34,6 +34,9 @@ committed Gradle wrapper are all you need (no separate Gradle install).
 On Windows use `gradlew.bat`. There is no emulator job: the Compose UI tests run on the
 JVM with Robolectric as part of the unit-test task.
 
+Code layout, the state flow and how to add a financial year:
+[Architecture](docs/ARCHITECTURE.md).
+
 ## Privacy guardrails
 
 These are non-negotiable and are enforced by tests (`PrivacyConfigTest`,
@@ -71,6 +74,9 @@ New issues use the forms in `.github/ISSUE_TEMPLATE`: **Request a feature** star
 title with `feat: ` and **Report a bug** with `bug: `. A blank issue is also available.
 For questions or open-ended ideas, use
 [Discussions](https://github.com/ShivSt/PrivateSalaryCalculator/discussions).
+
+For a security or privacy vulnerability, do not open a public issue - follow the
+[security policy](SECURITY.md) instead.
 
 ## Picking a good first issue
 

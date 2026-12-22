@@ -142,7 +142,7 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertNotIn("about_features_body", settings)
         self.assertIn("BulletPoint(stringResource(R.string.feature_point_", settings)
         strings = read("app/src/main/res/values/strings.xml")
-        self.assertEqual(8, len(re.findall(r'name="(feature_point_[a-z0-9_]+)"', strings)))
+        self.assertEqual(9, len(re.findall(r'name="(feature_point_[a-z0-9_]+)"', strings)))
         self.assertNotIn("\u2022", strings)
         self.assertNotIn("\\n", strings)
 
@@ -190,6 +190,25 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertIn("./gradlew lintDebug assembleDebug assembleRelease", workflow)
         self.assertIn("app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk", workflow)
         self.assertIn("app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk", workflow)
+
+    def test_github_actions_are_pinned_to_full_commit_shas(self):
+        workflows = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+        self.assertTrue(workflows)
+        for workflow in workflows:
+            for line in workflow.read_text(encoding="utf-8").splitlines():
+                if "uses:" not in line:
+                    continue
+                ref = re.search(r"uses:\s*([^\s#]+)", line).group(1)
+                action, _, version = ref.partition("@")
+                self.assertTrue(
+                    re.fullmatch(r"[0-9a-f]{40}", version),
+                    f"{workflow.name}: {action} must be pinned to a commit SHA, got {version!r}",
+                )
+                self.assertIn(
+                    "# v",
+                    line,
+                    f"{workflow.name}: keep the version in a comment next to the SHA",
+                )
 
     def test_release_bump_policy_is_documented_and_implemented(self):
         docs = read("docs/RELEASING.md")
@@ -240,7 +259,13 @@ class ProjectConventionsTest(unittest.TestCase):
             "cancel-in-progress: false",
             "needs: build",
             "name: release-metadata",
-            "actions/download-artifact@v8",
+            "actions/download-artifact@",
+            "# v8",
+            "attest-build-provenance",
+            "attestations: write",
+            "id-token: write",
+            "sha256sum",
+            "Signing certificate SHA-256",
         ):
             self.assertIn(fragment, workflow)
         self.assertRegex(workflow, r"(?m)^  build:\s*$")
@@ -309,8 +334,8 @@ class ProjectConventionsTest(unittest.TestCase):
             "actions/workflows/android.yml/badge.svg",
             "img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator",
             "apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ShivSt/PrivateSalaryCalculator",
-            "docs/get-it-on-github.png",
-            "docs/get-it-on-obtainium.png",
+            "docs/images/get-it-on-github.png",
+            "docs/images/get-it-on-obtainium.png",
             "## Continuous integration",
             "JDK 17",
             "Gradle wrapper",
@@ -332,10 +357,10 @@ class ProjectConventionsTest(unittest.TestCase):
         ):
             self.assertIn(fragment, readme)
         self.assertLess(
-            readme.index("github/v/release"), readme.index("docs/get-it-on-github.png")
+            readme.index("github/v/release"), readme.index("docs/images/get-it-on-github.png")
         )
-        self.assertTrue(exists("docs/get-it-on-github.png"))
-        self.assertTrue(exists("docs/get-it-on-obtainium.png"))
+        self.assertTrue(exists("docs/images/get-it-on-github.png"))
+        self.assertTrue(exists("docs/images/get-it-on-obtainium.png"))
         self.assertNotIn("app-release.apk", readme)
         self.assertNotIn("app-debug.apk", readme)
 
@@ -462,7 +487,7 @@ class ProjectConventionsTest(unittest.TestCase):
     def test_dependency_submission_workflow_runs_on_main_and_documents_fork_limitation(self):
         workflow = read(".github/workflows/dependency-submission.yml")
         for fragment in (
-            "gradle/actions/dependency-submission@v6",
+            "gradle/actions/dependency-submission@",
             "contents: write",
             "dependency-graph-continue-on-failure: true",
             "dependency-graph/sbom",
@@ -496,23 +521,41 @@ class ProjectConventionsTest(unittest.TestCase):
         for fragment in ("Row(", "OutlinedButton(", "Button("):
             self.assertIn(fragment, summary)
 
-    def test_readme_screenshots_are_committed_pngs(self):
-        readme = read("README.md")
+    def test_fastlane_metadata_is_ready_for_app_listing(self):
+        meta = ROOT / "fastlane" / "metadata" / "android" / "en-US"
+        for name in ("title.txt", "short_description.txt", "full_description.txt"):
+            self.assertTrue((meta / name).is_file(), f"missing fastlane {name}")
+        self.assertEqual(
+            "Salary Calculator", (meta / "title.txt").read_text(encoding="utf-8").strip()
+        )
+        short = (meta / "short_description.txt").read_text(encoding="utf-8").strip()
+        self.assertTrue(0 < len(short) <= 80, f"short description is {len(short)} chars")
+        self.assertIn("internet", short.lower())
+        full = (meta / "full_description.txt").read_text(encoding="utf-8")
+        self.assertGreater(len(full), 200)
+        self.assertIn("- ", full, "full description should use bullet points")
+
         png_magic = b"\x89PNG\r\n\x1a\n"
-        for name in (
-            "screenshot-salary",
-            "screenshot-tax",
-            "screenshot-compare",
-            "screenshot-settings",
-            "screenshot-compare-dark",
-            "screenshot-settings-dark",
-        ):
-            path = f"docs/{name}.png"
-            self.assertIn(path, readme)
-            self.assertTrue(exists(path), f"missing {path}")
-            self.assertEqual(
-                png_magic, (ROOT / path).read_bytes()[:8], f"{path} should be a PNG"
-            )
+        icon = (meta / "images" / "icon.png").read_bytes()
+        self.assertEqual(png_magic, icon[:8], "icon.png should be a PNG")
+        size = (int.from_bytes(icon[16:20], "big"), int.from_bytes(icon[20:24], "big"))
+        self.assertEqual((512, 512), size, "icon.png should be 512x512")
+
+        readme = read("README.md")
+        shots = sorted((meta / "images" / "phoneScreenshots").glob("*.png"))
+        self.assertEqual(8, len(shots), "expected light and dark screenshots for every page")
+        for shot in shots:
+            self.assertEqual(png_magic, shot.read_bytes()[:8], f"{shot.name} should be a PNG")
+            relative = shot.relative_to(ROOT).as_posix()
+            self.assertIn(relative, readme, f"README should show {relative}")
+
+    def test_release_apk_disables_dependency_metadata(self):
+        gradle = read("app/build.gradle.kts")
+        self.assertIn("dependenciesInfo {", gradle)
+        block = gradle[gradle.index("dependenciesInfo {") :]
+        block = block[: block.index("}")]
+        self.assertIn("includeInApk = false", block)
+        self.assertIn("includeInBundle = false", block)
 
     def test_release_workflow_scopes_permissions_per_job(self):
         workflow = read(".github/workflows/release.yml")
@@ -534,6 +577,28 @@ class ProjectConventionsTest(unittest.TestCase):
         ci = read(".github/workflows/android.yml")
         self.assertIn("--configuration releaseRuntimeClasspath", ci)
         self.assertIn("name: runtime-dependencies", ci)
+
+    def test_architecture_guide_documents_the_code_map_and_fy_workflow(self):
+        self.assertIn("docs/ARCHITECTURE.md", read("README.md"))
+        self.assertIn("docs/ARCHITECTURE.md", read("CONTRIBUTING.md"))
+
+        architecture = read("docs/ARCHITECTURE.md")
+        for heading in (
+            "## Package map",
+            "## State and data flow",
+            "## TaxConfig",
+            "## Adding a financial year",
+        ):
+            self.assertIn(heading, architecture)
+        for path in (
+            "app/src/main/kotlin/app/shiv/salarycalc/logic",
+            "app/src/main/kotlin/app/shiv/salarycalc/model/TaxConfig.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/model/TaxDataBlocks.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/model/Fy2026_27.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/ui/state/CalculatorProjections.kt",
+            "app/src/main/kotlin/app/shiv/salarycalc/settings/SettingsStore.kt",
+        ):
+            self.assertTrue(exists(path), f"ARCHITECTURE.md references missing {path}")
 
     def test_license_is_gpl3_or_later_with_spdx_headers(self):
         license_text = read("LICENSE")

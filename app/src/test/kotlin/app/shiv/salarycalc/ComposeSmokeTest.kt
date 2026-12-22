@@ -264,6 +264,39 @@ class ComposeSmokeTest {
     }
 
     @Test
+    fun topBar_leavesCompactSpaceAboveTheFirstCard() {
+        // Regression for #122: the expanded title bar used to be 152dp tall, which pushed
+        // the first card's title down to ~190dp. It should now sit well above that.
+        val density = composeRule.density.density
+        val cardTitleTopDp =
+            composeRule
+                .onNodeWithText("Your CTC")
+                .fetchSemanticsNode()
+                .boundsInRoot
+                .top / density
+        assertTrue("first card starts too low: $cardTitleTopDp dp", cardTitleTopDp <= 160f)
+    }
+
+    @Test
+    fun taxTab_withEmptyCtc_rendersWithoutCrashing() {
+        // Regression: in the Old regime, the PF-in-80C supporting text used %2$s with a
+        // single argument, so Resources.getString threw MissingFormatArgumentException
+        // while the CTC (and therefore employee PF) was empty.
+        composeRule.onNodeWithText("Income Tax").performClick()
+        composeRule.waitForIdle()
+
+        composeRule
+            .onNodeWithText("Enter your annual income to see the tax for the selected regime.")
+            .assertExists()
+        composeRule.onNodeWithText("Old Regime").performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule
+            .onNodeWithText("Uses employee PF from the Salary tab CTC", substring = true)
+            .assertExists()
+    }
+
+    @Test
     fun salaryReset_keepsTheSelectedFinancialYear() {
         composeRule.onNodeWithContentDescription("Financial year, FY 2026-27").performClick()
         composeRule.waitForIdle()

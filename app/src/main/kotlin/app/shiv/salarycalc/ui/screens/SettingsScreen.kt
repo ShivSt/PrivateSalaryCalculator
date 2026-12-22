@@ -143,6 +143,7 @@ fun SettingsScreen(
             BulletPoint(stringResource(R.string.feature_point_deductions))
             BulletPoint(stringResource(R.string.feature_point_hra_80c_helpers))
             BulletPoint(stringResource(R.string.feature_point_offer_compare))
+            BulletPoint(stringResource(R.string.feature_point_scope))
         }
 
         ExpandableSectionCard(

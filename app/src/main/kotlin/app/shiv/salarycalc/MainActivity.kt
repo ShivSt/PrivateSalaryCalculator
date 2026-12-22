@@ -410,7 +410,7 @@ private fun rememberCollapsingTopBarBehavior(): TopAppBarScrollBehavior {
 }
 
 private val CompactBarHeight = 64.dp
-private val ExpandedBarHeight = 152.dp
+private val ExpandedBarHeight = 104.dp
 private const val EXPANDED_TITLE_SCALE = 2f
 
 @OptIn(ExperimentalMaterial3Api::class)
