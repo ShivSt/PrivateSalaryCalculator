@@ -2,8 +2,10 @@
 
 package app.shiv.salarycalc
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -18,8 +20,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextRange
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.formatAmountInput
@@ -102,16 +107,101 @@ class ComposeSmokeTest {
             composeRule.waitForIdle()
             val prefix = raw.substring(0, index + 1)
             val config = field.fetchSemanticsNode().config
+            val displayed = formatAmountInput(prefix)
             assertEquals(
-                formatAmountInput(prefix),
+                displayed,
                 config.getOrNull(SemanticsProperties.EditableText)?.text,
             )
             assertEquals(
-                "caret should stay at the end after ${prefix.length} digits",
-                TextRange(prefix.length),
+                "caret should stay at the end of the displayed text after ${prefix.length} digits",
+                TextRange(displayed.length),
                 config.getOrNull(SemanticsProperties.TextSelectionRange),
             )
         }
+    }
+
+    @Test
+    fun editingAmountWithMultipleDigits_keepsTheDigitsInOrder() {
+        val field =
+            composeRule.onNode(
+                hasSetTextAction() and hasText("Annual CTC (Cost to Company)"),
+            )
+        var raw = "123"
+        field.performTextInput(raw)
+        composeRule.waitForIdle()
+
+        // Insert two digits at the start.
+        field.performTextInputSelection(TextRange(0))
+        field.performTextInput("67")
+        composeRule.waitForIdle()
+        raw = "67$raw"
+        assertAmountDisplayed(field, raw)
+
+        // Insert two digits in the middle: the selection action addresses the ungrouped
+        // text, so offset 4 is after the fourth digit.
+        field.performTextInputSelection(TextRange(4))
+        field.performTextInput("89")
+        composeRule.waitForIdle()
+        raw = raw.substring(0, 4) + "89" + raw.substring(4)
+        assertAmountDisplayed(field, raw)
+
+        // Appending at the end keeps the caret at the end of the displayed text.
+        field.performTextInputSelection(TextRange(raw.length))
+        field.performTextInput("8")
+        composeRule.waitForIdle()
+        raw += "8"
+        val config = field.fetchSemanticsNode().config
+        assertEquals(
+            formatAmountInput(raw),
+            config.getOrNull(SemanticsProperties.EditableText)?.text,
+        )
+        assertEquals(
+            TextRange(formatAmountInput(raw).length),
+            config.getOrNull(SemanticsProperties.TextSelectionRange),
+        )
+    }
+
+    @Test
+    fun deletingDigitsAtTheEnd_keepsTheDisplayGrouped() {
+        val field =
+            composeRule.onNode(
+                hasSetTextAction() and hasText("Annual CTC (Cost to Company)"),
+            )
+        field.performTextInput("12345")
+        composeRule.waitForIdle()
+
+        field.performTextInputSelection(TextRange(3, 5))
+        field.performKeyInput { pressKey(Key.Backspace) }
+        composeRule.waitForIdle()
+
+        assertAmountDisplayed(field, "123")
+    }
+
+    @Test
+    fun replacingSelectedDigitsInTheMiddle_keepsTheDisplayGrouped() {
+        val field =
+            composeRule.onNode(
+                hasSetTextAction() and hasText("Annual CTC (Cost to Company)"),
+            )
+        field.performTextInput("12345")
+        composeRule.waitForIdle()
+
+        field.performTextInputSelection(TextRange(1, 3))
+        field.performTextInput("9")
+        composeRule.waitForIdle()
+
+        assertAmountDisplayed(field, "1945")
+    }
+
+    private fun assertAmountDisplayed(
+        field: SemanticsNodeInteraction,
+        raw: String,
+    ) {
+        val config = field.fetchSemanticsNode().config
+        assertEquals(
+            formatAmountInput(raw),
+            config.getOrNull(SemanticsProperties.EditableText)?.text,
+        )
     }
 
     @Test
@@ -128,8 +218,8 @@ class ComposeSmokeTest {
             config.getOrNull(SemanticsProperties.EditableText)?.text,
         )
         assertEquals(
-            "pasted commas should be dropped from the raw value before the caret",
-            TextRange(7),
+            "pasted commas should be dropped from the raw value, caret at the end of the display",
+            TextRange("12,34,567".length),
             config.getOrNull(SemanticsProperties.TextSelectionRange),
         )
     }

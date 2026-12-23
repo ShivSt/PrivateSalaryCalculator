@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Amount fields now use the `TextFieldState` API with an `OutputTransformation` instead of the deprecated `VisualTransformation`; grouping and caret behavior are unchanged (#186).
 - Android CI also runs weekly on a schedule (Mondays 04:30 UTC on the default branch), so AGP/Compose/Robolectric drift is caught while the repository is quiet.
 
 ## [1.5.1] - 2026-12-22
