@@ -5,6 +5,10 @@ on:
     branches: [ "main", "beta" ]
   pull_request:
     branches: [ "main", "beta" ]
+  schedule:
+    # Weekly drift check, Mondays 04:30 UTC. Scheduled runs always use the
+    # default branch (main) and the workflow file from it.
+    - cron: "30 4 * * 1"
   workflow_dispatch:
 
 permissions:

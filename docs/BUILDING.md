@@ -60,9 +60,10 @@ variables are set.
 ## Continuous integration
 
 [`.github/workflows/android.yml`](../.github/workflows/android.yml) (**Android CI**) runs
-on pushes to `main` and `beta`, on pull requests targeting either branch, and on manual
-`workflow_dispatch`. It is split into visible `test` and `build` stages on
-`ubuntu-latest`, each with a 30-minute timeout:
+on pushes to `main` and `beta`, on pull requests targeting either branch, weekly on a
+schedule (Mondays 04:30 UTC, on the default branch) and on manual `workflow_dispatch`. It
+is split into visible `test` and `build` stages on `ubuntu-latest`, each with a 30-minute
+timeout:
 
 1. **`test`** runs the release version-bump policy tests:
    `python3 -m unittest discover -s scripts -p "test_*.py"`, sets up JDK 17 (Temurin),
