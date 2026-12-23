@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Android lint is clean: the shortcut XML is annotated for API 25, the redundant activity label is gone, strings use proper ellipses and en dashes (FY labels excluded), `SharedPreferences` uses the KTX `edit` extension, `Modifier` parameters come first, and float state uses `mutableFloatStateOf`. The `DataExtractionRules` warning is suppressed because `allowBackup="false"` already disables backups on every Android version.
 - The remaining Kotlin compiler warnings are gone: AutoMirrored icons, the non-deprecated tooltip position provider, the `SliderState` API, a typed local for the shortcut extra, an explicit `try`/`catch` around opening the browser, and the always-true condition in the amount field (#187).
 - Amount fields now use the `TextFieldState` API with an `OutputTransformation` instead of the deprecated `VisualTransformation`; grouping and caret behavior are unchanged (#186).
 - Android CI also runs weekly on a schedule (Mondays 04:30 UTC on the default branch), so AGP/Compose/Robolectric drift is caught while the repository is quiet.

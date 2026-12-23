@@ -5,6 +5,7 @@ package app.shiv.salarycalc.ui.state
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -90,7 +91,7 @@ class CalculatorState(
 
     // Salary tab
     var ctc by mutableStateOf(ctc)
-    var basicPercent by mutableStateOf(basicPercent)
+    var basicPercent by mutableFloatStateOf(basicPercent)
     var metro by mutableStateOf(metro)
     var pfCapped by mutableStateOf(pfCapped)
     var gratuity by mutableStateOf(gratuity)

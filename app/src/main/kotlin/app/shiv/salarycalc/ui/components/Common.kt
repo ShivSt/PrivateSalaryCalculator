@@ -178,8 +178,8 @@ fun AdaptiveTwoPane(
 
 @Composable
 fun SectionCard(
-    title: String? = null,
     modifier: Modifier = Modifier,
+    title: String? = null,
     content: ColumnScopeContent,
 ) {
     Card(
@@ -487,8 +487,8 @@ fun LabeledSwitch(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    description: String? = null,
     modifier: Modifier = Modifier,
+    description: String? = null,
     switchModifier: Modifier = Modifier,
 ) {
     Row(

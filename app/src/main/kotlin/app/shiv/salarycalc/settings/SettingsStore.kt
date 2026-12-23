@@ -4,6 +4,7 @@ package app.shiv.salarycalc.settings
 
 import android.annotation.SuppressLint
 import android.content.Context
+import androidx.core.content.edit
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
 /**
@@ -26,21 +27,21 @@ class SettingsStore(
                 ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.SYSTEM.name)!!)
             }.getOrDefault(ThemeMode.SYSTEM)
         set(value) {
-            prefs.edit().putString(KEY_THEME, value.name).apply()
+            prefs.edit { putString(KEY_THEME, value.name) }
         }
 
     /** Material You dynamic color (Android 12+). Off by default. */
     var dynamicColor: Boolean
         get() = prefs.getBoolean(KEY_DYNAMIC_COLOR, false)
         set(value) {
-            prefs.edit().putBoolean(KEY_DYNAMIC_COLOR, value).apply()
+            prefs.edit { putBoolean(KEY_DYNAMIC_COLOR, value) }
         }
 
     /** Haptic ticks on buttons and option taps (issue #99). On by default. */
     var hapticFeedback: Boolean
         get() = prefs.getBoolean(KEY_HAPTIC_FEEDBACK, true)
         set(value) {
-            prefs.edit().putBoolean(KEY_HAPTIC_FEEDBACK, value).apply()
+            prefs.edit { putBoolean(KEY_HAPTIC_FEEDBACK, value) }
         }
 
     /**
@@ -56,7 +57,7 @@ class SettingsStore(
 
         @SuppressLint("ApplySharedPref")
         set(value) {
-            prefs.edit().putBoolean(KEY_BLOCK_SCREENSHOTS, value).commit()
+            prefs.edit(commit = true) { putBoolean(KEY_BLOCK_SCREENSHOTS, value) }
         }
 
     private companion object {
