@@ -182,6 +182,8 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertIn("pull_request:", workflow)
         branch_filters = len(re.findall(r'branches:\s*\[\s*"main",\s*"beta"\s*]', workflow))
         self.assertEqual(2, branch_filters)
+        self.assertIn("schedule:", workflow)
+        self.assertRegex(workflow, r'cron:\s*"\d+ \d+ \* \* \d"')
         self.assertRegex(workflow, r"(?m)^  test:\s*$")
         self.assertRegex(workflow, r"(?m)^  build:\s*$")
         self.assertIn("needs: test", workflow)
