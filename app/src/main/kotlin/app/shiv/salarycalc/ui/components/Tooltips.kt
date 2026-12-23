@@ -30,7 +30,7 @@ fun WithTooltip(
     tooltip: String,
     modifier: Modifier = Modifier,
     positionProvider: PopupPositionProvider =
-        TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
     content: @Composable () -> Unit,
 ) {
     TooltipBox(
@@ -53,7 +53,7 @@ fun TooltipIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     positionProvider: PopupPositionProvider =
-        TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
 ) {
     val hapticClick = rememberHapticClick(onClick)
     WithTooltip(tooltip = tooltip, modifier = modifier, positionProvider = positionProvider) {

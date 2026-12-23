@@ -32,10 +32,10 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -204,8 +204,10 @@ private const val EXTRA_TAB_INDEX = "app.shiv.salarycalc.extra.TAB_INDEX"
 /**
  * Tab requested by a launcher shortcut (0 Salary, 1 Income Tax, 2 Compare), or null
  * for a normal launch. The shortcut XML sends the index as an extra, and Android may
- * deliver it as an int or a string, so both are accepted.
+ * deliver it as an int or a string, so both are accepted. `Bundle` has no typed getter
+ * for that, so the API 33 deprecation is suppressed locally.
  */
+@Suppress("DEPRECATION")
 private fun Intent.requestedTabIndex(): Int? {
     if (action != ACTION_OPEN_TAB) return null
     val index =
@@ -236,7 +238,7 @@ private fun AppScaffold(
             listOf(
                 Tab(R.string.tab_salary, Icons.Filled.AccountBalanceWallet),
                 Tab(R.string.tab_tax, Icons.AutoMirrored.Filled.ReceiptLong),
-                Tab(R.string.tab_compare, Icons.Filled.CompareArrows),
+                Tab(R.string.tab_compare, Icons.AutoMirrored.Filled.CompareArrows),
             )
         }
     var selected by rememberSaveable { mutableIntStateOf(requestedTab ?: 0) }
