@@ -399,7 +399,7 @@ fun AmountField(
     val malformed = value.isMalformedAmount()
     var maxWarning by rememberSaveable { mutableStateOf(false) }
     val parsed = value.toAmountOrNull()
-    val externallyOverMax = maxValue != null && parsed != null && parsed > maxValue
+    val overMaxValue = if (maxValue != null && parsed != null && parsed > maxValue) maxValue else null
     val resolvedPrefix = prefix ?: stringResource(R.string.currency_symbol)
     val invalidAmountMessage = stringResource(R.string.amount_error_invalid)
     val maxAmountMessage =
@@ -417,10 +417,10 @@ fun AmountField(
 
     // If another input (basic %, regime, age, PF toggle…) lowers the cap below the
     // stored value, clamp the state and surface the warning immediately.
-    LaunchedEffect(externallyOverMax, maxValue) {
-        if (externallyOverMax && maxValue != null) {
+    LaunchedEffect(overMaxValue) {
+        if (overMaxValue != null) {
             maxWarning = true
-            onValueChange(amountToInputText(maxValue.coerceAtLeast(0.0)))
+            onValueChange(amountToInputText(overMaxValue.coerceAtLeast(0.0)))
         }
     }
 
