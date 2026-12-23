@@ -4,6 +4,7 @@ package app.shiv.salarycalc.ui.state
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
@@ -38,7 +39,7 @@ class OfferProfileState(
     dOther: String = "",
 ) {
     var ctc by mutableStateOf(ctc)
-    var basicPercent by mutableStateOf(basicPercent)
+    var basicPercent by mutableFloatStateOf(basicPercent)
     var regime by mutableStateOf(regime)
     var metro by mutableStateOf(metro)
     var employerNps by mutableStateOf(employerNps)

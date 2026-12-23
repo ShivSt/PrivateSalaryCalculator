@@ -5,9 +5,13 @@
   extra is read by MainActivity.requestedTabIndex(). Nothing is stored, no
   permission is needed and no background work runs.
 -->
-<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+  <!-- Shortcut attributes only exist on API 25+, which is fine at minSdk 24: the
+       launcher simply never reads this file below 25. -->
   <shortcut
+      tools:targetApi="25"
       android:enabled="true"
       android:icon="@drawable/ic_shortcut_salary"
       android:shortcutId="salary"
@@ -24,6 +28,7 @@
   </shortcut>
 
   <shortcut
+      tools:targetApi="25"
       android:enabled="true"
       android:icon="@drawable/ic_shortcut_tax"
       android:shortcutId="tax"
@@ -40,6 +45,7 @@
   </shortcut>
 
   <shortcut
+      tools:targetApi="25"
       android:enabled="true"
       android:icon="@drawable/ic_shortcut_compare"
       android:shortcutId="compare"
