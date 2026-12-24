@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Fastlane changelog for `versionCode 7` (`fastlane/metadata/android/en-US/changelogs/7.txt`) and a convention check for it, preparing the store metadata for F-Droid listing (#195).
+
 ### Changed
 - The remaining Kotlin compiler warnings are gone: AutoMirrored icons, the non-deprecated tooltip position provider, the `SliderState` API, a typed local for the shortcut extra, an explicit `try`/`catch` around opening the browser, and the always-true condition in the amount field (#187).
 - Amount fields now use the `TextFieldState` API with an `OutputTransformation` instead of the deprecated `VisualTransformation`; grouping and caret behavior are unchanged (#186).

@@ -537,6 +537,13 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertGreater(len(full), 200)
         self.assertIn("- ", full, "full description should use bullet points")
 
+        version_code = re.search(r"versionCode\s*=\s*(\d+)", read("app/build.gradle.kts"))
+        self.assertIsNotNone(version_code, "versionCode missing in app/build.gradle.kts")
+        changelog = meta / "changelogs" / f"{version_code.group(1)}.txt"
+        self.assertTrue(changelog.is_file(), f"missing Fastlane changelog {changelog.name}")
+        notes = changelog.read_text(encoding="utf-8").strip()
+        self.assertTrue(0 < len(notes) <= 500, f"changelog must be 1-500 chars, got {len(notes)}")
+
         png_magic = b"\x89PNG\r\n\x1a\n"
         icon = (meta / "images" / "icon.png").read_bytes()
         self.assertEqual(png_magic, icon[:8], "icon.png should be a PNG")
