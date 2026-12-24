@@ -339,7 +339,7 @@ class ProjectConventionsTest(unittest.TestCase):
             "docs/images/get-it-on-github.png",
             "docs/images/get-it-on-obtainium.png",
             "## Continuous integration",
-            "JDK 17",
+            "JDK 21",
             "Gradle wrapper",
             "./gradlew testDebugUnitTest",
         ):

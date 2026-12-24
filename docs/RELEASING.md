@@ -21,7 +21,7 @@ on pushes to `main` and `beta`, on pull requests targeting either branch, and on
 30-minute timeout:
 
 1. **`test`** runs the release version-bump policy tests
-   (`python3 -m unittest discover -s scripts -p "test_*.py"`), sets up JDK 17 (Temurin),
+   (`python3 -m unittest discover -s scripts -p "test_*.py"`), sets up JDK 21 (Temurin),
    Gradle via `gradle/actions/setup-gradle` and the Android SDK via
    `android-actions/setup-android`, then runs `./gradlew testDebugUnitTest`. That covers
    the JVM logic tests plus Robolectric Compose UI smoke tests for entering a CTC (take-home
