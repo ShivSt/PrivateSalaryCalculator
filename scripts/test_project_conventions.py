@@ -182,6 +182,8 @@ class ProjectConventionsTest(unittest.TestCase):
         self.assertIn("pull_request:", workflow)
         branch_filters = len(re.findall(r'branches:\s*\[\s*"main",\s*"beta"\s*]', workflow))
         self.assertEqual(2, branch_filters)
+        self.assertIn("schedule:", workflow)
+        self.assertRegex(workflow, r'cron:\s*"\d+ \d+ \* \* \d"')
         self.assertRegex(workflow, r"(?m)^  test:\s*$")
         self.assertRegex(workflow, r"(?m)^  build:\s*$")
         self.assertIn("needs: test", workflow)
@@ -337,7 +339,7 @@ class ProjectConventionsTest(unittest.TestCase):
             "docs/images/get-it-on-github.png",
             "docs/images/get-it-on-obtainium.png",
             "## Continuous integration",
-            "JDK 17",
+            "JDK 21",
             "Gradle wrapper",
             "./gradlew testDebugUnitTest",
         ):
@@ -534,6 +536,13 @@ class ProjectConventionsTest(unittest.TestCase):
         full = (meta / "full_description.txt").read_text(encoding="utf-8")
         self.assertGreater(len(full), 200)
         self.assertIn("- ", full, "full description should use bullet points")
+
+        version_code = re.search(r"versionCode\s*=\s*(\d+)", read("app/build.gradle.kts"))
+        self.assertIsNotNone(version_code, "versionCode missing in app/build.gradle.kts")
+        changelog = meta / "changelogs" / f"{version_code.group(1)}.txt"
+        self.assertTrue(changelog.is_file(), f"missing Fastlane changelog {changelog.name}")
+        notes = changelog.read_text(encoding="utf-8").strip()
+        self.assertTrue(0 < len(notes) <= 500, f"changelog must be 1-500 chars, got {len(notes)}")
 
         png_magic = b"\x89PNG\r\n\x1a\n"
         icon = (meta / "images" / "icon.png").read_bytes()
@@ -739,8 +748,8 @@ class UiPolishTest(unittest.TestCase):
 
     def test_screenshot_flag_is_written_synchronously(self):
         store = src("settings/SettingsStore.kt")
-        # Security flag: commit() so a crash right after the toggle cannot lose it.
-        self.assertIn("putBoolean(KEY_BLOCK_SCREENSHOTS, value).commit()", store)
+        # Security flag: commit = true so a crash right after the toggle cannot lose it.
+        self.assertIn("prefs.edit(commit = true) { putBoolean(KEY_BLOCK_SCREENSHOTS, value) }", store)
         self.assertNotIn("putBoolean(KEY_BLOCK_SCREENSHOTS, value).apply()", store)
 
 

@@ -14,7 +14,7 @@ process see [Releasing](RELEASING.md).
 
 ## Option B — Command line
 
-Requires JDK 17 and the Android SDK (set `ANDROID_HOME`). The Gradle wrapper is committed,
+Requires JDK 21 and the Android SDK (set `ANDROID_HOME`). The Gradle wrapper is committed,
 so no separate Gradle installation is needed:
 
 ```bash
@@ -42,7 +42,7 @@ variables are set.
 
 - **compileSdk:** 37.2 (minor API level 2), **targetSdk:** 37
 - **minSdk:** 24 (Android 7.0) — runs on ~98% of active devices
-- **JDK:** 17
+- **JDK:** 21
 - **Kotlin:** 2.5.0 (via AGP 9 built-in Kotlin), **AGP:** 9.5.3, **Gradle:** 9.9.4
 - **Compose BOM:** 2026.12.00 (via `platform(...)` in `app/build.gradle.kts`)
 - **Dependency updates:** Dependabot checks Gradle dependencies and GitHub Actions
@@ -60,12 +60,13 @@ variables are set.
 ## Continuous integration
 
 [`.github/workflows/android.yml`](../.github/workflows/android.yml) (**Android CI**) runs
-on pushes to `main` and `beta`, on pull requests targeting either branch, and on manual
-`workflow_dispatch`. It is split into visible `test` and `build` stages on
-`ubuntu-latest`, each with a 30-minute timeout:
+on pushes to `main` and `beta`, on pull requests targeting either branch, weekly on a
+schedule (Mondays 04:30 UTC, on the default branch) and on manual `workflow_dispatch`. It
+is split into visible `test` and `build` stages on `ubuntu-latest`, each with a 30-minute
+timeout:
 
 1. **`test`** runs the release version-bump policy tests:
-   `python3 -m unittest discover -s scripts -p "test_*.py"`, sets up JDK 17 (Temurin),
+   `python3 -m unittest discover -s scripts -p "test_*.py"`, sets up JDK 21 (Temurin),
    Gradle via `gradle/actions/setup-gradle` and the Android SDK via
    `android-actions/setup-android`, then runs `./gradlew testDebugUnitTest` — the pure JVM
    logic tests plus Robolectric Compose UI smoke tests covering CTC → take-home, regime

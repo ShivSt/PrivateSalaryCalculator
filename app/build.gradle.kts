@@ -42,6 +42,8 @@ android {
     namespace = "app.shiv.salarycalc"
     compileSdk = 37
     compileSdkMinor = 2
+    // Pinned so CI and the F-Droid buildserver package resources with the same AAPT2.
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "app.shiv.salarycalc"
@@ -61,6 +63,11 @@ android {
                 storePassword = releaseSigningInputs.getValue("RELEASE_STORE_PASSWORD")
                 keyAlias = releaseSigningInputs.getValue("RELEASE_KEY_ALIAS")
                 keyPassword = releaseSigningInputs.getValue("RELEASE_KEY_PASSWORD")
+                // minSdk is 24, so APK Signature Scheme v2/v3 suffice; v1 (JAR) signing
+                // is unnecessary and can trigger F-Droid's "Disabled Algorithm" anti-feature.
+                enableV1Signing = false
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -73,6 +80,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // VCS metadata embeds the checkout path/URL, which differs between CI and
+            // the F-Droid buildserver and would break reproducible builds (#196).
+            vcsInfo.include = false
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -92,10 +102,15 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        jniLibs {
+            // Stripping debug symbols depends on whether an NDK is installed; keep native
+            // libraries identical whether built locally, on CI or on the F-Droid buildserver.
+            keepDebugSymbols.add("**/*.so")
+        }
     }
     dependenciesInfo {
         // The embedded dependency metadata is only consumed by Google Play's SDK index
-        // and the app is distributed via GitHub Releases, Obtainium and IzzyOnDroid (#177).
+        // and the app is distributed via GitHub Releases, Obtainium and F-Droid (#177, #194).
         includeInApk = false
         includeInBundle = false
     }
@@ -145,9 +160,9 @@ dependencies {
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.activity:activity-compose:1.9.3")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")

@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -196,7 +196,12 @@ private fun GitHubRepoLink() {
     val uriHandler = LocalUriHandler.current
     val hapticOpen =
         rememberHapticClick {
-            runCatching { uriHandler.openUri(GITHUB_REPO_URL) }
+            // No browser handler on some devices - ignore the failure.
+            try {
+                uriHandler.openUri(GITHUB_REPO_URL)
+            } catch (_: RuntimeException) {
+                // Nothing to show; the link simply does not open.
+            }
         }
     Row(
         modifier =
@@ -207,7 +212,7 @@ private fun GitHubRepoLink() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Filled.OpenInNew,
+            imageVector = Icons.AutoMirrored.Filled.OpenInNew,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp),

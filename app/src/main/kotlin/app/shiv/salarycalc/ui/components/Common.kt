@@ -19,6 +19,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
@@ -38,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -48,18 +53,18 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
-import app.shiv.salarycalc.ui.IndianAmountVisualTransformation
+import app.shiv.salarycalc.ui.IndianAmountOutputTransformation
 import app.shiv.salarycalc.ui.amountToInputText
 import app.shiv.salarycalc.ui.capAmountInput
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.isMalformedAmount
 import app.shiv.salarycalc.ui.mapSanitizedOffset
 import app.shiv.salarycalc.ui.toAmountOrNull
+import kotlinx.coroutines.flow.drop
 
 /** Corner radius used across the app's cards — generous, Cashew-like. */
 val CardShape = RoundedCornerShape(22.dp)
@@ -173,8 +178,8 @@ fun AdaptiveTwoPane(
 
 @Composable
 fun SectionCard(
-    title: String? = null,
     modifier: Modifier = Modifier,
+    title: String? = null,
     content: ColumnScopeContent,
 ) {
     Card(
@@ -394,7 +399,7 @@ fun AmountField(
     val malformed = value.isMalformedAmount()
     var maxWarning by rememberSaveable { mutableStateOf(false) }
     val parsed = value.toAmountOrNull()
-    val externallyOverMax = maxValue != null && parsed != null && parsed > maxValue
+    val overMaxValue = if (maxValue != null && parsed != null && parsed > maxValue) maxValue else null
     val resolvedPrefix = prefix ?: stringResource(R.string.currency_symbol)
     val invalidAmountMessage = stringResource(R.string.amount_error_invalid)
     val maxAmountMessage =
@@ -412,54 +417,61 @@ fun AmountField(
 
     // If another input (basic %, regime, age, PF toggle…) lowers the cap below the
     // stored value, clamp the state and surface the warning immediately.
-    LaunchedEffect(externallyOverMax, maxValue) {
-        if (externallyOverMax && maxValue != null) {
+    LaunchedEffect(overMaxValue) {
+        if (overMaxValue != null) {
             maxWarning = true
-            onValueChange(amountToInputText(maxValue.coerceAtLeast(0.0)))
+            onValueChange(amountToInputText(overMaxValue.coerceAtLeast(0.0)))
         }
     }
 
-    // Keep selection in the ungrouped text while the visual transformation adds commas.
-    // The local TextFieldValue preserves caret/selection between recompositions; if the
-    // parent changes `value` externally (reset, preset, clamp), move the caret to the end.
-    var fieldValue by remember {
-        mutableStateOf(TextFieldValue(value, TextRange(value.length)))
+    // Keep selection in the ungrouped text while the output transformation adds commas.
+    // The field owns its TextFieldState; the parent's `value` stays the source of truth.
+    // External changes (reset, preset, clamp) replace the text and move the caret to the
+    // end, while edits made inside the field already match `value` and are skipped.
+    val fieldState = rememberTextFieldState(initialText = value)
+    LaunchedEffect(value) {
+        if (fieldState.text.toString() != value) {
+            fieldState.setTextAndPlaceCursorAtEnd(value)
+        }
     }
-    val displayValue =
-        if (fieldValue.text == value) {
-            fieldValue
-        } else {
-            TextFieldValue(value, TextRange(value.length))
+    // Report edits to the caller once the input transformation has sanitized and capped them.
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() }.drop(1).collect(onValueChange)
+    }
+    val inputTransformation =
+        remember(maxValue) {
+            InputTransformation {
+                val typed = asCharSequence().toString()
+                val capped = capAmountInput(typed, maxValue)
+                maxWarning = capped.clamped
+                if (capped.text != typed) {
+                    val start =
+                        mapSanitizedOffset(typed, selection.start)
+                            .coerceIn(0, capped.text.length)
+                    val end =
+                        mapSanitizedOffset(typed, selection.end)
+                            .coerceIn(0, capped.text.length)
+                    replace(0, length, capped.text)
+                    selection =
+                        if (capped.clamped) {
+                            TextRange(capped.text.length)
+                        } else {
+                            TextRange(start, end)
+                        }
+                }
+            }
         }
 
     OutlinedTextField(
-        value = displayValue,
-        onValueChange = { new ->
-            val capped = capAmountInput(new.text, maxValue)
-            maxWarning = capped.clamped
-            val nextText = capped.text
-            val nextSelection =
-                if (capped.clamped) {
-                    TextRange(nextText.length)
-                } else {
-                    val start =
-                        mapSanitizedOffset(new.text, new.selection.start)
-                            .coerceIn(0, nextText.length)
-                    val end =
-                        mapSanitizedOffset(new.text, new.selection.end)
-                            .coerceIn(0, nextText.length)
-                    TextRange(start, end)
-                }
-            fieldValue = TextFieldValue(nextText, nextSelection)
-            if (nextText != value) onValueChange(nextText)
-        },
+        state = fieldState,
+        inputTransformation = inputTransformation,
+        outputTransformation = IndianAmountOutputTransformation,
         label = { Text(label) },
         prefix = { Text(resolvedPrefix) },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         isError = malformed || maxWarning,
         shape = TileShape,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        visualTransformation = IndianAmountVisualTransformation,
         supportingText =
             if (supportingMessage != null) {
                 { Text(supportingMessage) }
@@ -475,8 +487,8 @@ fun LabeledSwitch(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    description: String? = null,
     modifier: Modifier = Modifier,
+    description: String? = null,
     switchModifier: Modifier = Modifier,
 ) {
     Row(

@@ -115,7 +115,7 @@ Full reference: [Features](docs/FEATURES.md).
 ## Build & test
 
 There is **no compiler bundled in this repo** — you build it with the standard Android
-toolchain. Requires **JDK 17** and the committed Gradle wrapper (9.9.4):
+toolchain. Requires **JDK 21** and the committed Gradle wrapper (9.9.4):
 
 ```bash
 ./gradlew assembleDebug
