@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-24
+
 ### Added
 - Fastlane changelog for `versionCode 7` (`fastlane/metadata/android/en-US/changelogs/7.txt`) and a convention check for it, preparing the store metadata for F-Droid listing (#195).
 
