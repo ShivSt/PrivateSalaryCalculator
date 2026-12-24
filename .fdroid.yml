@@ -20,7 +20,7 @@ Binaries: https://github.com/ShivSt/PrivateSalaryCalculator/releases/download/v%
 Builds:
   - versionName: 1.6.0
     versionCode: 8
-    commit: v1.6.0
+    commit: ee0ac21acf23119bfc81de8fd152b2e7e2f233b2
     subdir: app
     gradle:
       - yes
@@ -33,9 +33,12 @@ UpdateCheckMode: Tags
 
 MaintainerNotes: |
   Reproducibility verified for v1.6.0: the GitHub Actions signed release APK
-  (Ubuntu, JDK 21) and a clean local build from tag v1.6.0 (Windows, JDK 25) are
-  byte-identical after removing the APK Signing Block (1,654,503 bytes, 93 ZIP
-  entries, fixed timestamps). Building requires JDK 21 and Android SDK
+  (Ubuntu, JDK 21) and a clean local build from main commit
+  ee0ac21acf23119bfc81de8fd152b2e7e2f233b2 (Windows, JDK 25) are byte-identical
+  after removing the APK Signing Block (1,654,503 bytes, 93 ZIP entries, fixed
+  timestamps). That commit adds fastlane/metadata/android/en-US/changelogs/8.txt
+  to the v1.6.0 tree (versionCode 8) without changing the APK, so the tag itself
+  is left untouched. Building requires JDK 21 and Android SDK
   platforms;android-37.2 + build-tools;36.0.0 (pinned in app/build.gradle.kts and
   installed explicitly in CI). v1.5.1 predates the build-parity changes and must
   not be used with AllowedAPKSigningKeys.
