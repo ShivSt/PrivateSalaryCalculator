@@ -22,7 +22,7 @@ app (Kotlin + Jetpack Compose), and every contribution is expected to keep it th
 
 ## Building and testing
 
-Requirements and full steps: [Building the app](docs/BUILDING.md). JDK 17 and the
+Requirements and full steps: [Building the app](docs/BUILDING.md). JDK 21 and the
 committed Gradle wrapper are all you need (no separate Gradle install).
 
 ```bash
