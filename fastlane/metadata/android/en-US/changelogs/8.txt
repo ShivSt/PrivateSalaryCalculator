@@ -1,0 +1,4 @@
+- F-Droid reproducible-build parity: pinned build-tools, no VCS metadata in APKs, v2/v3-only signing
+- Clean Android lint and Kotlin compiler warnings
+- Amount fields use TextFieldState with OutputTransformation
+- Fastlane changelog and weekly Android CI schedule
