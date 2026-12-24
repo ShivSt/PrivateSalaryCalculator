@@ -741,8 +741,8 @@ class UiPolishTest(unittest.TestCase):
 
     def test_screenshot_flag_is_written_synchronously(self):
         store = src("settings/SettingsStore.kt")
-        # Security flag: commit() so a crash right after the toggle cannot lose it.
-        self.assertIn("putBoolean(KEY_BLOCK_SCREENSHOTS, value).commit()", store)
+        # Security flag: commit = true so a crash right after the toggle cannot lose it.
+        self.assertIn("prefs.edit(commit = true) { putBoolean(KEY_BLOCK_SCREENSHOTS, value) }", store)
         self.assertNotIn("putBoolean(KEY_BLOCK_SCREENSHOTS, value).apply()", store)
 
 

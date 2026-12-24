@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Salary Calculator</string>
     <string name="currency_symbol">₹</string>
 
@@ -58,8 +58,8 @@
     <string name="supporting_hra_with_hra">Cannot exceed HRA received (%1$s)</string>
     <string name="supporting_hra_unknown_salary">Capped at actual HRA received once you enter CTC</string>
     <string name="supporting_hra_unknown_tax">Capped at actual HRA received once the Salary tab CTC is entered</string>
-    <string name="label_other_deductions_salary">Other deductions (80E, 80G, 80TTA...)</string>
-    <string name="label_other_deductions_tax">Other (80E, 80G, 80TTA...)</string>
+    <string name="label_other_deductions_salary">Other deductions (80E, 80G, 80TTA…)</string>
+    <string name="label_other_deductions_tax">Other (80E, 80G, 80TTA…)</string>
 
     <!-- Common components -->
     <string name="state_expanded">Expanded</string>
@@ -219,7 +219,7 @@
     <string name="label_tuition_fees_annual">Tuition fees (annual)</string>
     <string name="label_home_loan_principal_annual">Home loan principal (annual)</string>
     <string name="supporting_home_loan_principal">Principal repaid; interest is claimed separately under 24(b)</string>
-    <string name="label_other_80c">Other 80C (NSC, SCSS, Sukanya Samriddhi...)</string>
+    <string name="label_other_80c">Other 80C (NSC, SCSS, Sukanya Samriddhi…)</string>
     <string name="tracker_total_row">Total 80C investments</string>
     <string name="tracker_remaining_room">Remaining room in cap</string>
     <string name="tracker_over_cap">Over the cap by</string>
@@ -287,7 +287,7 @@
     <string name="tax_ref_80d_max_value">%1$s (below 60) / %2$s (60+)</string>
     <string name="tax_ref_nps_1b_max">NPS 80CCD(1B) max</string>
     <string name="tax_ref_home_loan_max">Home loan interest max</string>
-    <string name="tax_ref_basic_exemption">Basic exemption: %1$s (below 60), %2$s (60-80), %3$s (80+).</string>
+    <string name="tax_ref_basic_exemption">Basic exemption: %1$s (below 60), %2$s (60–80), %3$s (80+).</string>
     <string name="tax_ref_cess">Health &amp; education cess</string>
     <string name="tax_ref_surcharge">Surcharge: %1$s, with marginal relief at each threshold.</string>
     <string name="tax_ref_surcharge_band">%1$s above %2$s</string>
@@ -318,7 +318,7 @@
     <string name="feature_point_annual_monthly">Switch the breakdown between annual and monthly figures</string>
     <string name="feature_point_take_home">Estimate monthly and annual take-home pay</string>
     <string name="feature_point_regime_compare">Compare the New vs Old tax regime</string>
-    <string name="feature_point_financial_year">Choose the financial year (FY 2025-26, 2026-27)</string>
+    <string name="feature_point_financial_year" tools:ignore="TypographyDashes">Choose the financial year (FY 2025-26, 2026-27)</string>
     <string name="feature_point_deductions">Factor in 80C, 80D, NPS 80CCD(1B) &amp; 80CCD(2), home-loan interest, HRA</string>
     <string name="feature_point_hra_80c_helpers">Work out your HRA exemption and track your 80C investments</string>
     <string name="feature_point_offer_compare">Compare two job offers side by side (kept in memory only)</string>
@@ -329,7 +329,7 @@
     <string name="about_about_title">About</string>
     <string name="about_about_subtitle">Version, tax data and source code</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_tax_data">Tax data: FY 2025-26 and FY 2026-27</string>
+    <string name="about_tax_data" tools:ignore="TypographyDashes">Tax data: FY 2025-26 and FY 2026-27</string>
     <string name="about_license">License: GPL-3.0-or-later</string>
     <string name="about_github_repo">View source on GitHub</string>
 
