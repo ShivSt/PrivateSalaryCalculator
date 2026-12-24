@@ -1,0 +1,44 @@
+# Draft fdroiddata metadata for the main F-Droid repository (#194, #196).
+# DO NOT SUBMIT with the v1.5.1 Builds entry below: v1.5.1 predates the #199 build
+# parity changes, so a rebuild from tag v1.5.1 cannot match its signed APK.
+# Replace Builds with the first release tagged after #199, then verify with
+# `fdroid build -v -l app.shiv.salarycalc` before opening the fdroiddata MR.
+
+Categories:
+  - Money
+  - Finance
+License: GPL-3.0-or-later
+AuthorName: Shiv Thakur
+SourceCode: https://github.com/ShivSt/PrivateSalaryCalculator
+IssueTracker: https://github.com/ShivSt/PrivateSalaryCalculator/issues
+Changelog: https://github.com/ShivSt/PrivateSalaryCalculator/blob/main/CHANGELOG.md
+
+AutoName: Salary Calculator
+
+RepoType: git
+Repo: https://github.com/ShivSt/PrivateSalaryCalculator.git
+Binaries: https://github.com/ShivSt/PrivateSalaryCalculator/releases/download/v%v/PrivateSalaryCalc.apk
+
+Builds:
+  - versionName: 1.5.1
+    versionCode: 7
+    commit: v1.5.1
+    subdir: app
+    gradle:
+      - yes
+    output: app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk
+
+AllowedAPKSigningKeys: 178112cd9a74dddea5bc0e989125b779dbbb31d67d3d6359241260de22953e94
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+
+MaintainerNotes: |
+  The release signing key (AllowedAPKSigningKeys) stays the same across releases, so
+  once the first post-#199 release APK matches the F-Droid rebuild byte-for-byte
+  (ignoring the signature), F-Droid can distribute our developer-signed APK and users
+  can move between F-Droid, GitHub Releases and Obtainium without reinstalling.
+  v1.5.1 predates #199 (pinned build-tools 36.0.0, vcsInfo.include = false,
+  keepDebugSymbols, v2/v3-only signing, JDK 21 + explicit SDK packages in CI), so
+  its published APK still contains META-INF/version-control-info.textproto and v1
+  signatures and cannot be used for the reproducibility check.
