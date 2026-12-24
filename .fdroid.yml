@@ -1,8 +1,6 @@
-# Draft fdroiddata metadata for the main F-Droid repository (#194, #196).
-# DO NOT SUBMIT with the v1.5.1 Builds entry below: v1.5.1 predates the #199 build
-# parity changes, so a rebuild from tag v1.5.1 cannot match its signed APK.
-# Replace Builds with the first release tagged after #199, then verify with
-# `fdroid build -v -l app.shiv.salarycalc` before opening the fdroiddata MR.
+# fdroiddata metadata for the main F-Droid repository (#194, #196).
+# Copy to metadata/app.shiv.salarycalc.yml in a fork of gitlab.com/fdroid/fdroiddata
+# and open a "New app: app.shiv.salarycalc" merge request.
 
 Categories:
   - Money
@@ -20,9 +18,9 @@ Repo: https://github.com/ShivSt/PrivateSalaryCalculator.git
 Binaries: https://github.com/ShivSt/PrivateSalaryCalculator/releases/download/v%v/PrivateSalaryCalc.apk
 
 Builds:
-  - versionName: 1.5.1
-    versionCode: 7
-    commit: v1.5.1
+  - versionName: 1.6.0
+    versionCode: 8
+    commit: v1.6.0
     subdir: app
     gradle:
       - yes
@@ -34,11 +32,10 @@ AutoUpdateMode: Version
 UpdateCheckMode: Tags
 
 MaintainerNotes: |
-  The release signing key (AllowedAPKSigningKeys) stays the same across releases, so
-  once the first post-#199 release APK matches the F-Droid rebuild byte-for-byte
-  (ignoring the signature), F-Droid can distribute our developer-signed APK and users
-  can move between F-Droid, GitHub Releases and Obtainium without reinstalling.
-  v1.5.1 predates #199 (pinned build-tools 36.0.0, vcsInfo.include = false,
-  keepDebugSymbols, v2/v3-only signing, JDK 21 + explicit SDK packages in CI), so
-  its published APK still contains META-INF/version-control-info.textproto and v1
-  signatures and cannot be used for the reproducibility check.
+  Reproducibility verified for v1.6.0: the GitHub Actions signed release APK
+  (Ubuntu, JDK 21) and a clean local build from tag v1.6.0 (Windows, JDK 25) are
+  byte-identical after removing the APK Signing Block (1,654,503 bytes, 93 ZIP
+  entries, fixed timestamps). Building requires JDK 21 and Android SDK
+  platforms;android-37.2 + build-tools;36.0.0 (pinned in app/build.gradle.kts and
+  installed explicitly in CI). v1.5.1 predates the build-parity changes and must
+  not be used with AllowedAPKSigningKeys.
