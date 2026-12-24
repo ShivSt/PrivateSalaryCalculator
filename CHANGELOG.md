@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Fastlane changelog for `versionCode 7` (`fastlane/metadata/android/en-US/changelogs/7.txt`) and a convention check for it, preparing the store metadata for F-Droid listing (#195).
+
 ### Changed
 - Build and CI settings now match the F-Droid buildserver for reproducible builds (#196): pinned build-tools 36.0.0, disabled VCS metadata in release APKs, preserved native debug symbols regardless of NDK availability, v2/v3-only release signing, and JDK 21 with explicit `platforms;android-37.2 build-tools;36.0.0 platform-tools` packages in CI.
 - Android lint is clean: the shortcut XML is annotated for API 25, the redundant activity label is gone, strings use proper ellipses and en dashes (FY labels excluded), `SharedPreferences` uses the KTX `edit` extension, `Modifier` parameters come first, and float state uses `mutableFloatStateOf`. The `DataExtractionRules` warning is suppressed because `allowBackup="false"` already disables backups on every Android version.

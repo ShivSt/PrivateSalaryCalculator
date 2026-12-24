@@ -1,0 +1,7 @@
+- Fastlane store metadata: descriptions, 512px icon and light/dark screenshots
+- Security policy with private vulnerability reporting
+- Signed releases carry build provenance attestation, SHA-256 and signing certificate fingerprint
+- Architecture guide and refreshed screenshots
+- Dependency metadata removed from the release APK
+- GitHub Actions pinned to full commit SHAs
+- Shorter expanded title banner and explicit tax-engine scope notes
