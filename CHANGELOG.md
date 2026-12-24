@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Add the Fastlane changelog for `versionCode 8` so the convention check stays green after the v1.6.0 release (#196).
+
 ## [1.6.0] - 2026-12-24
 
 ### Added
