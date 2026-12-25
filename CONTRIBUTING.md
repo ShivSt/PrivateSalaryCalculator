@@ -66,8 +66,9 @@ During review, check the things tests can't judge:
 
 - New UI matches the existing card/tile style, collapses cleanly into the top bar and
   stays readable at large font scales and on wide screens (two-pane layout).
-- New labels are clear, honest about estimator limitations, and live in `strings.xml`
-  with content descriptions/tooltips for icon-only controls.
+- New labels are clear and honest about estimator limitations. (`strings.xml` centralisation
+  is checked by Android Lint, and content descriptions on icon-only controls by
+  `AccessibilityConventionsTest`.)
 - Nothing is persisted beyond the four allowed preferences, and no figures leave the app
   except through an explicit Copy/Share tap.
 - Adding a financial year follows [Architecture › Adding a financial year](docs/ARCHITECTURE.md#adding-a-financial-year).
