@@ -14,7 +14,7 @@ Everything lives under `app/src/main/kotlin/app/shiv/salarycalc/`:
 
 | Package | Responsibility |
 |---|---|
-| `logic/` | Pure calculators, no Android imports: `TaxCalculator`, `SalaryCalculator`, `HraCalculator`, `Section80CTracker`, `OfferComparer` and `InputLimits` (the single source of truth for field caps). |
+| `logic/` | Pure calculators, no Android imports: `TaxCalculator` with its integer-paise `Paise` helpers, `SalaryCalculator`, `HraCalculator`, `Section80CTracker`, `OfferComparer` and `InputLimits` (the single source of truth for field caps). |
 | `model/` | Domain types (`Models.kt`: `Regime`, `AgeBand`, `TaxDeductions`, `TaxResult`, `SalaryResult`...), per-FY statutory data (`TaxConfig.kt`, `TaxDataBlocks.kt`, `Fy2025_26.kt`, `Fy2026_27.kt`), `OfferProfile.kt` and `AppDefaults.kt` (non-statutory product defaults). |
 | `ui/state/` | `CalculatorState` (the one shared, saveable state for every tab), `CalculatorProjections` (pure mapping from state to calculator inputs) and `OfferProfileState` (Offer A/B on the Compare tab). |
 | `ui/screens/` | One file per destination - `SalaryScreen`, `TaxScreen`, `CompareScreen`, `SettingsScreen` - containing layout and shared state only. |
@@ -75,6 +75,16 @@ FinancialYear (enum in TaxConfig.kt: FY_2025_26, FY_2026_27; label, assessmentYe
 `TaxData.config(year)` falls back to the latest year, and the top-bar selector drives
 `state.fy` for every tab. Calculations read the config through `TaxData`; nothing else
 hard-codes a rate or cap.
+
+## Money and rounding
+
+`TaxCalculator` works in whole paise (`Long`) and basis points. The `Double` rupee
+inputs and the per-FY `TaxConfig` values are converted to paise once at the boundary,
+and the `TaxResult` rupee fields are converted back once at the end. `Paise.kt` holds
+the single half-up rounding policy: each slab row is rounded to the paise before being
+summed, so `slabwise` reconciles with `taxBeforeRebate` exactly, and surcharge and cess
+use the same policy. Taxable income rounds to the nearest ₹10. The final total currently
+rounds to the nearest rupee; the statutory nearest-₹10 step is tracked separately.
 
 ## Adding a financial year
 

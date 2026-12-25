@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AccessibilityConventionsTest` walks the rendered Compose semantics tree on every destination to ensure clickable icon-only controls expose a content description (#208).
 
 ### Changed
+- The tax engine now computes entirely in integer paise (`Long`) and basis points, converting inputs and config values once at the boundary and rounding half-up through a single `Paise` policy; slab rows sum exactly to `taxBeforeRebate` and all existing golden results are unchanged. The final total still rounds to the nearest rupee, leaving the statutory nearest-₹10 step to #205 (#209).
 - Replace source-wording convention assertions with 15 focused structural guardrails (XML manifest and extraction rules, preference keys, dependencies, workflow SHA pinning, toolchain, Fastlane/F-Droid metadata, SPDX headers, shortcuts); UI and architecture conventions are now a review checklist in `CONTRIBUTING.md` (#208).
 
 ### Fixed
