@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `ConventionsUiTest` verifies key UI conventions behaviorally on Robolectric (navigation and Settings overlay, tab/state/FY retention, New Regime field gating, hidden deductions never reaching calculations, shortcut intent handling, config-sourced cap labels), replacing most of the old source-wording assertions (#208).
+
 ### Changed
 - Replace source-wording convention assertions with 15 focused structural guardrails (XML manifest and extraction rules, preference keys, dependencies, workflow SHA pinning, toolchain, Fastlane/F-Droid metadata, SPDX headers, shortcuts); UI and architecture conventions are now a review checklist in `CONTRIBUTING.md` (#208).
 
