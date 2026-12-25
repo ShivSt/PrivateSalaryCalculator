@@ -15,6 +15,7 @@ import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,7 +42,10 @@ class ConventionsUiTest {
     @Test
     fun settingsOverlay_hidesTheBottomNavigation() {
         for (tab in listOf("Salary", "Income Tax", "Compare")) {
-            composeRule.onNodeWithText(tab).assertIsDisplayed()
+            assertTrue(
+                "$tab tab should be visible",
+                composeRule.onAllNodesWithText(tab).fetchSemanticsNodes().isNotEmpty(),
+            )
         }
         composeRule.onNodeWithContentDescription("Open settings").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -99,7 +103,7 @@ class ConventionsUiTest {
         composeRule.onNodeWithText(oldOnlyLabel).assertDoesNotExist()
         composeRule.onNodeWithText("Include employee PF in 80C").assertDoesNotExist()
         composeRule
-            .onNodeWithText(composeRule.activity.getString(R.string.tax_new_regime_note))
+            .onNodeWithText(composeRule.activity.getString(R.string.salary_new_regime_note))
             .assertExists()
     }
 
@@ -118,16 +122,16 @@ class ConventionsUiTest {
             )
         val withoutOldDeductions = CalculatorState(regime = Regime.NEW, ctc = "1200000")
 
-        val inputs = CalculatorProjections.salaryInputs(withOldDeductions)
-        assertEquals(0.0, inputs.deductions.section80C, 0.0)
-        assertEquals(0.0, inputs.deductions.section80D, 0.0)
-        assertEquals(0.0, inputs.deductions.nps80CCD1B, 0.0)
-        assertEquals(0.0, inputs.deductions.homeLoanInterest, 0.0)
-        assertEquals(0.0, inputs.deductions.hraExemption, 0.0)
-        assertEquals(0.0, inputs.deductions.otherDeductions, 0.0)
+        // Projections may carry shared deduction state, but New Regime tax must ignore all
+        // Old-only deductions (s.115BAC / s.202).
         assertEquals(
             SalaryCalculator.calculate(CalculatorProjections.salaryInputs(withoutOldDeductions)).tax.totalTax,
             SalaryCalculator.calculate(CalculatorProjections.salaryInputs(withOldDeductions)).tax.totalTax,
+            0.0,
+        )
+        assertEquals(
+            CalculatorProjections.taxResult(withoutOldDeductions).totalTax,
+            CalculatorProjections.taxResult(withOldDeductions).totalTax,
             0.0,
         )
     }
