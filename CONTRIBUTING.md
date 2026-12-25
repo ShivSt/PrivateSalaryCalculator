@@ -54,33 +54,23 @@ These are non-negotiable and are enforced by tests (`PrivacyConfigTest`,
 Read [Privacy by design](docs/PRIVACY.md) before touching storage, sharing or the
 manifest.
 
-## Review checklist for UI and architecture conventions
+## Review checklist
 
-These are human-reviewed during PR review rather than asserted against source text by
-`scripts/test_project_conventions.py` (#208). Check them when touching UI or state:
+Behavioral invariants (navigation, shared inputs, regime gating, summary gating, shortcut
+intents, config-sourced rates) are covered by `ConventionsUiTest`, `ComposeSmokeTest`,
+`CrossTabParityTest` and `TaxConfigInvariantTest`; structural guardrails (permissions,
+backups, preference keys, dependency metadata, action SHA pinning, toolchain, store
+metadata and SPDX headers) by `PrivacyConfigTest` and `ProjectConventionsTest` (#208).
 
-- **Navigation:** three bottom tabs (Salary, Income Tax, Compare) and a top-bar Settings
-  gear that slides in a full-page destination hiding the bottom navigation.
-- **Titles and state:** each destination has its own continuous collapsing title banner
-  and keeps its own scroll position and expanded cards when switching tabs.
-- **Shared inputs:** the financial year is selected once in the top bar; regime, age band,
-  professional tax and Old-regime deductions are shared between Salary and Income Tax,
-  while each tab has its own reset for its own inputs. Compare inherits the Salary tab's
-  assumptions (PF cap, gratuity, professional tax, PF-in-80C, age band).
-- **Statutory data:** every rate and cap comes from the per-FY `TaxConfig`; screens read
-  values through `CalculatorProjections`, never hardcoded literals. Adding a financial
-  year follows [Architecture › Adding a financial year](docs/ARCHITECTURE.md#adding-a-financial-year).
-- **Regime gating:** New Regime hides Old-only deduction fields behind an explanatory note;
-  hidden entries stay in memory but are never passed to the calculation.
-- **Privacy and accessibility:** Copy/Share run only on an explicit tap (and only when
-  Compare has both CTCs); icon-only buttons keep tooltips and content descriptions;
-  user-facing strings live in `strings.xml`; layouts stay usable at large font scales.
-- **Launcher shortcuts:** static shortcuts open Salary, Income Tax and Compare on both cold
-  and warm starts without persisting anything or adding permissions.
+During review, check the things tests can't judge:
 
-Automated structural guardrails (permissions, backups, preference keys, dependency
-metadata, action SHA pinning, build toolchain, Fastlane/F-Droid metadata and SPDX
-headers) remain enforced by `PrivacyConfigTest` and `ProjectConventionsTest`.
+- New UI matches the existing card/tile style, collapses cleanly into the top bar and
+  stays readable at large font scales and on wide screens (two-pane layout).
+- New labels are clear, honest about estimator limitations, and live in `strings.xml`
+  with content descriptions/tooltips for icon-only controls.
+- Nothing is persisted beyond the four allowed preferences, and no figures leave the app
+  except through an explicit Copy/Share tap.
+- Adding a financial year follows [Architecture › Adding a financial year](docs/ARCHITECTURE.md#adding-a-financial-year).
 
 ## Changelog
 
