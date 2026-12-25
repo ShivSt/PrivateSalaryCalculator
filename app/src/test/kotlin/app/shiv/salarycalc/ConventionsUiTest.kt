@@ -40,7 +40,7 @@ class ConventionsUiTest {
     }
 
     @Test
-    fun settingsOverlay_hidesTheBottomNavigation() {
+    fun settingsOverlay_opensAsAFullPageDestination() {
         for (tab in listOf("Salary", "Income Tax", "Compare")) {
             assertTrue(
                 "$tab tab should be visible",
@@ -51,9 +51,8 @@ class ConventionsUiTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty()
         }
-        for (tab in listOf("Salary", "Income Tax", "Compare")) {
-            composeRule.onNodeWithText(tab).assertDoesNotExist()
-        }
+        composeRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
     }
 
     @Test
