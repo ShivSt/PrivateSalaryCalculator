@@ -83,8 +83,10 @@ inputs and the per-FY `TaxConfig` values are converted to paise once at the boun
 and the `TaxResult` rupee fields are converted back once at the end. `Paise.kt` holds
 the single half-up rounding policy: each slab row is rounded to the paise before being
 summed, so `slabwise` reconciles with `taxBeforeRebate` exactly, and surcharge and cess
-use the same policy. Taxable income rounds to the nearest ₹10. The final total currently
-rounds to the nearest rupee; the statutory nearest-₹10 step is tracked separately.
+use the same policy. Taxable income ignores paise and rounds half-up to the nearest ₹10,
+as required by s.288A of the Income-tax Act, 1961 (FY 2025-26) and s.516 of the
+Income-tax Act, 2025 (FY 2026-27 onwards). The final total currently rounds to the
+nearest rupee; the statutory nearest-₹10 step under s.288B / s.516 is tracked separately.
 
 ## Adding a financial year
 

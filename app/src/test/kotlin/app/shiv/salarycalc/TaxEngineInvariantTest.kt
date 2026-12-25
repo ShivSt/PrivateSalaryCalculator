@@ -239,16 +239,22 @@ class TaxEngineInvariantTest {
 
     @Test
     fun statutoryNearestTenRoundingIgnoresPaiseBeforeRounding() {
-        // s.516 (formerly s.288B): ignore paise, then round to the nearest ₹10, 5 rounds up.
+        // s.288A (FY 2025-26) and s.516 (FY 2026-27 onwards), for total income as well as
+        // tax under s.288B / s.516: ignore paise, then round to the nearest ₹10, 5 up.
         assertEquals(123_000L, Paise.roundToTenRupees(123_499L)) // ₹1,234.99 -> ₹1,230
         assertEquals(124_000L, Paise.roundToTenRupees(123_500L)) // ₹1,235.00 -> ₹1,240
         assertEquals(124_000L, Paise.roundToTenRupees(123_501L)) // ₹1,235.01 -> ₹1,240
         assertEquals(123_000L, Paise.roundToTenRupees(122_500L)) // ₹1,225.00 -> ₹1,230
         assertEquals(122_000L, Paise.roundToTenRupees(122_499L)) // ₹1,224.99 -> ₹1,220
+
+        // The Income Tax Department's own illustration (s.288A / s.288B / s.516).
+        assertEquals(25_284_000L, Paise.roundToTenRupees(25_284_499L)) // ₹2,52,844.99 -> ₹2,52,840
+        assertEquals(25_285_000L, Paise.roundToTenRupees(25_284_500L)) // ₹2,52,845.00 -> ₹2,52,850
+        assertEquals(25_285_000L, Paise.roundToTenRupees(25_284_601L)) // ₹2,52,846.01 -> ₹2,52,850
     }
 
     @Test
-    fun taxableIncomeRoundsHalfUpToTheNearestTenRupees() {
+    fun taxableIncomeIgnoresPaiseThenRoundsHalfUpToTheNearestTenRupees() {
         fun roundToTen(rupees: Double): Double = Paise.toRupees(Paise.roundToTenRupees(Paise.fromRupees(rupees)))
 
         assertEquals(62_340.0, roundToTen(62_344.99), 0.0)
@@ -263,5 +269,10 @@ class TaxEngineInvariantTest {
         assertEquals(1_000_010.0, tie.taxableIncome, 0.0)
         val belowTie = TaxCalculator.calculate(1_000_004.99, Regime.NEW, salaried = false)
         assertEquals(1_000_000.0, belowTie.taxableIncome, 0.0)
+
+        // The Income Tax Department's illustration under s.288A / s.516.
+        assertEquals(252_840.0, TaxCalculator.calculate(252_844.99, Regime.NEW, salaried = false).taxableIncome, 0.0)
+        assertEquals(252_850.0, TaxCalculator.calculate(252_845.0, Regime.NEW, salaried = false).taxableIncome, 0.0)
+        assertEquals(252_850.0, TaxCalculator.calculate(252_846.01, Regime.NEW, salaried = false).taxableIncome, 0.0)
     }
 }

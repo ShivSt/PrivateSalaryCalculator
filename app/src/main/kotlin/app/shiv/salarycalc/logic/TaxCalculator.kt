@@ -33,9 +33,11 @@ import kotlin.math.min
  *   reconciles exactly with `taxBeforeRebate`.
  * - Rebates and marginal relief are exact subtraction on paise amounts.
  * - Surcharge and cess are rounded half-up to the nearest paise.
- * - Taxable income is rounded half-up to the nearest ₹10.
+ * - Taxable income is rounded to the nearest ₹10, half-up, as required by s.288A of the
+ *   Income-tax Act, 1961 (FY 2025-26) and s.516 of the Income-tax Act, 2025 (FY 2026-27
+ *   onwards).
  * - Final tax uses [Paise.roundFinalTax] (the nearest rupee today; the statutory
- *   round-to-nearest-₹10 under s.516 / s.288B is tracked in #205).
+ *   round-to-nearest-₹10 under s.288B / s.516 is tracked in #205).
  *
  * Estimator only — not tax advice.
  */

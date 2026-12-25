@@ -19,10 +19,12 @@ import kotlin.math.roundToLong
  *   [percentOf]); `taxBeforeRebate` is the sum of those rounded rows, so the slabwise
  *   breakup reconciles with `taxBeforeRebate` exactly.
  * - Surcharge and cess: rounded to the nearest paise ([percentOf]).
- * - Taxable income: rounded to the nearest ₹10 ([roundToTenRupees]).
+ * - Taxable income: rounded to the nearest ₹10 ([roundToTenRupees]) as required by
+ *   s.288A of the Income-tax Act, 1961 (FY 2025-26) and s.516 of the Income-tax Act,
+ *   2025 (FY 2026-27 onwards): ignore paise, then round to the nearest ₹10, 5 up.
  * - Final tax: [roundFinalTax], currently the nearest rupee. The statutory rounding
- *   under s.516 of the Income-tax Act, 2025 (formerly s.288B: ignore paise, then round
- *   to the nearest ₹10) is tracked separately in #205 and only switches
+ *   under s.288B (FY 2025-26) and s.516 (FY 2026-27 onwards) — ignore paise, then
+ *   round to the nearest ₹10, 5 up — is tracked separately in #205 and only switches
  *   [roundFinalTax] to [roundToTenRupees].
  */
 internal object Paise {
@@ -62,7 +64,10 @@ internal object Paise {
     /** Half-up rounding to the nearest rupee, in paise. */
     fun roundToRupee(paise: Long): Long = roundToMultiple(paise, PER_RUPEE)
 
-    /** Half-up rounding to the nearest ₹10, in paise (taxable income, and s.516 tax). */
+    /**
+     * Half-up rounding to the nearest ₹10, in paise. Equivalent to ignoring paise first
+     * (s.288A for total income, s.288B / s.516 for tax).
+     */
     fun roundToTenRupees(paise: Long): Long = roundToMultiple(paise, PER_RUPEE * 10L)
 
     /** Rounding applied to the final tax payable. See the class KDoc for #205. */
