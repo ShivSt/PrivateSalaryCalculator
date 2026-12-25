@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace source-wording convention assertions with 15 focused structural guardrails (XML manifest and extraction rules, preference keys, dependencies, workflow SHA pinning, toolchain, Fastlane/F-Droid metadata, SPDX headers, shortcuts); UI and architecture conventions are now a review checklist in `CONTRIBUTING.md` (#208).
 
 ### Fixed
+- Merge `LabeledSwitch` row semantics so TalkBack announces each switch together with its label instead of an unlabelled control (#208).
 - Add the Fastlane changelog for `versionCode 8` so the convention check stays green after the v1.6.0 release (#196).
 
 ## [1.6.0] - 2026-12-24
