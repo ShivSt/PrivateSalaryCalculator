@@ -50,7 +50,12 @@ class AccessibilityConventionsTest {
 
         fun visit(node: SemanticsNode) {
             val clickable = node.config.contains(SemanticsActions.OnClick)
-            val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ").trim()
+            val text =
+                node.config
+                    .getOrNull(SemanticsProperties.Text)
+                    .orEmpty()
+                    .joinToString(" ")
+                    .trim()
             val description =
                 node.config
                     .getOrNull(SemanticsProperties.ContentDescription)
