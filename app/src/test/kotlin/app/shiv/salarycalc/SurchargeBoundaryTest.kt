@@ -62,7 +62,7 @@ class SurchargeBoundaryTest {
         assertEquals(9_990_000.0, newBelow.taxableIncome, eps)
         assertEquals(2_577_000.0, newBelow.taxAfterRebate, eps)
         assertEquals(257_700.0, newBelow.surcharge, eps)
-        assertEquals(2_948_088.0, newBelow.totalTax, eps)
+        assertEquals(2_948_090.0, newBelow.totalTax, eps)
 
         val newAt = newTax(10_075_000.0)
         assertEquals(10_000_000.0, newAt.taxableIncome, eps)
@@ -81,7 +81,7 @@ class SurchargeBoundaryTest {
         assertEquals(9_990_000.0, oldBelow.taxableIncome, eps)
         assertEquals(2_809_500.0, oldBelow.taxAfterRebate, eps)
         assertEquals(280_950.0, oldBelow.surcharge, eps)
-        assertEquals(3_214_068.0, oldBelow.totalTax, eps)
+        assertEquals(3_214_070.0, oldBelow.totalTax, eps)
 
         val oldAt = oldTax(10_050_000.0)
         assertEquals(10_000_000.0, oldAt.taxableIncome, eps)
@@ -103,7 +103,7 @@ class SurchargeBoundaryTest {
         assertEquals(19_990_000.0, newBelow.taxableIncome, eps)
         assertEquals(5_577_000.0, newBelow.taxAfterRebate, eps)
         assertEquals(836_550.0, newBelow.surcharge, eps)
-        assertEquals(6_670_092.0, newBelow.totalTax, eps)
+        assertEquals(6_670_090.0, newBelow.totalTax, eps)
 
         val newAt = newTax(20_075_000.0)
         assertEquals(20_000_000.0, newAt.taxableIncome, eps)
@@ -122,7 +122,7 @@ class SurchargeBoundaryTest {
         assertEquals(19_990_000.0, oldBelow.taxableIncome, eps)
         assertEquals(5_809_500.0, oldBelow.taxAfterRebate, eps)
         assertEquals(871_425.0, oldBelow.surcharge, eps)
-        assertEquals(6_948_162.0, oldBelow.totalTax, eps)
+        assertEquals(6_948_160.0, oldBelow.totalTax, eps)
 
         val oldAt = oldTax(20_050_000.0)
         assertEquals(20_000_000.0, oldAt.taxableIncome, eps)
@@ -156,7 +156,7 @@ class SurchargeBoundaryTest {
         assertEquals(50_000_010.0, above.taxableIncome, eps)
         assertEquals(14_580_003.0, above.taxAfterRebate, eps)
         assertEquals(3_645_000.75, above.surcharge, eps)
-        assertEquals(18_954_004.0, above.totalTax, eps)
+        assertEquals(18_954_000.0, above.totalTax, eps)
         assertEquals(above.taxAfterRebate * 0.25, above.surcharge, eps)
         assertTrue(above.surcharge < above.taxAfterRebate * 0.37)
     }
@@ -190,6 +190,6 @@ class SurchargeBoundaryTest {
         assertEquals(15_718_500.0, farAbove.taxAfterRebate, eps)
         assertEquals(5_815_845.0, farAbove.surcharge, eps)
         assertEquals(farAbove.taxAfterRebate * 0.37, farAbove.surcharge, eps)
-        assertEquals(22_395_719.0, farAbove.totalTax, eps)
+        assertEquals(22_395_720.0, farAbove.totalTax, eps)
     }
 }

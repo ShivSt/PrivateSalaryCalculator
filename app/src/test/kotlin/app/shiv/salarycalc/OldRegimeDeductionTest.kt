@@ -268,7 +268,7 @@ class OldRegimeDeductionTest {
 
         val below60Above5L = TaxCalculator.calculate(500_010.0, Regime.OLD, salaried = false)
         assertEquals(0.0, below60Above5L.rebate87A, eps)
-        assertEquals(13_002.0, below60Above5L.totalTax, eps)
+        assertEquals(13_000.0, below60Above5L.totalTax, eps)
 
         val superSeniorAbove5L =
             TaxCalculator.calculate(
@@ -277,6 +277,6 @@ class OldRegimeDeductionTest {
                 ageBand = AgeBand.SUPER_SENIOR_80_PLUS,
                 salaried = false,
             )
-        assertEquals(2.0, superSeniorAbove5L.totalTax, eps)
+        assertEquals(0.0, superSeniorAbove5L.totalTax, eps)
     }
 }

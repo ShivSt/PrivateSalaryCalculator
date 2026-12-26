@@ -31,7 +31,11 @@ class TaxEngineInvariantTest {
     ) {
         val totalPaise = paise(result.totalTax)
         assertTrue("$label total tax must be non-negative", totalPaise >= 0L)
-        assertEquals("$label total tax must be a whole number of rupees", 0L, totalPaise % Paise.PER_RUPEE)
+        assertEquals(
+            "$label total tax must be a multiple of ₹10 (s.288B / s.516)",
+            0L,
+            totalPaise % (Paise.PER_RUPEE * 10L),
+        )
         assertEquals("$label monthly tax", result.totalTax / 12.0, result.monthlyTax, 1e-9)
     }
 
@@ -229,11 +233,13 @@ class TaxEngineInvariantTest {
     }
 
     @Test
-    fun finalTaxRoundingIsHalfUpToTheNearestRupeeToday() {
-        // #205 switches final tax to the statutory nearest-₹10 rounding; until then it is
-        // the nearest rupee, with ties rounding up as everywhere else in the engine.
-        assertEquals(12_300L, Paise.roundFinalTax(12_349L)) // ₹123.49 -> ₹123
-        assertEquals(12_400L, Paise.roundFinalTax(12_350L)) // ₹123.50 -> ₹124
+    fun finalTaxRoundingIgnoresPaiseThenRoundsHalfUpToTheNearestTenRupees() {
+        // s.288B (FY 2025-26) and s.516 (FY 2026-27 onwards): ignore paise, then round
+        // the final amount payable to the nearest ₹10, 5 up (#205).
+        assertEquals(6_234_000L, Paise.roundFinalTax(6_234_499L)) // ₹62,344.99 -> ₹62,340
+        assertEquals(6_235_000L, Paise.roundFinalTax(6_234_500L)) // ₹62,345.00 -> ₹62,350
+        assertEquals(6_235_000L, Paise.roundFinalTax(6_234_501L)) // ₹62,345.01 -> ₹62,350
+        assertEquals(6_235_000L, Paise.roundFinalTax(6_234_990L)) // ₹62,349.90 -> ₹62,350
         assertEquals(0L, Paise.roundFinalTax(0L))
     }
 
