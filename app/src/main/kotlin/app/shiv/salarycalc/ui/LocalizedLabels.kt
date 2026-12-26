@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
@@ -30,6 +31,16 @@ fun AgeBand.labelRes(): Int =
 
 @Composable
 fun AgeBand.displayLabel(): String = stringResource(labelRes())
+
+@StringRes
+fun EmployerType.labelRes(): Int =
+    when (this) {
+        EmployerType.PRIVATE -> R.string.employer_type_private
+        EmployerType.GOVERNMENT -> R.string.employer_type_government
+    }
+
+@Composable
+fun EmployerType.displayLabel(): String = stringResource(labelRes())
 
 @StringRes
 fun ThemeMode.labelRes(): Int =

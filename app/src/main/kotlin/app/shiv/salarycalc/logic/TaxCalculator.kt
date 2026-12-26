@@ -3,6 +3,7 @@
 package app.shiv.salarycalc.logic
 
 import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.FyConfig
 import app.shiv.salarycalc.model.Regime
@@ -53,6 +54,7 @@ object TaxCalculator {
         salaried: Boolean = true,
         professionalTax: Double = 0.0,
         basicSalary: Double? = null,
+        employerType: EmployerType = EmployerType.PRIVATE,
     ): TaxResult {
         val cfg = TaxData.config(financialYear).inPaise()
         val gross = Paise.fromRupees(grossIncome)
@@ -65,11 +67,7 @@ object TaxCalculator {
             } else if (basicSalary == null) {
                 rawNps
             } else {
-                val capBps =
-                    when (regime) {
-                        Regime.NEW -> cfg.newRegime.npsEmployerCapBps
-                        Regime.OLD -> cfg.oldRegime.npsEmployerCapBps
-                    }
+                val capBps = cfg.npsEmployerCapBps(regime, employerType)
                 min(rawNps, Paise.percentOf(Paise.fromRupees(basicSalary), capBps))
             }
         val professionalTaxPaise = Paise.fromRupees(professionalTax)
@@ -400,7 +398,18 @@ object TaxCalculator {
         val cessRateBps: Long,
         val surchargeBands: List<PaiseSurchargeBand>,
         val newRegimeSurchargeCapBps: Long,
-    )
+    ) {
+        /** 14% for the New regime or a Government employer, 10% for Private + Old regime. */
+        fun npsEmployerCapBps(
+            regime: Regime,
+            employerType: EmployerType,
+        ): Long =
+            if (regime == Regime.NEW || employerType == EmployerType.GOVERNMENT) {
+                newRegime.npsEmployerCapBps
+            } else {
+                oldRegime.npsEmployerCapBps
+            }
+    }
 
     private data class PaiseDeductions(
         val nps80CCD2: Long,

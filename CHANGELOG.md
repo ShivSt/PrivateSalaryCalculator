@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Income Tax tab now has an employer type (Private / Government) and, for Government employees, a DA field after basic salary: employer NPS 80CCD(2) is capped at 14% of basic + DA in both regimes (s.124 / s.80CCD(2)), while Salary and Compare keep the private-sector CTC model (#206).
 - `ConventionsUiTest` verifies key UI conventions behaviorally on Robolectric (Settings overlay hides the bottom bar, tab/state/FY retention, New Regime hides Old-only fields, hidden deductions never reaching calculations), replacing most of the old source-wording assertions (#208).
 - `AccessibilityConventionsTest` walks the rendered Compose semantics tree on every destination to ensure clickable icon-only controls expose a content description (#208).
 

@@ -103,6 +103,12 @@ data class SalaryConfig(
     val pfAnnualAtCeiling: Double get() = pfMonthlyAtCeiling * 12.0
 }
 
+/** Employer category for the 80CCD(2) / s.124 cap on the Income Tax tab. */
+enum class EmployerType {
+    PRIVATE,
+    GOVERNMENT,
+}
+
 /** Everything statutory for one financial year. */
 data class FyConfig(
     val year: FinancialYear,
@@ -114,7 +120,20 @@ data class FyConfig(
     val newRegimeSurchargeCap: Double,
     val financeAct: String, // e.g. "Finance Act 2026"
     val taxDataUpdated: String, // month/year the figures were last verified
-)
+) {
+    /**
+     * Employer-NPS cap rate under s.124 / s.80CCD(2): 14% in the New regime for every
+     * employer and for Central/State Government employees in the Old regime; 10% otherwise.
+     */
+    fun npsEmployerCapRate(
+        regime: Regime,
+        employerType: EmployerType,
+    ): Double =
+        when {
+            regime == Regime.NEW || employerType == EmployerType.GOVERNMENT -> newRegime.npsEmployerCapRate
+            else -> oldRegime.npsEmployerCapRate
+        }
+}
 
 object TaxData {
     val configs: Map<FinancialYear, FyConfig> =

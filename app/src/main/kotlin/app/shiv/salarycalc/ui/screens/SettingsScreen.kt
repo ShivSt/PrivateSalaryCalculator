@@ -321,6 +321,11 @@ private fun TaxReferenceCard() {
                     pct(or.npsEmployerCapRate),
                 ),
             )
+            Text(
+                stringResource(R.string.tax_ref_employer_nps_cap_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Spacer(Modifier.height(6.dp))
             Text(
                 stringResource(

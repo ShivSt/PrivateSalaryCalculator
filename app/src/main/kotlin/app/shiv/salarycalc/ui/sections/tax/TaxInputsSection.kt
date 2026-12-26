@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,17 +16,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.InputLimits
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.SectionCard
+import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.fields.AgeBandChooser
 import app.shiv.salarycalc.ui.components.fields.DeductionAmount
 import app.shiv.salarycalc.ui.components.fields.DeductionsSection
 import app.shiv.salarycalc.ui.components.fields.PfIn80CToggle
 import app.shiv.salarycalc.ui.components.fields.RegimeSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
+import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
@@ -36,8 +40,8 @@ fun TaxInputsSection(state: CalculatorState) {
     val maxAmount = InputLimits.MAX_ANNUAL_AMOUNT
     val salaryBasic = CalculatorProjections.salaryBasic(state)
     val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(state)
-    val newNpsRatePercent = InputLimits.employerNpsRatePercent(Regime.NEW, state.fy)
-    val oldNpsRatePercent = InputLimits.employerNpsRatePercent(Regime.OLD, state.fy)
+    val newNpsRatePercent = InputLimits.employerNpsRatePercent(Regime.NEW, state.fy, state.employerType)
+    val oldNpsRatePercent = InputLimits.employerNpsRatePercent(Regime.OLD, state.fy, state.employerType)
     val salaryCfg = TaxData.config(state.fy).salary
     val maxEmployerNps = CalculatorProjections.taxEmployerNpsCap(state)
     val employeePf = CalculatorProjections.employeePf(state)
@@ -77,6 +81,22 @@ fun TaxInputsSection(state: CalculatorState) {
         AnimatedVisibility(visible = state.salaried) {
             Column {
                 Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.tax_employer_type_label),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Spacer(Modifier.height(4.dp))
+                SegmentedSelector(
+                    options = EmployerType.entries,
+                    selected = state.employerType,
+                    onSelected = { state.employerType = it },
+                    label = { it.displayLabel() },
+                )
+            }
+        }
+        AnimatedVisibility(visible = state.salaried) {
+            Column {
+                Spacer(Modifier.height(8.dp))
                 AmountField(
                     label = stringResource(R.string.professional_tax_annual_label),
                     value = state.proTax,
@@ -99,7 +119,9 @@ fun TaxInputsSection(state: CalculatorState) {
                     value = state.taxBasic,
                     onValueChange = { state.taxBasic = it },
                     supporting =
-                        if (salaryBasic > 0.0) {
+                        if (state.employerType == EmployerType.GOVERNMENT) {
+                            stringResource(R.string.tax_basic_supporting_government)
+                        } else if (salaryBasic > 0.0) {
                             stringResource(
                                 R.string.tax_basic_supporting_with_salary,
                                 newNpsRatePercent,
@@ -129,6 +151,21 @@ fun TaxInputsSection(state: CalculatorState) {
                         )
                     }
                 }
+            }
+        }
+        // Government employer NPS 80CCD(2) is capped on basic + DA (s.124(13)(b)).
+        AnimatedVisibility(
+            visible = state.salaried && state.employerType == EmployerType.GOVERNMENT,
+        ) {
+            Column {
+                Spacer(Modifier.height(8.dp))
+                AmountField(
+                    label = stringResource(R.string.tax_da_label),
+                    value = state.taxDa,
+                    onValueChange = { state.taxDa = it },
+                    supporting = stringResource(R.string.tax_da_supporting),
+                    maxValue = maxAmount,
+                )
             }
         }
         AnimatedVisibility(visible = state.regime == Regime.OLD) {

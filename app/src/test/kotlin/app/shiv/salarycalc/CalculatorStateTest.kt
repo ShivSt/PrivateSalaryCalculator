@@ -4,6 +4,7 @@ package app.shiv.salarycalc
 
 import androidx.compose.runtime.saveable.SaverScope
 import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.ui.state.CalculatorState
@@ -37,6 +38,8 @@ class CalculatorStateTest {
             salaried = false,
             dNps2 = "40000",
             taxBasic = "1000000",
+            employerType = EmployerType.GOVERNMENT,
+            taxDa = "180000",
             hraRent = "240000",
             hraBasic = "600000",
             hraReceived = "300000",
@@ -78,6 +81,8 @@ class CalculatorStateTest {
         assertFalse(state.salaried)
         assertEquals("40000", state.dNps2)
         assertEquals("1000000", state.taxBasic)
+        assertEquals(EmployerType.GOVERNMENT, state.employerType)
+        assertEquals("180000", state.taxDa)
         assertEquals("240000", state.hraRent)
         assertEquals("50000", state.c80Ppf)
     }
@@ -92,6 +97,8 @@ class CalculatorStateTest {
         assertTrue(state.salaried)
         assertEquals("", state.dNps2)
         assertEquals("", state.taxBasic)
+        assertEquals(EmployerType.PRIVATE, state.employerType)
+        assertEquals("", state.taxDa)
         assertEquals("", state.hraRent)
         assertEquals("", state.hraBasic)
         assertEquals("", state.hraReceived)
@@ -150,6 +157,8 @@ class CalculatorStateTest {
         assertEquals(state.income, restored.income)
         assertEquals(state.salaried, restored.salaried)
         assertEquals(state.dNps2, restored.dNps2)
+        assertEquals(state.employerType, restored.employerType)
+        assertEquals(state.taxDa, restored.taxDa)
         assertEquals(state.hraRent, restored.hraRent)
         assertEquals(state.hraBasic, restored.hraBasic)
         assertEquals(state.hraReceived, restored.hraReceived)
