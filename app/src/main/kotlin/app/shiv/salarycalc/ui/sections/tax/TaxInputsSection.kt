@@ -91,40 +91,44 @@ fun TaxInputsSection(state: CalculatorState) {
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            label = stringResource(R.string.tax_basic_label),
-            value = state.taxBasic,
-            onValueChange = { state.taxBasic = it },
-            supporting =
-                if (salaryBasic > 0.0) {
-                    stringResource(
-                        R.string.tax_basic_supporting_with_salary,
-                        newNpsRatePercent,
-                        oldNpsRatePercent,
-                        formatInr(salaryBasic),
-                    )
-                } else {
-                    stringResource(
-                        R.string.tax_basic_supporting_no_salary,
-                        newNpsRatePercent,
-                        oldNpsRatePercent,
-                    )
-                },
-            maxValue = maxAmount,
-        )
-        if (salaryBasic > 0.0) {
-            Spacer(Modifier.height(6.dp))
-            OutlinedButton(
-                onClick = hapticUseSalaryBasic,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    stringResource(
-                        R.string.tax_use_basic_button,
-                        formatInr(salaryBasic),
-                    ),
+        AnimatedVisibility(visible = state.salaried) {
+            Column {
+                Spacer(Modifier.height(8.dp))
+                AmountField(
+                    label = stringResource(R.string.tax_basic_label),
+                    value = state.taxBasic,
+                    onValueChange = { state.taxBasic = it },
+                    supporting =
+                        if (salaryBasic > 0.0) {
+                            stringResource(
+                                R.string.tax_basic_supporting_with_salary,
+                                newNpsRatePercent,
+                                oldNpsRatePercent,
+                                formatInr(salaryBasic),
+                            )
+                        } else {
+                            stringResource(
+                                R.string.tax_basic_supporting_no_salary,
+                                newNpsRatePercent,
+                                oldNpsRatePercent,
+                            )
+                        },
+                    maxValue = maxAmount,
                 )
+                if (salaryBasic > 0.0) {
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = hapticUseSalaryBasic,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            stringResource(
+                                R.string.tax_use_basic_button,
+                                formatInr(salaryBasic),
+                            ),
+                        )
+                    }
+                }
             }
         }
         AnimatedVisibility(visible = state.regime == Regime.OLD) {
@@ -142,6 +146,7 @@ fun TaxInputsSection(state: CalculatorState) {
         title = stringResource(R.string.deductions_title),
         initiallyExpanded = true,
         regime = state.regime,
+        salaried = state.salaried,
         employerNps =
             DeductionAmount(
                 label = stringResource(R.string.tax_employer_nps_label),
@@ -165,7 +170,7 @@ fun TaxInputsSection(state: CalculatorState) {
         section80C =
             DeductionAmount(
                 label =
-                    if (state.pfIn80c) {
+                    if (state.salaried && state.pfIn80c) {
                         stringResource(R.string.label_80c_excluding_pf)
                     } else {
                         stringResource(
@@ -176,7 +181,7 @@ fun TaxInputsSection(state: CalculatorState) {
                 value = state.d80c,
                 onValueChange = { state.d80c = it },
                 supporting =
-                    if (state.pfIn80c) {
+                    if (state.salaried && state.pfIn80c) {
                         stringResource(
                             R.string.supporting_80c_with_pf,
                             formatInr(employeePf),
@@ -259,6 +264,9 @@ fun TaxInputsSection(state: CalculatorState) {
                 onValueChange = { state.dOther = it },
                 maxValue = maxAmount,
             ),
-        newRegimeNote = stringResource(R.string.tax_new_regime_note),
+        newRegimeNote =
+            stringResource(
+                if (state.salaried) R.string.tax_new_regime_note else R.string.tax_new_regime_note_non_salaried,
+            ),
     )
 }

@@ -56,6 +56,7 @@ fun DeductionsSection(
     initiallyExpanded: Boolean = false,
     pfIn80C: PfIn80CToggle? = null,
     newRegimeNote: String? = null,
+    salaried: Boolean = true,
 ) {
     ExpandableSectionCard(
         title = title,
@@ -63,12 +64,15 @@ fun DeductionsSection(
         subtitle = subtitle,
         initiallyExpanded = initiallyExpanded,
     ) {
-        DeductionAmountField(employerNps)
+        // Employer NPS, the employee-PF-in-80C toggle and HRA exemption are employee-only.
+        AnimatedVisibility(visible = salaried) {
+            DeductionAmountField(employerNps)
+        }
         AnimatedVisibility(visible = regime == Regime.OLD) {
             Column {
                 Spacer(Modifier.height(10.dp))
                 DeductionAmountField(section80C)
-                if (pfIn80C != null) {
+                if (salaried && pfIn80C != null) {
                     Spacer(Modifier.height(4.dp))
                     LabeledSwitch(
                         label = stringResource(R.string.label_pf_in_80c),
@@ -84,7 +88,9 @@ fun DeductionsSection(
                 Spacer(Modifier.height(8.dp))
                 DeductionAmountField(homeLoanInterest)
                 Spacer(Modifier.height(8.dp))
-                DeductionAmountField(hraExemption)
+                AnimatedVisibility(visible = salaried) {
+                    DeductionAmountField(hraExemption)
+                }
                 Spacer(Modifier.height(8.dp))
                 DeductionAmountField(otherDeductions)
             }

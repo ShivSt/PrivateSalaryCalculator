@@ -58,8 +58,11 @@ object TaxCalculator {
         val gross = Paise.fromRupees(grossIncome)
         val d = deductions.inPaise()
         val rawNps = d.nps80CCD2
+        // Employer NPS 80CCD(2) is an employee-only benefit (s.124 / s.80CCD(2)).
         val nps80CCD2Applied =
-            if (basicSalary == null) {
+            if (!salaried) {
+                0L
+            } else if (basicSalary == null) {
                 rawNps
             } else {
                 val capBps =
@@ -151,12 +154,14 @@ object TaxCalculator {
         val stdDed = if (salaried) or.standardDeduction else 0L
         val profTax = if (salaried) professionalTax else 0L
         val section80CApplied = min(d.section80C, or.cap80C)
+        // HRA exemption requires HRA received from an employer.
+        val hraExemption = if (salaried) d.hraExemption else 0L
         val chapterVIA =
             section80CApplied +
                 min(d.section80D, or.cap80DFor(ageBand)) +
                 min(d.nps80CCD1B, or.cap80CCD1B) +
                 min(d.homeLoanInterest, or.capHomeLoanInterest) +
-                d.hraExemption +
+                hraExemption +
                 d.otherDeductions
 
         val totalDeductions = stdDed + profTax + chapterVIA + nps80CCD2Applied
