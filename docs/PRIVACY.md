@@ -63,7 +63,7 @@ Check [`app/src/main/AndroidManifest.xml`](../app/src/main/AndroidManifest.xml) 
 permissions, backups off),
 [`data_extraction_rules.xml`](../app/src/main/res/xml/data_extraction_rules.xml), and
 [`app/build.gradle.kts`](../app/build.gradle.kts) (no ad or analytics dependencies).
-Automated checks live in `PrivacyConfigTest`, `BackupConfigTest` and
+Automated checks live in `PrivacyConfigTest`, and
 `SettingsStore`-related unit tests and run on every pull request.
 
 ## Verify the binary
