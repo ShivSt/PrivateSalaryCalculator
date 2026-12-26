@@ -166,6 +166,7 @@
     <string name="tax_employer_nps_supporting_known">Employer\'s NPS contribution — allowed in BOTH regimes. Max %1$s (%2$d%% of basic).</string>
     <string name="tax_employer_nps_supporting_unknown">Employer\'s NPS contribution — allowed in BOTH regimes. Enter basic salary above to set the %1$d%% cap.</string>
     <string name="tax_new_regime_note">Under the New Regime, most deductions don\'t apply — only employer NPS 80CCD(2) above is allowed.</string>
+    <string name="tax_new_regime_note_non_salaried">Under the New Regime, no deductions apply to non-salaried income.</string>
     <string name="tax_footer_note">FY %1$s (AY %2$s). Includes %3$d%% cess, 87A rebate and surcharge with marginal relief at the %4$s thresholds. Estimator only — not tax advice.</string>
     <string name="tax_empty_prompt">Enter your annual income to see the tax for the selected regime.</string>
     <string name="tax_detail_title">%1$s — detailed</string>
