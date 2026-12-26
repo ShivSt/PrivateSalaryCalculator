@@ -362,11 +362,12 @@ class CrossTabParityTest {
         assertEquals(150_000.0, oldSalaried.section80CApplied, eps)
         assertEquals(1_677_600.0, oldSalaried.taxableIncome, eps)
 
+        // Non-salaried: auto employee PF is excluded (#207), manual 80C still applies.
         val oldNotSalaried = CalculatorProjections.taxResult(stateFor(Regime.OLD, false))
         assertEquals(0.0, oldNotSalaried.standardDeduction, eps)
-        assertEquals(150_000.0, oldNotSalaried.section80CApplied, eps)
-        assertEquals(150_000.0, oldNotSalaried.totalDeductions, eps)
-        assertEquals(1_730_000.0, oldNotSalaried.taxableIncome, eps)
+        assertEquals(50_000.0, oldNotSalaried.section80CApplied, eps)
+        assertEquals(50_000.0, oldNotSalaried.totalDeductions, eps)
+        assertEquals(1_830_000.0, oldNotSalaried.taxableIncome, eps)
         assertTrue(oldNotSalaried.totalTax >= oldSalaried.totalTax)
 
         val newSalaried = CalculatorProjections.taxResult(stateFor(Regime.NEW, true))
