@@ -7,9 +7,10 @@
 **Private, ad-free salary & income-tax calculator for India**
 
 All core functionality for an "Indian Salary Calculator" app — with
-**zero ads, zero trackers, and no network access whatsoever.**
+**zero ads, zero trackers, and no Internet access whatsoever.**
 
-[![Android CI](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
+[![CI - main](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=main)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
+[![CI - beta](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml/badge.svg?branch=beta)](https://github.com/ShivSt/PrivateSalaryCalculator/actions/workflows/android.yml)
 [![Release](https://img.shields.io/github/v/release/ShivSt/PrivateSalaryCalculator?label=Release)](https://github.com/ShivSt/PrivateSalaryCalculator/releases/latest)
 [![License](https://img.shields.io/badge/License-GPLv3-blue)](LICENSE)
 
