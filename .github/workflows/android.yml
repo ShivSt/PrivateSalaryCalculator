@@ -44,18 +44,19 @@ jobs:
           # Match the F-Droid buildserver's platform and build-tools for reproducible builds (#196).
           packages: platforms;android-37.2 build-tools;36.0.0 platform-tools
 
-      - name: Check Kotlin formatting
-        run: ./gradlew ktlintCheck
+      - name: Check Kotlin formatting and android Lint
+        run: ./gradlew ktlintCheck lintDebug
 
       - name: Run JVM unit tests (including Compose smoke tests)
         run: ./gradlew testDebugUnitTest
 
-      - name: Upload unit test reports
+      - name: Upload unit test and lint reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: unit-test-reports
-          path: app/build/reports/tests/testDebugUnitTest
+          name: unit-test-and-lint-reports
+          path: |
+            app/build/reports/
           if-no-files-found: ignore
 
   build:
@@ -88,8 +89,8 @@ jobs:
           # Match the F-Droid buildserver's platform and build-tools for reproducible builds (#196).
           packages: platforms;android-37.2 build-tools;36.0.0 platform-tools
 
-      - name: Lint and build debug and unsigned release APKs
-        run: ./gradlew lintDebug assembleDebug assembleRelease
+      - name: Build debug and unsigned release APKs
+        run: ./gradlew assembleDebug assembleRelease
 
       - name: Verify APK output filenames
         run: |
