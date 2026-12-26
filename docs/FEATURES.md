@@ -42,7 +42,11 @@ privacy model see [Privacy by design](PRIVACY.md); for build instructions see
   home-loan interest, HRA exemption and others — all with statutory caps.
 - **Basic salary (for the 80CCD(2) cap)**: optionally supply basic salary on this tab
   (with a one-tap fill from the Salary tab) to cap employer NPS at 14% (New) or 10%
-  (Old) even without entering a CTC.
+  (Old, private employer) even without entering a CTC. Select **Government** as the
+  employer type to use the statutory 14% cap in both regimes (s.124 / s.80CCD(2)); a
+  **Dearness allowance (DA)** field then appears immediately after basic, because for
+  government employees the cap is 14% of *basic + DA*. Employer type and DA apply to
+  the Income Tax tab only — Salary and Compare keep the private-sector CTC model.
 - **HRA exemption calculator** (Old regime): enter rent paid, basic salary, HRA received
   and metro/non-metro (or fill basic & HRA from the Salary tab split) to see
   `min(HRA received, 50%/40% of basic, rent − 10% of basic)` and apply it as the HRA

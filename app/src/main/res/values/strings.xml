@@ -158,12 +158,18 @@
     <string name="tax_income_label">Annual income (gross salary)</string>
     <string name="tax_income_supporting">Total salary income before deductions</string>
     <string name="tax_salaried_label">Salaried (standard deduction applies)</string>
+    <string name="tax_employer_type_label">Employer type (for 80CCD(2) cap)</string>
+    <string name="employer_type_private">Private</string>
+    <string name="employer_type_government">Government</string>
     <string name="tax_basic_label">Basic salary (for 80CCD(2) cap)</string>
+    <string name="tax_basic_supporting_government" formatted="false">Used with DA to cap employer NPS at 14% of basic + DA in both regimes. Leave blank to use the Salary tab basic.</string>
+    <string name="tax_da_label">Dearness allowance (DA)</string>
+    <string name="tax_da_supporting">Added to basic for the government employer NPS cap (s.124 / s.80CCD(2)).</string>
     <string name="tax_basic_supporting_with_salary">Used to cap employer NPS at %1$d%% (New) / %2$d%% (Old) of basic. Leave blank to use the Salary tab basic (%3$s).</string>
     <string name="tax_basic_supporting_no_salary">Enter basic salary to cap employer NPS at %1$d%% (New) / %2$d%% (Old) of basic.</string>
     <string name="tax_use_basic_button">Use basic from Salary tab (%1$s)</string>
     <string name="tax_employer_nps_label">Employer NPS 80CCD(2)</string>
-    <string name="tax_employer_nps_supporting_known">Employer\'s NPS contribution — allowed in BOTH regimes. Max %1$s (%2$d%% of basic).</string>
+    <string name="tax_employer_nps_supporting_known">Employer\'s NPS contribution — allowed in BOTH regimes. Max %1$s (%2$d%% of the salary base).</string>
     <string name="tax_employer_nps_supporting_unknown">Employer\'s NPS contribution — allowed in BOTH regimes. Enter basic salary above to set the %1$d%% cap.</string>
     <string name="tax_new_regime_note">Under the New Regime, most deductions don\'t apply — only employer NPS 80CCD(2) above is allowed.</string>
     <string name="tax_new_regime_note_non_salaried">Under the New Regime, no deductions apply to non-salaried income.</string>
@@ -283,6 +289,7 @@
     <string name="tax_ref_rebate_limit">Rebate u/s 87A up to (taxable)</string>
     <string name="tax_ref_employer_nps_cap">Employer NPS 80CCD(2) cap</string>
     <string name="tax_ref_employer_nps_cap_value">%1$s of basic</string>
+    <string name="tax_ref_employer_nps_cap_note" formatted="false">14% of basic + DA for Central/State Government employees on the Income Tax tab.</string>
     <string name="tax_ref_80c_max">Section 80C max</string>
     <string name="tax_ref_80d_max">Section 80D max</string>
     <string name="tax_ref_80d_max_value">%1$s (below 60) / %2$s (60+)</string>

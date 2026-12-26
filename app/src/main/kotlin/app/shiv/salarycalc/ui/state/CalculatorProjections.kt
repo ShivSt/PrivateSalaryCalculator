@@ -5,6 +5,7 @@ package app.shiv.salarycalc.ui.state
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.logic.TaxCalculator
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryAssumptions
@@ -50,17 +51,24 @@ object CalculatorProjections {
     fun employerNpsRatePercent(
         state: CalculatorState,
         regime: Regime = state.regime,
-    ): Int = employerNpsRatePercent(state.fy, regime)
+    ): Int = InputLimits.employerNpsRatePercent(regime, state.fy, state.employerType)
 
     fun taxBasicField(state: CalculatorState): Double = state.taxBasic.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
 
-    /** Basic used for the 80CCD(2) cap: the Tax-tab override, else the Salary-tab basic. */
-    fun npsBasic(state: CalculatorState): Double = taxBasicField(state).takeIf { it > 0.0 } ?: salaryBasic(state)
+    fun taxDaField(state: CalculatorState): Double = state.taxDa.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
+
+    /**
+     * Salary base for the Tax-tab 80CCD(2) / s.124 cap: the Tax-tab basic override (else the
+     * Salary-tab basic), plus DA for Government employees.
+     */
+    fun npsBasic(state: CalculatorState): Double =
+        (taxBasicField(state).takeIf { it > 0.0 } ?: salaryBasic(state)) +
+            if (state.employerType == EmployerType.GOVERNMENT) taxDaField(state) else 0.0
 
     fun taxEmployerNpsCap(
         state: CalculatorState,
         regime: Regime = state.regime,
-    ): Double = InputLimits.employerNpsCap(npsBasic(state), regime, state.fy)
+    ): Double = InputLimits.employerNpsCap(npsBasic(state), regime, state.fy, state.employerType)
 
     /** Maximum manual 80C input in either tab (statutory cap minus eligible employee PF). */
     fun section80CInputCap(state: CalculatorState): Double =
@@ -194,5 +202,6 @@ object CalculatorProjections {
             salaried = state.salaried,
             professionalTax = professionalTaxInput(state),
             basicSalary = npsBasic(state),
+            employerType = state.employerType,
         )
 }

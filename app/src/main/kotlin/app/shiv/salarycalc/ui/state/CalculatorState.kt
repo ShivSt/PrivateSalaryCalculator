@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.AppDefaults
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxData
@@ -27,7 +28,8 @@ import app.shiv.salarycalc.model.TaxData
  * cold start) resets everything to defaults.
  *
  * Tab-specific fields: Salary tab owns [ctc], [basicPercent], [metro], [pfCapped], [gratuity]
- * and [employerNps]; Income Tax tab owns [income], [salaried], [dNps2] and [taxBasic]; the Old-regime
+ * and [employerNps]; Income Tax tab owns [income], [salaried], [dNps2], [taxBasic],
+ * [employerType] and [taxDa]; the Old-regime
  * helper cards own the HRA calculator fields ([hraRent], [hraBasic], [hraReceived],
  * [hraMetro]) and the itemised 80C tracker fields ([c80Ppf], [c80Elss], [c80Life],
  * [c80Tuition], [c80HomePrincipal], [c80Other]).
@@ -63,6 +65,8 @@ class CalculatorState(
     salaried: Boolean = true,
     dNps2: String = "",
     taxBasic: String = "",
+    employerType: EmployerType = EmployerType.PRIVATE,
+    taxDa: String = "",
     // HRA exemption calculator (Old regime helper)
     hraRent: String = "",
     hraBasic: String = "",
@@ -102,6 +106,8 @@ class CalculatorState(
     var salaried by mutableStateOf(salaried)
     var dNps2 by mutableStateOf(dNps2)
     var taxBasic by mutableStateOf(taxBasic)
+    var employerType by mutableStateOf(employerType)
+    var taxDa by mutableStateOf(taxDa)
 
     // HRA exemption calculator (Old regime helper)
     var hraRent by mutableStateOf(hraRent)
@@ -143,6 +149,8 @@ class CalculatorState(
         salaried = defaults.salaried
         dNps2 = defaults.dNps2
         taxBasic = defaults.taxBasic
+        employerType = defaults.employerType
+        taxDa = defaults.taxDa
         hraRent = defaults.hraRent
         hraBasic = defaults.hraBasic
         hraReceived = defaults.hraReceived
@@ -197,6 +205,8 @@ class CalculatorState(
                         KEY_C80_HOME to s.c80HomePrincipal,
                         KEY_C80_OTHER to s.c80Other,
                         KEY_TAX_BASIC to s.taxBasic,
+                        KEY_EMPLOYER_TYPE to s.employerType.name,
+                        KEY_TAX_DA to s.taxDa,
                     )
                 },
                 restore = { saved ->
@@ -243,6 +253,11 @@ class CalculatorState(
                 c80HomePrincipal = saved[KEY_C80_HOME] as? String ?: d.c80HomePrincipal,
                 c80Other = saved[KEY_C80_OTHER] as? String ?: d.c80Other,
                 taxBasic = saved[KEY_TAX_BASIC] as? String ?: d.taxBasic,
+                employerType =
+                    (saved[KEY_EMPLOYER_TYPE] as? String)?.let {
+                        runCatching { EmployerType.valueOf(it) }.getOrNull()
+                    } ?: d.employerType,
+                taxDa = saved[KEY_TAX_DA] as? String ?: d.taxDa,
             )
         }
 
@@ -277,6 +292,8 @@ class CalculatorState(
         private const val KEY_C80_HOME = "c80HomePrincipal"
         private const val KEY_C80_OTHER = "c80Other"
         private const val KEY_TAX_BASIC = "taxBasic"
+        private const val KEY_EMPLOYER_TYPE = "employerType"
+        private const val KEY_TAX_DA = "taxDa"
     }
 }
 
