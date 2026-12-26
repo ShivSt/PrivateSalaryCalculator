@@ -85,8 +85,9 @@ the single half-up rounding policy: each slab row is rounded to the paise before
 summed, so `slabwise` reconciles with `taxBeforeRebate` exactly, and surcharge and cess
 use the same policy. Taxable income ignores paise and rounds half-up to the nearest ₹10,
 as required by s.288A of the Income-tax Act, 1961 (FY 2025-26) and s.516 of the
-Income-tax Act, 2025 (FY 2026-27 onwards). The final total currently rounds to the
-nearest rupee; the statutory nearest-₹10 step under s.288B / s.516 is tracked separately.
+Income-tax Act, 2025 (FY 2026-27 onwards). The final tax payable ignores paise and
+rounds half-up to the nearest ₹10 as well, per s.288B of the 1961 Act (FY 2025-26) and
+s.516 of the 2025 Act (FY 2026-27 onwards); breakdown rows stay at paise precision.
 
 ## Adding a financial year
 

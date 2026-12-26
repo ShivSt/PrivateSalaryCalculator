@@ -36,8 +36,10 @@ import kotlin.math.min
  * - Taxable income is rounded to the nearest ₹10, half-up, as required by s.288A of the
  *   Income-tax Act, 1961 (FY 2025-26) and s.516 of the Income-tax Act, 2025 (FY 2026-27
  *   onwards).
- * - Final tax uses [Paise.roundFinalTax] (the nearest rupee today; the statutory
- *   round-to-nearest-₹10 under s.288B / s.516 is tracked in #205).
+ * - Final tax payable uses [Paise.roundFinalTax]: ignore paise, then round half-up to the
+ *   nearest ₹10 under s.288B of the Income-tax Act, 1961 (FY 2025-26) and s.516 of the
+ *   Income-tax Act, 2025 (FY 2026-27 onwards). Individual components stay at paise
+ *   precision for transparency in the breakup.
  *
  * Estimator only — not tax advice.
  */

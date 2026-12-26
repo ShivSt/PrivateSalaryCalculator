@@ -22,10 +22,9 @@ import kotlin.math.roundToLong
  * - Taxable income: rounded to the nearest ₹10 ([roundToTenRupees]) as required by
  *   s.288A of the Income-tax Act, 1961 (FY 2025-26) and s.516 of the Income-tax Act,
  *   2025 (FY 2026-27 onwards): ignore paise, then round to the nearest ₹10, 5 up.
- * - Final tax: [roundFinalTax], currently the nearest rupee. The statutory rounding
- *   under s.288B (FY 2025-26) and s.516 (FY 2026-27 onwards) — ignore paise, then
- *   round to the nearest ₹10, 5 up — is tracked separately in #205 and only switches
- *   [roundFinalTax] to [roundToTenRupees].
+ * - Final tax payable: [roundFinalTax] rounds to the nearest ₹10, half-up, as required
+ *   by s.288B of the Income-tax Act, 1961 (FY 2025-26) and s.516 of the Income-tax Act,
+ *   2025 (FY 2026-27 onwards): ignore paise, then round to the nearest ₹10, 5 up.
  */
 internal object Paise {
     const val PER_RUPEE = 100L
@@ -70,8 +69,8 @@ internal object Paise {
      */
     fun roundToTenRupees(paise: Long): Long = roundToMultiple(paise, PER_RUPEE * 10L)
 
-    /** Rounding applied to the final tax payable. See the class KDoc for #205. */
-    fun roundFinalTax(paise: Long): Long = roundToRupee(paise)
+    /** Rounding applied to the final tax payable (s.288B / s.516). See the class KDoc. */
+    fun roundFinalTax(paise: Long): Long = roundToTenRupees(paise)
 
     private fun roundToMultiple(
         value: Long,

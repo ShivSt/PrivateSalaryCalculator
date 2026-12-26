@@ -152,7 +152,7 @@ class SalaryCalculatorEdgeCaseTest {
         assertEquals(1_880_000.0, res.grossSalary, eps)
         assertEquals(120_000.0, res.employeePf, eps)
         assertEquals(2_400.0, res.professionalTax, eps)
-        assertEquals(166_941.0, res.incomeTax, eps)
+        assertEquals(166_940.0, res.incomeTax, eps)
         assertEquals(res.incomeTax, res.tax.totalTax, eps)
         assertEquals(
             res.employeePf + res.professionalTax + res.incomeTax,
@@ -160,7 +160,7 @@ class SalaryCalculatorEdgeCaseTest {
             eps,
         )
         assertEquals(res.grossSalary - res.totalDeductions, res.annualInHand, eps)
-        assertEquals(1_590_659.0, res.annualInHand, eps)
+        assertEquals(1_590_660.0, res.annualInHand, eps)
         assertEquals(res.annualInHand / 12.0, res.monthlyInHand, eps)
         assertEquals(res.annualInHand, res.monthlyInHand * 12.0, eps)
         assertEquals(res.grossSalary / 12.0, res.monthlyGross, eps)
