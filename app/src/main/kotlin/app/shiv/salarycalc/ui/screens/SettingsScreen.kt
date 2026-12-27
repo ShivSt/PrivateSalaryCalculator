@@ -3,7 +3,9 @@
 package app.shiv.salarycalc.ui.screens
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,8 +14,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +34,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -40,11 +47,12 @@ import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxBracket
 import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.components.AdaptiveScreen
+import app.shiv.salarycalc.ui.components.CardShape
 import app.shiv.salarycalc.ui.components.DropdownSelector
-import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SegmentedSelector
+import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatCompactInr
@@ -56,8 +64,22 @@ import kotlin.math.roundToInt
 
 private const val GITHUB_REPO_URL = "https://github.com/ShivSt/PrivateSalaryCalculator"
 
+/** Destinations inside the Settings overlay (#243). Navigation is flat: Back from any sub-page returns to ROOT. */
+enum class SettingsRoute(
+    @StringRes val titleRes: Int,
+) {
+    ROOT(R.string.settings_title),
+    APPEARANCE(R.string.about_appearance_title),
+    TAX_REFERENCE(R.string.tax_reference_title),
+    PRIVACY(R.string.about_privacy_title),
+    WHAT_IT_DOES(R.string.about_features_title),
+    DISCLAIMER(R.string.about_disclaimer_title),
+    ABOUT(R.string.about_about_title),
+}
+
 @Composable
 fun SettingsScreen(
+    route: SettingsRoute,
     modifier: Modifier = Modifier,
     themeMode: ThemeMode,
     onThemeChange: (ThemeMode) -> Unit,
@@ -67,13 +89,107 @@ fun SettingsScreen(
     onHapticFeedbackChange: (Boolean) -> Unit = {},
     blockScreenshots: Boolean = false,
     onBlockScreenshotsChange: (Boolean) -> Unit = {},
+    onOpenRoute: (SettingsRoute) -> Unit = {},
+) {
+    when (route) {
+        SettingsRoute.ROOT ->
+            SettingsHomeScreen(
+                modifier = modifier,
+                onOpenRoute = onOpenRoute,
+            )
+
+        SettingsRoute.APPEARANCE ->
+            AppearanceSettingsScreen(
+                modifier = modifier,
+                themeMode = themeMode,
+                onThemeChange = onThemeChange,
+                dynamicColor = dynamicColor,
+                onDynamicColorChange = onDynamicColorChange,
+                hapticFeedback = hapticFeedback,
+                onHapticFeedbackChange = onHapticFeedbackChange,
+                blockScreenshots = blockScreenshots,
+                onBlockScreenshotsChange = onBlockScreenshotsChange,
+            )
+
+        SettingsRoute.TAX_REFERENCE -> TaxReferenceScreen(modifier)
+        SettingsRoute.PRIVACY -> PrivacyInfoScreen(modifier)
+        SettingsRoute.WHAT_IT_DOES -> WhatItDoesScreen(modifier)
+        SettingsRoute.DISCLAIMER -> DisclaimerScreen(modifier)
+        SettingsRoute.ABOUT -> AboutScreen(modifier)
+    }
+}
+
+@Composable
+private fun SettingsHomeScreen(
+    modifier: Modifier = Modifier,
+    onOpenRoute: (SettingsRoute) -> Unit,
+) {
+    val rows =
+        listOf(
+            SettingsRoute.APPEARANCE to R.string.about_appearance_subtitle,
+            SettingsRoute.TAX_REFERENCE to R.string.tax_reference_subtitle,
+            SettingsRoute.PRIVACY to R.string.about_privacy_subtitle,
+            SettingsRoute.WHAT_IT_DOES to R.string.about_features_subtitle,
+            SettingsRoute.DISCLAIMER to R.string.about_disclaimer_subtitle,
+            SettingsRoute.ABOUT to R.string.about_about_subtitle,
+        )
+    AdaptiveScreen(modifier = modifier) {
+        for ((route, subtitleRes) in rows) {
+            // Card(onClick) gives the standard Material ripple across the entire card,
+            // with no extra flash or haptic feedback on row taps (#243).
+            Card(
+                onClick = { onOpenRoute(route) },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .testTag("settings_row_${route.name}"),
+                shape = CardShape,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(route.titleRes),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            stringResource(subtitleRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun AppearanceSettingsScreen(
+    modifier: Modifier = Modifier,
+    themeMode: ThemeMode,
+    onThemeChange: (ThemeMode) -> Unit,
+    dynamicColor: Boolean,
+    onDynamicColorChange: (Boolean) -> Unit,
+    hapticFeedback: Boolean,
+    onHapticFeedbackChange: (Boolean) -> Unit,
+    blockScreenshots: Boolean,
+    onBlockScreenshotsChange: (Boolean) -> Unit,
 ) {
     AdaptiveScreen(modifier = modifier) {
-        ExpandableSectionCard(
-            title = stringResource(R.string.about_appearance_title),
-            subtitle = stringResource(R.string.about_appearance_subtitle),
-            initiallyExpanded = false,
-        ) {
+        SectionCard(title = stringResource(R.string.about_appearance_title)) {
             Text(stringResource(R.string.about_theme), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(8.dp))
             SegmentedSelector(
@@ -104,14 +220,14 @@ fun SettingsScreen(
                 onCheckedChange = onBlockScreenshotsChange,
             )
         }
+        Spacer(Modifier.height(24.dp))
+    }
+}
 
-        TaxReferenceCard()
-
-        ExpandableSectionCard(
-            title = stringResource(R.string.about_privacy_title),
-            subtitle = stringResource(R.string.about_privacy_subtitle),
-            initiallyExpanded = false,
-        ) {
+@Composable
+private fun PrivacyInfoScreen(modifier: Modifier = Modifier) {
+    AdaptiveScreen(modifier = modifier) {
+        SectionCard(title = stringResource(R.string.about_privacy_title)) {
             Text(
                 stringResource(R.string.about_privacy_intro),
                 style = MaterialTheme.typography.bodyMedium,
@@ -129,12 +245,14 @@ fun SettingsScreen(
             BulletPoint(stringResource(R.string.privacy_point_on_device))
             BulletPoint(stringResource(R.string.privacy_point_deps))
         }
+        Spacer(Modifier.height(24.dp))
+    }
+}
 
-        ExpandableSectionCard(
-            title = stringResource(R.string.about_features_title),
-            subtitle = stringResource(R.string.about_features_subtitle),
-            initiallyExpanded = false,
-        ) {
+@Composable
+private fun WhatItDoesScreen(modifier: Modifier = Modifier) {
+    AdaptiveScreen(modifier = modifier) {
+        SectionCard(title = stringResource(R.string.about_features_title)) {
             BulletPoint(stringResource(R.string.feature_point_ctc_breakdown))
             BulletPoint(stringResource(R.string.feature_point_annual_monthly))
             BulletPoint(stringResource(R.string.feature_point_take_home))
@@ -145,23 +263,27 @@ fun SettingsScreen(
             BulletPoint(stringResource(R.string.feature_point_offer_compare))
             BulletPoint(stringResource(R.string.feature_point_scope))
         }
+        Spacer(Modifier.height(24.dp))
+    }
+}
 
-        ExpandableSectionCard(
-            title = stringResource(R.string.about_disclaimer_title),
-            subtitle = stringResource(R.string.about_disclaimer_subtitle),
-            initiallyExpanded = false,
-        ) {
+@Composable
+private fun DisclaimerScreen(modifier: Modifier = Modifier) {
+    AdaptiveScreen(modifier = modifier) {
+        SectionCard(title = stringResource(R.string.about_disclaimer_title)) {
             Text(
                 stringResource(R.string.about_disclaimer_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+        Spacer(Modifier.height(24.dp))
+    }
+}
 
-        ExpandableSectionCard(
-            title = stringResource(R.string.about_about_title),
-            subtitle = stringResource(R.string.about_about_subtitle),
-            initiallyExpanded = false,
-        ) {
+@Composable
+private fun AboutScreen(modifier: Modifier = Modifier) {
+    AdaptiveScreen(modifier = modifier) {
+        SectionCard(title = stringResource(R.string.about_about_title)) {
             Text(
                 stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleMedium,
@@ -186,7 +308,6 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             GitHubRepoLink()
         }
-
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -229,152 +350,151 @@ private fun GitHubRepoLink() {
 }
 
 @Composable
-private fun TaxReferenceCard() {
+private fun TaxReferenceScreen(modifier: Modifier = Modifier) {
     var refFy by rememberSaveable { mutableStateOf(FinancialYear.latest) }
     var refRegime by rememberSaveable { mutableStateOf(Regime.NEW) }
     val cfg = TaxData.config(refFy)
 
-    ExpandableSectionCard(
-        title = stringResource(R.string.tax_reference_title),
-        subtitle = stringResource(R.string.tax_reference_subtitle),
-        initiallyExpanded = false,
-    ) {
-        DropdownSelector(
-            label = stringResource(R.string.label_reference_financial_year),
-            options = FinancialYear.entries,
-            selected = refFy,
-            onSelected = { refFy = it },
-            optionLabel = {
-                stringResource(R.string.fy_option, it.label, it.assessmentYear)
-            },
-        )
-        Spacer(Modifier.height(12.dp))
-        SegmentedSelector(
-            options = listOf(Regime.NEW, Regime.OLD),
-            selected = refRegime,
-            onSelected = { refRegime = it },
-            label = { it.displayLabel() },
-        )
+    AdaptiveScreen(modifier = modifier) {
+        SectionCard(title = stringResource(R.string.tax_reference_title)) {
+            DropdownSelector(
+                label = stringResource(R.string.label_reference_financial_year),
+                options = FinancialYear.entries,
+                selected = refFy,
+                onSelected = { refFy = it },
+                optionLabel = {
+                    stringResource(R.string.fy_option, it.label, it.assessmentYear)
+                },
+            )
+            Spacer(Modifier.height(12.dp))
+            SegmentedSelector(
+                options = listOf(Regime.NEW, Regime.OLD),
+                selected = refRegime,
+                onSelected = { refRegime = it },
+                label = { it.displayLabel() },
+            )
 
-        Spacer(Modifier.height(14.dp))
-        SubHeader(stringResource(R.string.tax_ref_sub_income_slabs))
-        val slabs = if (refRegime == Regime.NEW) cfg.newRegime.slabs else oldSlabs(cfg)
-        expandSlabs(slabs).forEach { (from, to, rate) ->
-            ResultRow(rangeLabel(from, to), pct(rate))
-        }
+            Spacer(Modifier.height(14.dp))
+            SubHeader(stringResource(R.string.tax_ref_sub_income_slabs))
+            val slabs = if (refRegime == Regime.NEW) cfg.newRegime.slabs else oldSlabs(cfg)
+            expandSlabs(slabs).forEach { (from, to, rate) ->
+                ResultRow(rangeLabel(from, to), pct(rate))
+            }
 
-        HorizontalDivider(
-            Modifier.padding(vertical = 10.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        )
-        SubHeader(stringResource(R.string.tax_ref_sub_deductions))
-        if (refRegime == Regime.NEW) {
-            ResultRow(
-                stringResource(R.string.tax_ref_standard_deduction),
-                formatInr(cfg.newRegime.standardDeduction),
+            HorizontalDivider(
+                Modifier.padding(vertical = 10.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
             )
-            ResultRow(
-                stringResource(R.string.tax_ref_rebate_limit),
-                formatInr(cfg.newRegime.rebateTaxableLimit),
-            )
-            ResultRow(
-                stringResource(R.string.tax_ref_employer_nps_cap),
-                stringResource(
-                    R.string.tax_ref_employer_nps_cap_value,
-                    pct(cfg.newRegime.npsEmployerCapRate),
-                ),
-            )
-        } else {
-            val or = cfg.oldRegime
-            ResultRow(
-                stringResource(R.string.tax_ref_standard_deduction),
-                formatInr(or.standardDeduction),
-            )
-            ResultRow(
-                stringResource(R.string.tax_ref_rebate_limit),
-                formatInr(or.rebateTaxableLimit),
-            )
-            ResultRow(
-                stringResource(R.string.tax_ref_80c_max),
-                formatInr(or.cap80C),
-            )
-            ResultRow(
-                stringResource(R.string.tax_ref_80d_max),
-                stringResource(
-                    R.string.tax_ref_80d_max_value,
-                    formatInr(or.cap80D),
-                    formatInr(or.cap80DSenior),
-                ),
-            )
-            ResultRow(
-                stringResource(R.string.tax_ref_nps_1b_max),
-                formatInr(or.cap80CCD1B),
-            )
-            ResultRow(
-                stringResource(R.string.tax_ref_home_loan_max),
-                formatInr(or.capHomeLoanInterest),
-            )
-            ResultRow(
-                stringResource(R.string.tax_ref_employer_nps_cap),
-                stringResource(
-                    R.string.tax_ref_employer_nps_cap_value,
-                    pct(or.npsEmployerCapRate),
-                ),
-            )
-            Text(
-                stringResource(R.string.tax_ref_employer_nps_cap_note),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                stringResource(
-                    R.string.tax_ref_basic_exemption,
-                    formatInr(or.exemptionBelow60),
-                    formatInr(or.exemptionSenior),
-                    formatInr(or.exemptionSuperSenior),
-                ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        ResultRow(stringResource(R.string.tax_ref_cess), pct(cfg.cessRate))
-
-        Spacer(Modifier.height(6.dp))
-        val surchargeBands = cfg.surchargeBands
-        val surchargeText =
-            surchargeBands
-                .mapIndexed { index, band ->
-                    val rate =
-                        if (index == surchargeBands.lastIndex && refRegime == Regime.NEW) {
-                            stringResource(
-                                R.string.tax_ref_surcharge_capped,
-                                (cfg.newRegimeSurchargeCap * 100).roundToInt(),
-                            )
-                        } else {
-                            stringResource(R.string.tax_ref_rate, (band.rate * 100).roundToInt())
-                        }
+            SubHeader(stringResource(R.string.tax_ref_sub_deductions))
+            if (refRegime == Regime.NEW) {
+                ResultRow(
+                    stringResource(R.string.tax_ref_standard_deduction),
+                    formatInr(cfg.newRegime.standardDeduction),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_rebate_limit),
+                    formatInr(cfg.newRegime.rebateTaxableLimit),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_employer_nps_cap),
                     stringResource(
-                        R.string.tax_ref_surcharge_band,
-                        rate,
-                        formatCompactInr(band.incomeAbove),
-                    )
-                }.joinToString(", ")
-        Text(
-            stringResource(R.string.tax_ref_surcharge, surchargeText),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+                        R.string.tax_ref_employer_nps_cap_value,
+                        pct(cfg.newRegime.npsEmployerCapRate),
+                    ),
+                )
+            } else {
+                val or = cfg.oldRegime
+                ResultRow(
+                    stringResource(R.string.tax_ref_standard_deduction),
+                    formatInr(or.standardDeduction),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_rebate_limit),
+                    formatInr(or.rebateTaxableLimit),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_80c_max),
+                    formatInr(or.cap80C),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_80d_max),
+                    stringResource(
+                        R.string.tax_ref_80d_max_value,
+                        formatInr(or.cap80D),
+                        formatInr(or.cap80DSenior),
+                    ),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_nps_1b_max),
+                    formatInr(or.cap80CCD1B),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_home_loan_max),
+                    formatInr(or.capHomeLoanInterest),
+                )
+                ResultRow(
+                    stringResource(R.string.tax_ref_employer_nps_cap),
+                    stringResource(
+                        R.string.tax_ref_employer_nps_cap_value,
+                        pct(or.npsEmployerCapRate),
+                    ),
+                )
+                Text(
+                    stringResource(R.string.tax_ref_employer_nps_cap_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(
+                        R.string.tax_ref_basic_exemption,
+                        formatInr(or.exemptionBelow60),
+                        formatInr(or.exemptionSenior),
+                        formatInr(or.exemptionSuperSenior),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            ResultRow(stringResource(R.string.tax_ref_cess), pct(cfg.cessRate))
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 10.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        )
-        Text(
-            stringResource(R.string.tax_ref_updated, cfg.taxDataUpdated, cfg.financeAct),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+            Spacer(Modifier.height(6.dp))
+            val surchargeBands = cfg.surchargeBands
+            val surchargeText =
+                surchargeBands
+                    .mapIndexed { index, band ->
+                        val rate =
+                            if (index == surchargeBands.lastIndex && refRegime == Regime.NEW) {
+                                stringResource(
+                                    R.string.tax_ref_surcharge_capped,
+                                    (cfg.newRegimeSurchargeCap * 100).roundToInt(),
+                                )
+                            } else {
+                                stringResource(R.string.tax_ref_rate, (band.rate * 100).roundToInt())
+                            }
+                        stringResource(
+                            R.string.tax_ref_surcharge_band,
+                            rate,
+                            formatCompactInr(band.incomeAbove),
+                        )
+                    }.joinToString(", ")
+            Text(
+                stringResource(R.string.tax_ref_surcharge, surchargeText),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 10.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            )
+            Text(
+                stringResource(R.string.tax_ref_updated, cfg.taxDataUpdated, cfg.financeAct),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -384,7 +504,7 @@ private fun SubHeader(text: String) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(bottom = 4.dp),
+        modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
     )
 }
 

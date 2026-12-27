@@ -4,6 +4,7 @@ package app.shiv.salarycalc
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -49,9 +50,15 @@ class ConventionsUiTest {
         }
         composeRule.onNodeWithContentDescription("Open settings").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("Settings").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Open settings").assertDoesNotExist()
+
+        composeRule.onNodeWithTag("settings_row_APPEARANCE").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("Appearance").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
     }
 
