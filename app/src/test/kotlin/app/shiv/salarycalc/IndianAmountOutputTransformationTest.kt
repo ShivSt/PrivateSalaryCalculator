@@ -26,9 +26,9 @@ class IndianAmountOutputTransformationTest {
     fun granularInserts_matchTheDisplayedGroupedAmount() {
         for (digits in listOf("1", "123", "1234", "12345", "123456", "1234567", "12345678", "1234567890")) {
             val builder = StringBuilder(digits)
-            // OutputTransformation inserts right to left; positions are ascending here, so
-            // iterate in reverse to mirror the transformation's insert order.
-            for (pos in indianCommaPositions(digits.length).asReversed()) {
+            // Positions are descending (right to left), mirroring the transformation's insert
+            // order so earlier indices stay valid.
+            for (pos in indianCommaPositions(digits.length)) {
                 builder.insert(pos, ',')
             }
             assertEquals(formatAmountInput(digits), builder.toString())
