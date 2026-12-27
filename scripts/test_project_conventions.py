@@ -115,6 +115,11 @@ class ProjectConventionsTest(unittest.TestCase):
         for pattern in ("*.jks", "*.keystore", "keystore.properties"):
             self.assertIn(pattern, gitignore)
 
+    def test_release_metadata_upload_includes_hidden_fdroid_file(self):
+        release = read(".github/workflows/release.yml")
+        self.assertIn(".fdroid.yml", release)
+        self.assertIn("include-hidden-files: true", release)
+
     def test_apk_output_names_are_versionless(self):
         gradle = read("app/build.gradle.kts")
         for name in (

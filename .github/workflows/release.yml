@@ -198,6 +198,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: release-metadata
+          # upload-artifact skips dotfiles by default; .fdroid.yml must be included.
+          include-hidden-files: true
           path: |
             app/build.gradle.kts
             CHANGELOG.md
