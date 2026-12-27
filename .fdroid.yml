@@ -3,8 +3,7 @@
 # and open a "New app: app.shiv.salarycalc" merge request.
 
 Categories:
-  - Money
-  - Finance
+  - Finance Manager
 License: GPL-3.0-or-later
 AuthorName: Shiv Thakur
 SourceCode: https://github.com/ShivSt/PrivateSalaryCalculator
@@ -30,6 +29,8 @@ AllowedAPKSigningKeys: 178112cd9a74dddea5bc0e989125b779dbbb31d67d3d6359241260de2
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
+CurrentVersion: 1.6.0
+CurrentVersionCode: 8
 
 MaintainerNotes: |
   Reproducibility verified for v1.6.0: the GitHub Actions signed release APK

@@ -37,6 +37,7 @@ jobs:
     outputs:
       tag: ${{ steps.prepare.outputs.tag }}
       version: ${{ steps.prepare.outputs.version }}
+      version_code: ${{ steps.prepare.outputs.version_code }}
       cert_sha256: ${{ steps.verify_apk.outputs.cert_sha256 }}
 
     steps:
@@ -139,6 +140,8 @@ jobs:
             --bump "$MODE" \
             --pr-body "$(cat release-pr-body.txt)" \
             --notes-file release-notes.md \
+            --fastlane-changelogs fastlane/metadata/android/en-US/changelogs \
+            --fdroid-metadata .fdroid.yml \
             --github-output "$GITHUB_OUTPUT" \
             "${EXTRA_ARGS[@]}"
 
@@ -199,6 +202,8 @@ jobs:
             app/build.gradle.kts
             CHANGELOG.md
             release-notes.md
+            .fdroid.yml
+            fastlane/metadata/android/en-US/changelogs
           if-no-files-found: error
 
       - name: Report dry run
@@ -256,6 +261,9 @@ jobs:
           cp release-metadata/app/build.gradle.kts app/build.gradle.kts
           cp release-metadata/CHANGELOG.md CHANGELOG.md
           cp release-metadata/release-notes.md release-notes.md
+          cp release-metadata/.fdroid.yml .fdroid.yml
+          cp "release-metadata/fastlane/metadata/android/en-US/changelogs/${{ needs.build.outputs.version_code }}.txt" \
+            "fastlane/metadata/android/en-US/changelogs/${{ needs.build.outputs.version_code }}.txt"
 
       - name: Attest the release APK
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
@@ -279,7 +287,8 @@ jobs:
         env:
           TAG: ${{ needs.build.outputs.tag }}
         run: |
-          git add app/build.gradle.kts CHANGELOG.md
+          git add app/build.gradle.kts CHANGELOG.md .fdroid.yml \
+            "fastlane/metadata/android/en-US/changelogs/${{ needs.build.outputs.version_code }}.txt"
           if git diff --cached --quiet; then
             echo "::error::No release changes were produced."
             exit 1
