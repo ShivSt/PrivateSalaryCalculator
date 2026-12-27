@@ -228,11 +228,14 @@ fun ExpandableSectionCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column {
+            // Padding is inside the clickable modifier so the standard ripple covers the
+            // full header strip (edge to edge), not just the title text (#247).
             Row(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .padding(18.dp)
                         .semantics {
                             stateDescription = if (expanded) expandedState else collapsedState
                         }.clickable(
@@ -264,7 +267,7 @@ fun ExpandableSectionCard(
                 )
             }
             AnimatedVisibility(visible = expanded) {
-                Column {
+                Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 10.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,

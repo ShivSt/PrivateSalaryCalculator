@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AccessibilityConventionsTest` walks the rendered Compose semantics tree on every destination to ensure clickable icon-only controls expose a content description (#208).
 
 ### Changed
+- Salary, Income Tax and Compare screens now live under `ui/feature/{salary,tax,compare}/` alongside `ui/feature/settings/`; `ui/screens/` retired, while shared `ui/sections/` and `ui/components/` stay in place (#247).
+- Expandable section headers now show the standard Material ripple across the entire header strip (including its padding) instead of only around the title text (#247).
 - Settings screens now live under `ui/feature/settings/` (route, home, Appearance, Tax reference, Privacy, Info/About), separating screen-owned files from shared `ui/sections/`, `ui/components/` and `ui/theme/` (#246).
 - `MainActivity` now handles platform concerns only (lifecycle, screenshot flags, shortcut intents); the Compose root, navigation shell, collapsing title bar and shortcut intent parsing moved to `ui/navigation/` (#245).
 - Settings is now a list of dedicated sub-pages with flat Back navigation (any sub-page returns to Settings home) and the same slide-in-from-right / slide-out-to-right animation as the Settings overlay; rows use a full-card Material ripple (#243).

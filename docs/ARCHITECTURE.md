@@ -18,8 +18,7 @@ Everything lives under `app/src/main/kotlin/app/shiv/salarycalc/`:
 | `model/` | Domain types (`Models.kt`: `Regime`, `AgeBand`, `TaxDeductions`, `TaxResult`, `SalaryResult`...), per-FY statutory data (`TaxConfig.kt`, `TaxDataBlocks.kt`, `Fy2025_26.kt`, `Fy2026_27.kt`), `OfferProfile.kt` and `AppDefaults.kt` (non-statutory product defaults). |
 | `ui/state/` | `CalculatorState` (the one shared, saveable state for every tab), `CalculatorProjections` (pure mapping from state to calculator inputs) and `OfferProfileState` (Offer A/B on the Compare tab). |
 | `ui/navigation/` | Compose shell extracted from `MainActivity`: `AppRoot` (preferences/theme), `AppScaffold` (tabs, Settings overlay and slide transitions, back handling), `CollapsingTitleTopBar`, `ShortcutIntent`. `MainActivity` keeps platform concerns only. |
-| `ui/feature/<name>/` | Screen-owned composables grouped by feature, starting with `ui/feature/settings/` (`SettingsRoute`, home, Appearance, Tax reference, Privacy, Info/About). Shared resources stay in `ui/sections/`, `ui/components/`, `ui/state/` and `ui/`. |
-| `ui/screens/` | Thin tab destinations (`SalaryScreen`, `TaxScreen`, `CompareScreen`) until #247 moves them into `ui/feature/`. |
+| `ui/feature/<name>/` | Screen-owned composables grouped by feature: `settings/` (route, home, Appearance, Tax reference, Privacy, Info/About), `salary/`, `tax/`, `compare/`. Shared resources stay in `ui/sections/`, `ui/components/`, `ui/state/` and `ui/`. |
 | `ui/sections/<tab>/` | The composable sections each screen is assembled from (inputs, results, helpers). |
 | `ui/components/` | Reusable widgets: cards and layout (`Common.kt`), width breakpoints (`Layout.kt`), choosers, tooltips, haptics, summary actions and `fields/` (shared field groups such as the deductions card). |
 | `ui/` | Formatting (`Format.kt`), Indian digit grouping (`IndianAmountVisualTransformation.kt`), localized labels and the copy/share summaries (`Summary.kt`). |
