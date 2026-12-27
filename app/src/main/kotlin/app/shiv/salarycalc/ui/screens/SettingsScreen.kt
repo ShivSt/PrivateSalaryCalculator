@@ -51,8 +51,8 @@ import app.shiv.salarycalc.ui.components.CardShape
 import app.shiv.salarycalc.ui.components.DropdownSelector
 import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.ResultRow
-import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.SectionCard
+import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatCompactInr
@@ -72,8 +72,6 @@ enum class SettingsRoute(
     APPEARANCE(R.string.about_appearance_title),
     TAX_REFERENCE(R.string.tax_reference_title),
     PRIVACY(R.string.about_privacy_title),
-    WHAT_IT_DOES(R.string.about_features_title),
-    DISCLAIMER(R.string.about_disclaimer_title),
     ABOUT(R.string.about_about_title),
 }
 
@@ -92,13 +90,14 @@ fun SettingsScreen(
     onOpenRoute: (SettingsRoute) -> Unit = {},
 ) {
     when (route) {
-        SettingsRoute.ROOT ->
+        SettingsRoute.ROOT -> {
             SettingsHomeScreen(
                 modifier = modifier,
                 onOpenRoute = onOpenRoute,
             )
+        }
 
-        SettingsRoute.APPEARANCE ->
+        SettingsRoute.APPEARANCE -> {
             AppearanceSettingsScreen(
                 modifier = modifier,
                 themeMode = themeMode,
@@ -110,12 +109,19 @@ fun SettingsScreen(
                 blockScreenshots = blockScreenshots,
                 onBlockScreenshotsChange = onBlockScreenshotsChange,
             )
+        }
 
-        SettingsRoute.TAX_REFERENCE -> TaxReferenceScreen(modifier)
-        SettingsRoute.PRIVACY -> PrivacyInfoScreen(modifier)
-        SettingsRoute.WHAT_IT_DOES -> WhatItDoesScreen(modifier)
-        SettingsRoute.DISCLAIMER -> DisclaimerScreen(modifier)
-        SettingsRoute.ABOUT -> AboutScreen(modifier)
+        SettingsRoute.TAX_REFERENCE -> {
+            TaxReferenceScreen(modifier)
+        }
+
+        SettingsRoute.PRIVACY -> {
+            PrivacyInfoScreen(modifier)
+        }
+
+        SettingsRoute.ABOUT -> {
+            InfoAboutScreen(modifier)
+        }
     }
 }
 
@@ -129,8 +135,6 @@ private fun SettingsHomeScreen(
             SettingsRoute.APPEARANCE to R.string.about_appearance_subtitle,
             SettingsRoute.TAX_REFERENCE to R.string.tax_reference_subtitle,
             SettingsRoute.PRIVACY to R.string.about_privacy_subtitle,
-            SettingsRoute.WHAT_IT_DOES to R.string.about_features_subtitle,
-            SettingsRoute.DISCLAIMER to R.string.about_disclaimer_subtitle,
             SettingsRoute.ABOUT to R.string.about_about_subtitle,
         )
     AdaptiveScreen(modifier = modifier) {
@@ -249,8 +253,9 @@ private fun PrivacyInfoScreen(modifier: Modifier = Modifier) {
     }
 }
 
+/** What it does, Disclaimer and About in one info page (#243). */
 @Composable
-private fun WhatItDoesScreen(modifier: Modifier = Modifier) {
+private fun InfoAboutScreen(modifier: Modifier = Modifier) {
     AdaptiveScreen(modifier = modifier) {
         SectionCard(title = stringResource(R.string.about_features_title)) {
             BulletPoint(stringResource(R.string.feature_point_ctc_breakdown))
@@ -263,26 +268,14 @@ private fun WhatItDoesScreen(modifier: Modifier = Modifier) {
             BulletPoint(stringResource(R.string.feature_point_offer_compare))
             BulletPoint(stringResource(R.string.feature_point_scope))
         }
-        Spacer(Modifier.height(24.dp))
-    }
-}
 
-@Composable
-private fun DisclaimerScreen(modifier: Modifier = Modifier) {
-    AdaptiveScreen(modifier = modifier) {
         SectionCard(title = stringResource(R.string.about_disclaimer_title)) {
             Text(
                 stringResource(R.string.about_disclaimer_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Spacer(Modifier.height(24.dp))
-    }
-}
 
-@Composable
-private fun AboutScreen(modifier: Modifier = Modifier) {
-    AdaptiveScreen(modifier = modifier) {
         SectionCard(title = stringResource(R.string.about_about_title)) {
             Text(
                 stringResource(R.string.app_name),

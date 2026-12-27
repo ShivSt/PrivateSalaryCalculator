@@ -393,25 +393,22 @@ private fun AppScaffold(
                     AnimatedContent(
                         targetState = settingsRoute ?: SettingsRoute.ROOT,
                         transitionSpec = {
-                            if (targetState == SettingsRoute.ROOT) {
-                                (slideInHorizontally(
-                                    animationSpec = tween(durationMillis = 180),
-                                    initialOffsetX = { -it / 4 },
-                                ) + fadeIn(animationSpec = tween(durationMillis = 180))) togetherWith
-                                    (slideOutHorizontally(
-                                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-                                        targetOffsetX = { it },
-                                    ) + fadeOut(animationSpec = tween(durationMillis = 180)))
-                            } else {
-                                (slideInHorizontally(
-                                    animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
-                                    initialOffsetX = { it },
-                                ) + fadeIn(animationSpec = tween(durationMillis = 180))) togetherWith
-                                    (slideOutHorizontally(
-                                        animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-                                        targetOffsetX = { -it / 4 },
-                                    ) + fadeOut(animationSpec = tween(durationMillis = 180)))
-                            }
+                            val closing = targetState == SettingsRoute.ROOT
+                            val enter =
+                                slideInHorizontally(
+                                    animationSpec =
+                                        tween(
+                                            durationMillis = if (closing) 180 else 280,
+                                            easing = FastOutSlowInEasing,
+                                        ),
+                                    initialOffsetX = { if (closing) -it / 4 else it },
+                                ) + fadeIn(animationSpec = tween(durationMillis = 180))
+                            val exit =
+                                slideOutHorizontally(
+                                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                                    targetOffsetX = { if (closing) it else -it / 4 },
+                                ) + fadeOut(animationSpec = tween(durationMillis = 180))
+                            enter togetherWith exit
                         },
                         label = "SettingsRoute",
                     ) { route ->
