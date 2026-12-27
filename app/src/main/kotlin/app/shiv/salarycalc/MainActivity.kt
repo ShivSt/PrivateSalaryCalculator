@@ -11,6 +11,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -18,6 +19,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +58,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -77,6 +80,7 @@ import app.shiv.salarycalc.ui.components.TopBarTooltipIconButton
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.screens.CompareScreen
 import app.shiv.salarycalc.ui.screens.SalaryScreen
+import app.shiv.salarycalc.ui.screens.SettingsRoute
 import app.shiv.salarycalc.ui.screens.SettingsScreen
 import app.shiv.salarycalc.ui.screens.TaxScreen
 import app.shiv.salarycalc.ui.state.rememberCalculatorState
@@ -219,6 +223,12 @@ private fun Intent.requestedTabIndex(): Int? {
     return index?.takeIf { it in 0..2 }
 }
 
+private val SettingsRouteSaver =
+    Saver<SettingsRoute?, String>(
+        save = { it?.name },
+        restore = { runCatching { SettingsRoute.valueOf(it) }.getOrNull() },
+    )
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppScaffold(
@@ -242,14 +252,14 @@ private fun AppScaffold(
             )
         }
     var selected by rememberSaveable { mutableIntStateOf(requestedTab ?: 0) }
-    var showSettings by rememberSaveable { mutableStateOf(false) }
+    var settingsRoute by rememberSaveable(stateSaver = SettingsRouteSaver) { mutableStateOf<SettingsRoute?>(null) }
 
     // A shortcut opens its tab on cold start and again whenever one is tapped while
     // the app is already running (onNewIntent). It also closes Settings.
     LaunchedEffect(requestedTab) {
         val tab = requestedTab ?: return@LaunchedEffect
         selected = tab
-        showSettings = false
+        settingsRoute = null
         onRequestedTabHandled()
     }
     // In-memory only (saved-instance-state at most): shared inputs for both calculator tabs.
@@ -271,7 +281,11 @@ private fun AppScaffold(
             else -> compareTopBarBehavior
         }
 
-    BackHandler(enabled = showSettings) { showSettings = false }
+    // Flat Settings navigation (#243): Back from any sub-page returns to Settings home,
+    // and Back from Settings home closes the overlay and returns to the selected tab.
+    BackHandler(enabled = settingsRoute != null) {
+        settingsRoute = if (settingsRoute == SettingsRoute.ROOT) null else SettingsRoute.ROOT
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -303,7 +317,7 @@ private fun AppScaffold(
                             tooltip = settingsLabel,
                             icon = Icons.Filled.Settings,
                             contentDescription = settingsLabel,
-                            onClick = { showSettings = true },
+                            onClick = { settingsRoute = SettingsRoute.ROOT },
                         )
                     },
                 )
@@ -314,7 +328,7 @@ private fun AppScaffold(
                         val hapticSelect =
                             rememberHapticClick {
                                 selected = index
-                                showSettings = false
+                                settingsRoute = null
                             }
                         val title = stringResource(tab.titleRes)
                         NavigationBarItem(
@@ -341,7 +355,7 @@ private fun AppScaffold(
         }
 
         AnimatedVisibility(
-            visible = showSettings,
+            visible = settingsRoute != null,
             modifier = Modifier.fillMaxSize(),
             enter =
                 slideInHorizontally(
@@ -365,30 +379,57 @@ private fun AppScaffold(
                         ),
                     topBar = {
                         CollapsingTitleTopBar(
-                            title = stringResource(R.string.settings_title),
-                            showBack = true,
+                            title = stringResource(settingsRoute?.titleRes ?: R.string.settings_title),
+                            showBack = settingsRoute != SettingsRoute.ROOT,
                             backLabel = backLabel,
-                            onBack = { showSettings = false },
+                            onBack = { settingsRoute = SettingsRoute.ROOT },
                             scrollBehavior = settingsTopBarBehavior,
                             actions = {},
                         )
                     },
                 ) { settingsPadding ->
-                    tabStateHolder.SaveableStateProvider("settings") {
-                        SettingsScreen(
-                            modifier =
-                                Modifier
-                                    .padding(settingsPadding)
-                                    .fillMaxSize(),
-                            themeMode = themeMode,
-                            onThemeChange = onThemeChange,
-                            dynamicColor = dynamicColor,
-                            onDynamicColorChange = onDynamicColorChange,
-                            hapticFeedback = hapticFeedback,
-                            onHapticFeedbackChange = onHapticFeedbackChange,
-                            blockScreenshots = blockScreenshots,
-                            onBlockScreenshotsChange = onBlockScreenshotsChange,
-                        )
+                    // Sub-pages use the same horizontal enter/exit animation as the Settings
+                    // overlay (#243): slide in from the right, slide out to the right on Back.
+                    AnimatedContent(
+                        targetState = settingsRoute ?: SettingsRoute.ROOT,
+                        transitionSpec = {
+                            val closing = targetState == SettingsRoute.ROOT
+                            val enter =
+                                slideInHorizontally(
+                                    animationSpec =
+                                        tween(
+                                            durationMillis = if (closing) 180 else 280,
+                                            easing = FastOutSlowInEasing,
+                                        ),
+                                    initialOffsetX = { if (closing) -it / 4 else it },
+                                ) + fadeIn(animationSpec = tween(durationMillis = 180))
+                            val exit =
+                                slideOutHorizontally(
+                                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                                    targetOffsetX = { if (closing) it else -it / 4 },
+                                ) + fadeOut(animationSpec = tween(durationMillis = 180))
+                            enter togetherWith exit
+                        },
+                        label = "SettingsRoute",
+                    ) { route ->
+                        tabStateHolder.SaveableStateProvider("settings:$route") {
+                            SettingsScreen(
+                                route = route,
+                                modifier =
+                                    Modifier
+                                        .padding(settingsPadding)
+                                        .fillMaxSize(),
+                                themeMode = themeMode,
+                                onThemeChange = onThemeChange,
+                                dynamicColor = dynamicColor,
+                                onDynamicColorChange = onDynamicColorChange,
+                                hapticFeedback = hapticFeedback,
+                                onHapticFeedbackChange = onHapticFeedbackChange,
+                                blockScreenshots = blockScreenshots,
+                                onBlockScreenshotsChange = onBlockScreenshotsChange,
+                                onOpenRoute = { settingsRoute = it },
+                            )
+                        }
                     }
                 }
             }
