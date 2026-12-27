@@ -162,6 +162,108 @@ class PrepareReleaseTest(unittest.TestCase):
                     release_date="19-12-2026",
                 )
 
+    def make_fdroid_metadata(self, root: Path, version: str = "1.2.3", code: int = 7) -> Path:
+        path = root / ".fdroid.yml"
+        path.write_text(
+            "Categories:\n  - Finance Manager\n\n"
+            "Builds:\n"
+            f"  - versionName: {version}\n"
+            f"    versionCode: {code}\n"
+            "    commit: abcdef1234567890\n"
+            "    subdir: app\n\n"
+            "CurrentVersion: 1.2.3\n"
+            "CurrentVersionCode: 7\n\n"
+            "MaintainerNotes: |\n"
+            "  Verified for v1.2.3 (versionCode 7).\n",
+            encoding="utf-8",
+        )
+        return path
+
+    def test_generates_fastlane_changelog_and_updates_fdroid_metadata(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gradle, changelog = self.make_files(
+                tmp, "### Added\n- A feature (#100).\n\n### Fixed\n- A bug."
+            )
+            fdroid = self.make_fdroid_metadata(root)
+            fastlane = root / "changelogs"
+            result = pr.prepare_release(
+                gradle_file=gradle,
+                changelog_file=changelog,
+                bump="auto",
+                release_date="2026-12-19",
+                fastlane_changelogs=fastlane,
+                fdroid_metadata=fdroid,
+            )
+            self.assertEqual(result["version"], "1.3.0")
+            self.assertEqual(result["version_code"], "8")
+            notes = (fastlane / "8.txt").read_text(encoding="utf-8")
+            self.assertLessEqual(len(notes), 500)
+            self.assertIn("- A feature.", notes)
+            self.assertNotIn("(#100)", notes)
+            self.assertIn("- A bug.", notes)
+
+            updated = fdroid.read_text(encoding="utf-8")
+            self.assertIn("  - versionName: 1.3.0", updated)
+            self.assertIn("    versionCode: 8", updated)
+            self.assertIn("CurrentVersion: 1.3.0", updated)
+            self.assertIn("CurrentVersionCode: 8", updated)
+            self.assertIn("    commit: abcdef1234567890", updated)
+            self.assertIn("  Verified for v1.2.3 (versionCode 7).", updated)
+
+    def test_release_as_override_keeps_all_three_changes_consistent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gradle, changelog = self.make_files(tmp, "### Fixed\n- A fix.")
+            fdroid = self.make_fdroid_metadata(root)
+            fastlane = root / "changelogs"
+            result = pr.prepare_release(
+                gradle_file=gradle,
+                changelog_file=changelog,
+                bump="auto",
+                pr_body="Release-As: 1.2.4",
+                release_date="2026-12-19",
+                fastlane_changelogs=fastlane,
+                fdroid_metadata=fdroid,
+            )
+            self.assertEqual(result["version"], "1.2.4")
+            self.assertEqual(result["version_code"], "8")
+            self.assertIn("- A fix.", (fastlane / "8.txt").read_text(encoding="utf-8"))
+            updated = fdroid.read_text(encoding="utf-8")
+            self.assertIn("  - versionName: 1.2.4", updated)
+            self.assertIn("    versionCode: 8", updated)
+            self.assertIn("CurrentVersion: 1.2.4", updated)
+            self.assertIn("CurrentVersionCode: 8", updated)
+
+    def test_fastlane_changelog_truncates_at_bullet_boundary(self) -> None:
+        long_notes = "### Changed\n" + "\n".join(
+            f"- Change number {i} with a reasonably detailed description of what changed."
+            for i in range(40)
+        )
+        text = pr.fastlane_changelog_text("1.3.0", long_notes)
+        self.assertLessEqual(len(text), 500)
+        self.assertTrue(text.startswith("- Change number 0"))
+        self.assertTrue(all(line.startswith("- ") for line in text.splitlines()))
+
+    def test_dry_run_does_not_write_fastlane_or_fdroid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gradle, changelog = self.make_files(tmp)
+            fdroid = self.make_fdroid_metadata(root)
+            original = fdroid.read_text(encoding="utf-8")
+            fastlane = root / "changelogs"
+            pr.prepare_release(
+                gradle_file=gradle,
+                changelog_file=changelog,
+                bump="patch",
+                release_date="2026-12-19",
+                dry_run=True,
+                fastlane_changelogs=fastlane,
+                fdroid_metadata=fdroid,
+            )
+            self.assertFalse(fastlane.exists())
+            self.assertEqual(fdroid.read_text(encoding="utf-8"), original)
+
     def test_update_requires_single_version_declarations(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             gradle, changelog = self.make_files(tmp)
