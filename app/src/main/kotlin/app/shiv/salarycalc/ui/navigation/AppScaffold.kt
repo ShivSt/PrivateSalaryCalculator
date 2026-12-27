@@ -49,10 +49,10 @@ import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.ui.components.CompactDropdownSelector
 import app.shiv.salarycalc.ui.components.TopBarTooltipIconButton
 import app.shiv.salarycalc.ui.components.rememberHapticClick
+import app.shiv.salarycalc.ui.feature.settings.SettingsRoute
+import app.shiv.salarycalc.ui.feature.settings.SettingsScreen
 import app.shiv.salarycalc.ui.screens.CompareScreen
 import app.shiv.salarycalc.ui.screens.SalaryScreen
-import app.shiv.salarycalc.ui.screens.SettingsRoute
-import app.shiv.salarycalc.ui.screens.SettingsScreen
 import app.shiv.salarycalc.ui.screens.TaxScreen
 import app.shiv.salarycalc.ui.state.rememberCalculatorState
 import app.shiv.salarycalc.ui.theme.ThemeMode
