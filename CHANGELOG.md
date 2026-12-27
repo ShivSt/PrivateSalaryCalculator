@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Income Tax tab now has an employer type (Private / Government) and, for Government employees, a DA field after basic salary: employer NPS 80CCD(2) is capped at 14% of basic + DA in both regimes (s.124 / s.80CCD(2)), while Salary and Compare keep the private-sector CTC model (#206).
+- `ConventionsUiTest` verifies key UI conventions behaviorally on Robolectric (Settings overlay hides the bottom bar, tab/state/FY retention, New Regime hides Old-only fields, hidden deductions never reaching calculations), replacing most of the old source-wording assertions (#208).
+- `AccessibilityConventionsTest` walks the rendered Compose semantics tree on every destination to ensure clickable icon-only controls expose a content description (#208).
+
+### Changed
+- Release preparation now automatically generates the Fastlane `changelogs/<versionCode>.txt` (≤500 chars from the release notes) and updates `.fdroid.yml`'s `versionName`/`versionCode`/`CurrentVersion`/`CurrentVersionCode` alongside the version bump, so the `chore(release):` commit keeps CI green on `main` for both auto bumps and `Release-As:` overrides.
+- Salary, Income Tax and Compare screens now live under `ui/feature/{salary,tax,compare}/` alongside `ui/feature/settings/`; `ui/screens/` retired, while shared `ui/sections/` and `ui/components/` stay in place (#247).
+- Expandable section headers now show the standard Material ripple across the entire header strip (including its padding) instead of only around the title text (#247).
+- Settings screens now live under `ui/feature/settings/` (route, home, Appearance, Tax reference, Privacy, Info/About), separating screen-owned files from shared `ui/sections/`, `ui/components/` and `ui/theme/` (#246).
+- `MainActivity` now handles platform concerns only (lifecycle, screenshot flags, shortcut intents); the Compose root, navigation shell, collapsing title bar and shortcut intent parsing moved to `ui/navigation/` (#245).
+- Settings is now a list of dedicated sub-pages with flat Back navigation (any sub-page returns to Settings home) and the same slide-in-from-right / slide-out-to-right animation as the Settings overlay; rows use a full-card Material ripple (#243).
+- The tax engine now computes entirely in integer paise (`Long`) and basis points, converting inputs and config values once at the boundary and rounding half-up through a single `Paise` policy; slab rows sum exactly to `taxBeforeRebate` and all existing golden results are unchanged. The final total still rounds to the nearest rupee, leaving the statutory nearest-₹10 step to #205 (#209).
+- Replace source-wording convention assertions with 15 focused structural guardrails (XML manifest and extraction rules, preference keys, dependencies, workflow SHA pinning, toolchain, Fastlane/F-Droid metadata, SPDX headers, shortcuts); UI and architecture conventions are now a review checklist in `CONTRIBUTING.md` (#208).
+
+### Fixed
+- Grouped amount fields stay editable on Android 17: commas are now inserted granularly in `OutputTransformation` instead of replacing the whole integer part, so Backspace removes one digit at a time and the caret can be placed between digits (#242).
+- Non-salaried taxpayers no longer receive employee-only benefits (employer NPS 80CCD(2), HRA exemption and automatic employee PF in 80C); their inputs are hidden on the Income Tax tab while remaining in memory only (#207).
+- Final tax payable now ignores paise and rounds half-up to the nearest ₹10 under s.288B (FY 2025-26) / s.516 (FY 2026-27 onwards), with boundary tests and updated golden totals (#205).
+- Merge `LabeledSwitch` row semantics so TalkBack announces each switch together with its label instead of an unlabelled control (#208).
+- Add the Fastlane changelog for `versionCode 8` so the convention check stays green after the v1.6.0 release (#196).
+
 ## [1.6.0] - 2026-12-24
 
 ### Added

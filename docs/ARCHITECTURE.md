@@ -14,10 +14,11 @@ Everything lives under `app/src/main/kotlin/app/shiv/salarycalc/`:
 
 | Package | Responsibility |
 |---|---|
-| `logic/` | Pure calculators, no Android imports: `TaxCalculator`, `SalaryCalculator`, `HraCalculator`, `Section80CTracker`, `OfferComparer` and `InputLimits` (the single source of truth for field caps). |
+| `logic/` | Pure calculators, no Android imports: `TaxCalculator` with its integer-paise `Paise` helpers, `SalaryCalculator`, `HraCalculator`, `Section80CTracker`, `OfferComparer` and `InputLimits` (the single source of truth for field caps). |
 | `model/` | Domain types (`Models.kt`: `Regime`, `AgeBand`, `TaxDeductions`, `TaxResult`, `SalaryResult`...), per-FY statutory data (`TaxConfig.kt`, `TaxDataBlocks.kt`, `Fy2025_26.kt`, `Fy2026_27.kt`), `OfferProfile.kt` and `AppDefaults.kt` (non-statutory product defaults). |
 | `ui/state/` | `CalculatorState` (the one shared, saveable state for every tab), `CalculatorProjections` (pure mapping from state to calculator inputs) and `OfferProfileState` (Offer A/B on the Compare tab). |
-| `ui/screens/` | One file per destination - `SalaryScreen`, `TaxScreen`, `CompareScreen`, `SettingsScreen` - containing layout and shared state only. |
+| `ui/navigation/` | Compose shell extracted from `MainActivity`: `AppRoot` (preferences/theme), `AppScaffold` (tabs, Settings overlay and slide transitions, back handling), `CollapsingTitleTopBar`, `ShortcutIntent`. `MainActivity` keeps platform concerns only. |
+| `ui/feature/<name>/` | Screen-owned composables grouped by feature: `settings/` (route, home, Appearance, Tax reference, Privacy, Info/About), `salary/`, `tax/`, `compare/`. Shared resources stay in `ui/sections/`, `ui/components/`, `ui/state/` and `ui/`. |
 | `ui/sections/<tab>/` | The composable sections each screen is assembled from (inputs, results, helpers). |
 | `ui/components/` | Reusable widgets: cards and layout (`Common.kt`), width breakpoints (`Layout.kt`), choosers, tooltips, haptics, summary actions and `fields/` (shared field groups such as the deductions card). |
 | `ui/` | Formatting (`Format.kt`), Indian digit grouping (`IndianAmountVisualTransformation.kt`), localized labels and the copy/share summaries (`Summary.kt`). |
@@ -30,11 +31,11 @@ emulator) and in `scripts/` (Python: release/versioning and repository conventio
 ## State and data flow
 
 There is one `CalculatorState` for the whole app, created by
-`rememberCalculatorState()` in `MainActivity`:
+`rememberCalculatorState()` in `AppScaffold` (`ui/navigation/`):
 
 ```
-MainActivity
-└─ AppScaffold
+MainActivity (platform only)
+└─ AppRoot → AppScaffold
    ├─ rememberCalculatorState()          one CalculatorState (rememberSaveable + saver)
    ├─ top bar: FY chip ────────────────► state.fy
    ├─ tab content (Salary | Tax | Compare)
@@ -75,6 +76,19 @@ FinancialYear (enum in TaxConfig.kt: FY_2025_26, FY_2026_27; label, assessmentYe
 `TaxData.config(year)` falls back to the latest year, and the top-bar selector drives
 `state.fy` for every tab. Calculations read the config through `TaxData`; nothing else
 hard-codes a rate or cap.
+
+## Money and rounding
+
+`TaxCalculator` works in whole paise (`Long`) and basis points. The `Double` rupee
+inputs and the per-FY `TaxConfig` values are converted to paise once at the boundary,
+and the `TaxResult` rupee fields are converted back once at the end. `Paise.kt` holds
+the single half-up rounding policy: each slab row is rounded to the paise before being
+summed, so `slabwise` reconciles with `taxBeforeRebate` exactly, and surcharge and cess
+use the same policy. Taxable income ignores paise and rounds half-up to the nearest ₹10,
+as required by s.288A of the Income-tax Act, 1961 (FY 2025-26) and s.516 of the
+Income-tax Act, 2025 (FY 2026-27 onwards). The final tax payable ignores paise and
+rounds half-up to the nearest ₹10 as well, per s.288B of the 1961 Act (FY 2025-26) and
+s.516 of the 2025 Act (FY 2026-27 onwards); breakdown rows stay at paise precision.
 
 ## Adding a financial year
 

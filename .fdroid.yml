@@ -1,0 +1,45 @@
+# fdroiddata metadata for the main F-Droid repository (#194, #196).
+# Copy to metadata/app.shiv.salarycalc.yml in a fork of gitlab.com/fdroid/fdroiddata
+# and open a "New app: app.shiv.salarycalc" merge request.
+
+Categories:
+  - Finance Manager
+License: GPL-3.0-or-later
+AuthorName: Shiv Thakur
+SourceCode: https://github.com/ShivSt/PrivateSalaryCalculator
+IssueTracker: https://github.com/ShivSt/PrivateSalaryCalculator/issues
+Changelog: https://github.com/ShivSt/PrivateSalaryCalculator/blob/main/CHANGELOG.md
+
+AutoName: Salary Calculator
+
+RepoType: git
+Repo: https://github.com/ShivSt/PrivateSalaryCalculator.git
+Binaries: https://github.com/ShivSt/PrivateSalaryCalculator/releases/download/v%v/PrivateSalaryCalc.apk
+
+Builds:
+  - versionName: 1.6.0
+    versionCode: 8
+    commit: ee0ac21acf23119bfc81de8fd152b2e7e2f233b2
+    subdir: app
+    gradle:
+      - yes
+    output: app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk
+
+AllowedAPKSigningKeys: 178112cd9a74dddea5bc0e989125b779dbbb31d67d3d6359241260de22953e94
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.6.0
+CurrentVersionCode: 8
+
+MaintainerNotes: |
+  Reproducibility verified for v1.6.0: the GitHub Actions signed release APK
+  (Ubuntu, JDK 21) and a clean local build from main commit
+  ee0ac21acf23119bfc81de8fd152b2e7e2f233b2 (Windows, JDK 25) are byte-identical
+  after removing the APK Signing Block (1,654,503 bytes, 93 ZIP entries, fixed
+  timestamps). That commit adds fastlane/metadata/android/en-US/changelogs/8.txt
+  to the v1.6.0 tree (versionCode 8) without changing the APK, so the tag itself
+  is left untouched. Building requires JDK 21 and Android SDK
+  platforms;android-37.2 + build-tools;36.0.0 (pinned in app/build.gradle.kts and
+  installed explicitly in CI). v1.5.1 predates the build-parity changes and must
+  not be used with AllowedAPKSigningKeys.

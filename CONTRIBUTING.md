@@ -54,6 +54,25 @@ These are non-negotiable and are enforced by tests (`PrivacyConfigTest`,
 Read [Privacy by design](docs/PRIVACY.md) before touching storage, sharing or the
 manifest.
 
+## Review checklist
+
+Behavioral invariants (navigation, shared inputs, regime gating, summary gating, shortcut
+intents, config-sourced rates) are covered by `ConventionsUiTest`, `ComposeSmokeTest`,
+`CrossTabParityTest` and `TaxConfigInvariantTest`; structural guardrails (permissions,
+backups, preference keys, dependency metadata, action SHA pinning, toolchain, store
+metadata and SPDX headers) by `PrivacyConfigTest` and `ProjectConventionsTest` (#208).
+
+During review, check the things tests can't judge:
+
+- New UI matches the existing card/tile style, collapses cleanly into the top bar and
+  stays readable at large font scales and on wide screens (two-pane layout).
+- New labels are clear and honest about estimator limitations. (`strings.xml` centralisation
+  is checked by Android Lint, and content descriptions on icon-only controls by
+  `AccessibilityConventionsTest`.)
+- Nothing is persisted beyond the four allowed preferences, and no figures leave the app
+  except through an explicit Copy/Share tap.
+- Adding a financial year follows [Architecture › Adding a financial year](docs/ARCHITECTURE.md#adding-a-financial-year).
+
 ## Changelog
 
 Add an entry under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) using the

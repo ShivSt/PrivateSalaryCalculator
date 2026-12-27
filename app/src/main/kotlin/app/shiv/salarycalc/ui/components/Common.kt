@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextRange
@@ -227,11 +228,14 @@ fun ExpandableSectionCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column {
+            // Padding is inside the clickable modifier so the standard ripple covers the
+            // full header strip (edge to edge), not just the title text (#247).
             Row(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .padding(18.dp)
                         .semantics {
                             stateDescription = if (expanded) expandedState else collapsedState
                         }.clickable(
@@ -263,7 +267,7 @@ fun ExpandableSectionCard(
                 )
             }
             AnimatedVisibility(visible = expanded) {
-                Column {
+                Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 10.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -441,6 +445,9 @@ fun AmountField(
     val inputTransformation =
         remember(maxValue) {
             InputTransformation {
+                // Cursor/selection-only changes have no text edits; don't replace the buffer
+                // and disturb the caret on Android 17's IME (issue #242).
+                if (changes.changeCount == 0) return@InputTransformation
                 val typed = asCharSequence().toString()
                 val capped = capAmountInput(typed, maxValue)
                 maxWarning = capped.clamped
@@ -513,7 +520,7 @@ fun LabeledSwitch(
         Switch(
             checked = checked,
             onCheckedChange = rememberHapticChange(onCheckedChange),
-            modifier = switchModifier,
+            modifier = switchModifier.semantics { contentDescription = label },
         )
     }
 }

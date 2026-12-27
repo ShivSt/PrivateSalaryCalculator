@@ -3,6 +3,7 @@
 package app.shiv.salarycalc.logic
 
 import app.shiv.salarycalc.model.AgeBand
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxData
@@ -22,29 +23,26 @@ object InputLimits {
 
     fun professionalTaxDefault(financialYear: FinancialYear): Double = TaxData.config(financialYear).salary.professionalTaxDefault
 
-    /** Employer NPS 80CCD(2) deductible fraction of basic for the regime and FY. */
+    /** Employer NPS 80CCD(2) deductible fraction of the salary base for regime, FY and employer. */
     fun employerNpsCapRate(
         regime: Regime,
         financialYear: FinancialYear,
-    ): Double {
-        val cfg = TaxData.config(financialYear)
-        return when (regime) {
-            Regime.NEW -> cfg.newRegime.npsEmployerCapRate
-            Regime.OLD -> cfg.oldRegime.npsEmployerCapRate
-        }
-    }
+        employerType: EmployerType = EmployerType.PRIVATE,
+    ): Double = TaxData.config(financialYear).npsEmployerCapRate(regime, employerType)
 
     /** The same rate as a whole percentage, for supporting text and tooltips. */
     fun employerNpsRatePercent(
         regime: Regime,
         financialYear: FinancialYear,
-    ): Int = (employerNpsCapRate(regime, financialYear) * 100).roundToInt()
+        employerType: EmployerType = EmployerType.PRIVATE,
+    ): Int = (employerNpsCapRate(regime, financialYear, employerType) * 100).roundToInt()
 
     fun employerNpsCap(
         basic: Double,
         regime: Regime,
         financialYear: FinancialYear,
-    ): Double = max(0.0, basic) * employerNpsCapRate(regime, financialYear)
+        employerType: EmployerType = EmployerType.PRIVATE,
+    ): Double = max(0.0, basic) * employerNpsCapRate(regime, financialYear, employerType)
 
     fun section80CCap(financialYear: FinancialYear): Double = TaxData.config(financialYear).oldRegime.cap80C
 

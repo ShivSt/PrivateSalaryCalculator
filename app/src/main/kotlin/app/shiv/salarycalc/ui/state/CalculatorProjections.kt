@@ -5,6 +5,7 @@ package app.shiv.salarycalc.ui.state
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.logic.TaxCalculator
+import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.SalaryAssumptions
@@ -50,20 +51,32 @@ object CalculatorProjections {
     fun employerNpsRatePercent(
         state: CalculatorState,
         regime: Regime = state.regime,
-    ): Int = employerNpsRatePercent(state.fy, regime)
+    ): Int = InputLimits.employerNpsRatePercent(regime, state.fy, state.employerType)
 
     fun taxBasicField(state: CalculatorState): Double = state.taxBasic.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
 
-    /** Basic used for the 80CCD(2) cap: the Tax-tab override, else the Salary-tab basic. */
-    fun npsBasic(state: CalculatorState): Double = taxBasicField(state).takeIf { it > 0.0 } ?: salaryBasic(state)
+    fun taxDaField(state: CalculatorState): Double = state.taxDa.toAmount().coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT)
+
+    /**
+     * Salary base for the Tax-tab 80CCD(2) / s.124 cap: the Tax-tab basic override (else the
+     * Salary-tab basic), plus DA for Government employees.
+     */
+    fun npsBasic(state: CalculatorState): Double =
+        (taxBasicField(state).takeIf { it > 0.0 } ?: salaryBasic(state)) +
+            if (state.employerType == EmployerType.GOVERNMENT) taxDaField(state) else 0.0
 
     fun taxEmployerNpsCap(
         state: CalculatorState,
         regime: Regime = state.regime,
-    ): Double = InputLimits.employerNpsCap(npsBasic(state), regime, state.fy)
+    ): Double = InputLimits.employerNpsCap(npsBasic(state), regime, state.fy, state.employerType)
 
     /** Maximum manual 80C input in either tab (statutory cap minus eligible employee PF). */
-    fun section80CInputCap(state: CalculatorState): Double = InputLimits.section80CInputCap(employeePf(state), state.pfIn80c, state.fy)
+    fun section80CInputCap(state: CalculatorState): Double =
+        InputLimits.section80CInputCap(
+            if (state.salaried) employeePf(state) else 0.0,
+            state.salaried && state.pfIn80c,
+            state.fy,
+        )
 
     fun professionalTaxInput(state: CalculatorState): Double = state.proTax.toAmount().coerceAtMost(InputLimits.professionalTaxMax(state.fy))
 
@@ -132,15 +145,23 @@ object CalculatorProjections {
         state: CalculatorState,
         employeePf: Double = employeePf(state),
         regime: Regime = state.regime,
-    ): TaxDeductions =
-        TaxDeductions(
-            nps80CCD2 = state.dNps2.toAmount().coerceAtMost(taxEmployerNpsCap(state, regime)),
+    ): TaxDeductions {
+        // Employer NPS, HRA exemption and employee PF in 80C are employee-only benefits.
+        val eligibleEmployeePf = if (state.salaried) employeePf else 0.0
+        val includeEmployeePf = state.salaried && state.pfIn80c
+        return TaxDeductions(
+            nps80CCD2 =
+                if (state.salaried) {
+                    state.dNps2.toAmount().coerceAtMost(taxEmployerNpsCap(state, regime))
+                } else {
+                    0.0
+                },
             section80C =
                 (
                     state.d80c
                         .toAmount()
-                        .coerceAtMost(InputLimits.section80CInputCap(employeePf, state.pfIn80c, state.fy)) +
-                        if (state.pfIn80c) employeePf else 0.0
+                        .coerceAtMost(InputLimits.section80CInputCap(eligibleEmployeePf, includeEmployeePf, state.fy)) +
+                        if (includeEmployeePf) employeePf else 0.0
                 ).coerceAtMost(InputLimits.section80CCap(state.fy)),
             section80D =
                 state.d80d
@@ -154,12 +175,18 @@ object CalculatorProjections {
                 state.dHome
                     .toAmount()
                     .coerceAtMost(InputLimits.homeLoanInterestCap(state.fy)),
-            hraExemption = state.dHra.toAmount().coerceAtMost(hraExemptionInputCap(state)),
+            hraExemption =
+                if (state.salaried) {
+                    state.dHra.toAmount().coerceAtMost(hraExemptionInputCap(state))
+                } else {
+                    0.0
+                },
             otherDeductions =
                 state.dOther
                     .toAmount()
                     .coerceAtMost(InputLimits.MAX_ANNUAL_AMOUNT),
         )
+    }
 
     fun taxResult(
         state: CalculatorState,
@@ -175,5 +202,6 @@ object CalculatorProjections {
             salaried = state.salaried,
             professionalTax = professionalTaxInput(state),
             basicSalary = npsBasic(state),
+            employerType = state.employerType,
         )
 }
