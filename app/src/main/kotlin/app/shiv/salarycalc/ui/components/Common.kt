@@ -445,6 +445,9 @@ fun AmountField(
     val inputTransformation =
         remember(maxValue) {
             InputTransformation {
+                // Cursor/selection-only changes have no text edits; don't replace the buffer
+                // and disturb the caret on Android 17's IME (issue #242).
+                if (changes.changeCount == 0) return@InputTransformation
                 val typed = asCharSequence().toString()
                 val capped = capAmountInput(typed, maxValue)
                 maxWarning = capped.clamped
