@@ -4,6 +4,7 @@ package app.shiv.salarycalc.ui
 
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.insert
 
 /**
  * Shows Indian digit grouping in amount fields (e.g. "1234567" -> "12,34,567").
