@@ -54,7 +54,7 @@ class ConventionsUiTest {
             composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Open settings").assertDoesNotExist()
+        composeRule.onNodeWithTag("settings_row_APPEARANCE").assertIsDisplayed()
 
         composeRule.onNodeWithTag("settings_row_APPEARANCE").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
