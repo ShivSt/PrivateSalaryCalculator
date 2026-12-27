@@ -17,6 +17,7 @@ Everything lives under `app/src/main/kotlin/app/shiv/salarycalc/`:
 | `logic/` | Pure calculators, no Android imports: `TaxCalculator` with its integer-paise `Paise` helpers, `SalaryCalculator`, `HraCalculator`, `Section80CTracker`, `OfferComparer` and `InputLimits` (the single source of truth for field caps). |
 | `model/` | Domain types (`Models.kt`: `Regime`, `AgeBand`, `TaxDeductions`, `TaxResult`, `SalaryResult`...), per-FY statutory data (`TaxConfig.kt`, `TaxDataBlocks.kt`, `Fy2025_26.kt`, `Fy2026_27.kt`), `OfferProfile.kt` and `AppDefaults.kt` (non-statutory product defaults). |
 | `ui/state/` | `CalculatorState` (the one shared, saveable state for every tab), `CalculatorProjections` (pure mapping from state to calculator inputs) and `OfferProfileState` (Offer A/B on the Compare tab). |
+| `ui/navigation/` | Compose shell extracted from `MainActivity`: `AppRoot` (preferences/theme), `AppScaffold` (tabs, Settings overlay and slide transitions, back handling), `CollapsingTitleTopBar`, `ShortcutIntent`. `MainActivity` keeps platform concerns only. |
 | `ui/screens/` | One file per destination - `SalaryScreen`, `TaxScreen`, `CompareScreen`, `SettingsScreen` - containing layout and shared state only. |
 | `ui/sections/<tab>/` | The composable sections each screen is assembled from (inputs, results, helpers). |
 | `ui/components/` | Reusable widgets: cards and layout (`Common.kt`), width breakpoints (`Layout.kt`), choosers, tooltips, haptics, summary actions and `fields/` (shared field groups such as the deductions card). |
@@ -30,11 +31,11 @@ emulator) and in `scripts/` (Python: release/versioning and repository conventio
 ## State and data flow
 
 There is one `CalculatorState` for the whole app, created by
-`rememberCalculatorState()` in `MainActivity`:
+`rememberCalculatorState()` in `AppScaffold` (`ui/navigation/`):
 
 ```
-MainActivity
-└─ AppScaffold
+MainActivity (platform only)
+└─ AppRoot → AppScaffold
    ├─ rememberCalculatorState()          one CalculatorState (rememberSaveable + saver)
    ├─ top bar: FY chip ────────────────► state.fy
    ├─ tab content (Salary | Tax | Compare)
