@@ -7,14 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.7.0] - 2026-12-27
-
 ### Added
 - Income Tax tab now has an employer type (Private / Government) and, for Government employees, a DA field after basic salary: employer NPS 80CCD(2) is capped at 14% of basic + DA in both regimes (s.124 / s.80CCD(2)), while Salary and Compare keep the private-sector CTC model (#206).
 - `ConventionsUiTest` verifies key UI conventions behaviorally on Robolectric (Settings overlay hides the bottom bar, tab/state/FY retention, New Regime hides Old-only fields, hidden deductions never reaching calculations), replacing most of the old source-wording assertions (#208).
 - `AccessibilityConventionsTest` walks the rendered Compose semantics tree on every destination to ensure clickable icon-only controls expose a content description (#208).
 
 ### Changed
+- Simplified the automatic version bump: every auto release now increments only the patch digit (`X.Y.Z` → `X.Y.Z+1`), with minor/major versions set explicitly via `Release-As: X.Y.Z` or manual dispatch (#257).
 - Release preparation now automatically generates the Fastlane `changelogs/<versionCode>.txt` (≤500 chars from the release notes) and updates `.fdroid.yml`'s `versionName`/`versionCode`/`CurrentVersion`/`CurrentVersionCode` alongside the version bump, so the `chore(release):` commit keeps CI green on `main` for both auto bumps and `Release-As:` overrides.
 - Salary, Income Tax and Compare screens now live under `ui/feature/{salary,tax,compare}/` alongside `ui/feature/settings/`; `ui/screens/` retired, while shared `ui/sections/` and `ui/components/` stay in place (#247).
 - Expandable section headers now show the standard Material ripple across the entire header strip (including its padding) instead of only around the title text (#247).

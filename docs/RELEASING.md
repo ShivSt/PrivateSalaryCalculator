@@ -62,22 +62,17 @@ are applied by [`scripts/prepare_release.py`](../scripts/prepare_release.py). No
 
 ### Automatic bump rule (`beta` → `main`)
 
-1. **Explicit override:** if the release PR body contains a line `Release-As: X.Y.Z`, that
-   exact version is used. It must be greater than the current `versionName`; the `v`
-   prefix is not allowed.
-2. **Otherwise derive the bump from `## [Unreleased]` in `CHANGELOG.md`:**
-   - `### Added`, `### Changed`, `### Deprecated` or `### Removed` → **minor** bump.
-   - only `### Fixed` and/or `### Security` → **patch** bump.
-   - when several headings are present, the highest bump wins (minor over patch).
-3. `### Removed` never triggers a major bump automatically. For a breaking removal, add
-   `Release-As: X.Y.Z` to the release PR or use the manual release path.
-4. If `## [Unreleased]` has no recognized heading, the automatic bump fails instead of
-   guessing.
+1. **Explicit override:** if the release PR body contains a line `Release-As: X.Y.Z`,
+   that exact version is used. It must be greater than the current `versionName`; the
+   `v` prefix is not allowed.
+2. **Otherwise always bump the patch (last) digit:** `X.Y.Z` → `X.Y.(Z+1)`, regardless
+   of which headings appear in `## [Unreleased]` (#257). Minor and major bumps are
+   always explicit via `Release-As`.
 
-Examples: `1.1.0` → `1.2.0` (minor), `1.2.0` → `1.2.1` (patch), `1.2.1` → `2.0.0`
-(explicit `Release-As` or manual major).
+Examples: `1.2.3` → `1.2.4` (auto or `Release-As: 1.2.4`), `1.2.3` → `1.3.0`
+(`Release-As: 1.3.0`), `1.2.3` → `2.0.0` (`Release-As: 2.0.0`).
 
-The bump can be reproduced from `CHANGELOG.md` alone:
+The bump can be reproduced locally:
 
 ```bash
 python3 scripts/release_version.py --bump auto
@@ -85,9 +80,9 @@ python3 scripts/release_version.py --bump auto
 
 ### Manual bump choice
 
-Manual releases can choose a `patch`, `minor` or `major` bump, or an explicit `X.Y.Z`
-version. Major bumps are only produced by the manual release path or an explicit
-`Release-As` in the release PR.
+Manual releases can choose a `patch` (default), `minor` or `major` bump, or an
+explicit `X.Y.Z` version. Major bumps are only produced by the manual release path
+or an explicit `Release-As` in the release PR.
 
 ## Release workflows
 
@@ -129,7 +124,7 @@ policy applies to publishing as well as signing.
   `release-android` environment only allows `main`, while `pull_request` runs use the PR
   merge ref (`refs/pull/N/merge`) and are rejected before the job starts.
 - The workflow reads the merged PR body and checks it for `Release-As: X.Y.Z`; otherwise
-  the changelog headings decide the minor/patch bump as described above.
+  it bumps the patch digit as described above.
 - The workflow updates `versionCode` (+1), `versionName` and `CHANGELOG.md`, then runs
   `./gradlew lintDebug testDebugUnitTest assembleRelease`, verifies
   `app/build/outputs/apk/release/PrivateSalaryCalc.apk` with `apksigner verify --verbose
