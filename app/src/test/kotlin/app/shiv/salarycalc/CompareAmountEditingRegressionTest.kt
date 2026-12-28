@@ -74,8 +74,8 @@ internal object CompareAmountCases {
         val max80D = InputLimits.section80DCap(AgeBand.BELOW_60, fy)
         val max80CCD1B = InputLimits.section80CCD1BCap(fy)
         val maxHomeLoan = InputLimits.homeLoanInterestCap(fy)
+        // CTC is last: clearing it to test backspace removes this offer's salary-derived caps.
         return listOf(
-            amountString(activity, "salary_ctc_label"),
             amountString(activity, "salary_employer_nps_label"),
             amountString(activity, "label_80c_excluding_pf"),
             amountString(activity, "label_80d", formatInr(max80D)),
@@ -83,6 +83,7 @@ internal object CompareAmountCases {
             amountString(activity, "label_home_loan_interest", formatInr(maxHomeLoan)),
             amountString(activity, "label_hra_exemption"),
             amountString(activity, "label_other_deductions_salary"),
+            amountString(activity, "salary_ctc_label"),
         )
     }
 }
