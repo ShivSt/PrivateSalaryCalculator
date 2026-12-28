@@ -162,7 +162,7 @@ abstract class ComposeUiTestBase : ComposeRobolectricBase() {
     ): SemanticsNodeInteraction {
         if (occurrence == 0) {
             return composeRule
-                .onNode(hasSetTextAction() and hasText(label))
+                .onAllNodes(hasSetTextAction() and hasText(label))[occurrence]
                 .performScrollTo()
         }
         composeRule.waitUntil(timeoutMillis = 5_000) {
