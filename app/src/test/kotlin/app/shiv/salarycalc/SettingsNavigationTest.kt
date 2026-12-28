@@ -5,9 +5,12 @@ package app.shiv.salarycalc
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,5 +59,44 @@ class SettingsNavigationTest {
             composeRule.onAllNodesWithContentDescription("Open settings").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("settings_row_ABOUT").assertDoesNotExist()
+    }
+
+    @Test
+    fun subPageTitleAndContentSlideTogetherAsOneUnit() {
+        composeRule.onNodeWithContentDescription("Open settings").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("settings_row_TAX_REFERENCE").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+
+        // Mid-transition check (#258): the top-bar title must share the body's horizontal
+        // slide offset rather than snapping into place immediately.
+        composeRule.mainClock.autoAdvance = false
+        try {
+            composeRule.onNodeWithTag("settings_row_TAX_REFERENCE").performClick()
+            composeRule.mainClock.advanceTimeBy(80)
+            composeRule.mainClock.advanceTimeByFrame()
+
+            val titleLeft =
+                composeRule
+                    .onAllNodesWithText("Tax rates & deductions")
+                    .fetchSemanticsNodes()
+                    .first()
+                    .boundsInRoot
+                    .left
+            val bodyLeft =
+                composeRule
+                    .onNodeWithText("Income tax slabs")
+                    .fetchSemanticsNode()
+                    .boundsInRoot
+                    .left
+            assertTrue("body should be sliding in from the right, left=$bodyLeft", bodyLeft > 100f)
+            assertTrue(
+                "title and body should slide together as one unit (title=$titleLeft, body=$bodyLeft)",
+                kotlin.math.abs(titleLeft - bodyLeft) <= 60f,
+            )
+        } finally {
+            composeRule.mainClock.autoAdvance = true
+        }
     }
 }

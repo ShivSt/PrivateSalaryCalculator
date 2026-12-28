@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace source-wording convention assertions with 15 focused structural guardrails (XML manifest and extraction rules, preference keys, dependencies, workflow SHA pinning, toolchain, Fastlane/F-Droid metadata, SPDX headers, shortcuts); UI and architecture conventions are now a review checklist in `CONTRIBUTING.md` (#208).
 
 ### Fixed
+- Settings sub-page titles now slide together with their content as one cohesive unit, matching the Settings overlay animation (#258).
 - Grouped amount fields stay editable on Android 17: commas are now inserted granularly in `OutputTransformation` instead of replacing the whole integer part, so Backspace removes one digit at a time and the caret can be placed between digits (#242).
 - Non-salaried taxpayers no longer receive employee-only benefits (employer NPS 80CCD(2), HRA exemption and automatic employee PF in 80C); their inputs are hidden on the Income Tax tab while remaining in memory only (#207).
 - Final tax payable now ignores paise and rounds half-up to the nearest ₹10 under s.288B (FY 2025-26) / s.516 (FY 2026-27 onwards), with boundary tests and updated golden totals (#205).
