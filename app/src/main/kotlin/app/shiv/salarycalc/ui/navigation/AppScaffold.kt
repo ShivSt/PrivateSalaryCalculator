@@ -112,7 +112,6 @@ internal fun AppScaffold(
     val salaryTopBarBehavior = rememberCollapsingTopBarBehavior()
     val taxTopBarBehavior = rememberCollapsingTopBarBehavior()
     val compareTopBarBehavior = rememberCollapsingTopBarBehavior()
-    val settingsTopBarBehavior = rememberCollapsingTopBarBehavior()
     val scrollBehavior =
         when (selected) {
             0 -> salaryTopBarBehavior
@@ -211,47 +210,49 @@ internal fun AppScaffold(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background,
             ) {
-                Scaffold(
-                    modifier =
-                        Modifier.nestedScroll(
-                            settingsTopBarBehavior.nestedScrollConnection,
-                        ),
-                    topBar = {
-                        CollapsingTitleTopBar(
-                            title = stringResource(settingsRoute?.titleRes ?: R.string.settings_title),
-                            showBack = settingsRoute != SettingsRoute.ROOT,
-                            backLabel = backLabel,
-                            onBack = { settingsRoute = SettingsRoute.ROOT },
-                            scrollBehavior = settingsTopBarBehavior,
-                            actions = {},
-                        )
+                // The entire sub-page (collapsing title + body) lives inside AnimatedContent
+                // so both slide together as one cohesive unit (#258, like #121 for Settings).
+                AnimatedContent(
+                    targetState = settingsRoute ?: SettingsRoute.ROOT,
+                    transitionSpec = {
+                        val closing = targetState == SettingsRoute.ROOT
+                        val enter =
+                            slideInHorizontally(
+                                animationSpec =
+                                    tween(
+                                        durationMillis = if (closing) 180 else 280,
+                                        easing = FastOutSlowInEasing,
+                                    ),
+                                initialOffsetX = { if (closing) -it / 4 else it },
+                            ) + fadeIn(animationSpec = tween(durationMillis = 180))
+                        val exit =
+                            slideOutHorizontally(
+                                animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
+                                targetOffsetX = { if (closing) it else -it / 4 },
+                            ) + fadeOut(animationSpec = tween(durationMillis = 180))
+                        enter togetherWith exit
                     },
-                ) { settingsPadding ->
-                    // Sub-pages use the same horizontal enter/exit animation as the Settings
-                    // overlay (#243): slide in from the right, slide out to the right on Back.
-                    AnimatedContent(
-                        targetState = settingsRoute ?: SettingsRoute.ROOT,
-                        transitionSpec = {
-                            val closing = targetState == SettingsRoute.ROOT
-                            val enter =
-                                slideInHorizontally(
-                                    animationSpec =
-                                        tween(
-                                            durationMillis = if (closing) 180 else 280,
-                                            easing = FastOutSlowInEasing,
-                                        ),
-                                    initialOffsetX = { if (closing) -it / 4 else it },
-                                ) + fadeIn(animationSpec = tween(durationMillis = 180))
-                            val exit =
-                                slideOutHorizontally(
-                                    animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-                                    targetOffsetX = { if (closing) it else -it / 4 },
-                                ) + fadeOut(animationSpec = tween(durationMillis = 180))
-                            enter togetherWith exit
-                        },
-                        label = "SettingsRoute",
-                    ) { route ->
-                        tabStateHolder.SaveableStateProvider("settings:$route") {
+                    label = "SettingsRoute",
+                ) { route ->
+                    tabStateHolder.SaveableStateProvider("settings:$route") {
+                        // One collapsing title state per destination (issue #84).
+                        val routeTopBarBehavior = rememberCollapsingTopBarBehavior()
+                        Scaffold(
+                            modifier =
+                                Modifier.nestedScroll(
+                                    routeTopBarBehavior.nestedScrollConnection,
+                                ),
+                            topBar = {
+                                CollapsingTitleTopBar(
+                                    title = stringResource(route.titleRes),
+                                    showBack = route != SettingsRoute.ROOT,
+                                    backLabel = backLabel,
+                                    onBack = { settingsRoute = SettingsRoute.ROOT },
+                                    scrollBehavior = routeTopBarBehavior,
+                                    actions = {},
+                                )
+                            },
+                        ) { settingsPadding ->
                             SettingsScreen(
                                 route = route,
                                 modifier =
