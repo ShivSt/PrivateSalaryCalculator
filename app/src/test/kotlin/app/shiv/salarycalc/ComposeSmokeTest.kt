@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -33,12 +32,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 /**
  * Compose UI smoke tests for issue #33, run on the JVM with Robolectric:
@@ -46,15 +40,7 @@ import org.robolectric.annotation.GraphicsMode
  *  - switching the tax regime updates the tax result,
  *  - changing the theme in Settings applies and persists the preference.
  */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-// Robolectric 4.18.1 (latest stable) has no API 37 runtime here, so the UI tests stay
-// on API 35 until the upgrade tracked in #154. The app itself targets 37.
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
-class ComposeSmokeTest {
-    @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
-
+class ComposeSmokeTest : ComposeUiTestBase() {
     private fun enterCtc(amount: String) {
         composeRule
             .onNode(hasSetTextAction() and hasText("Annual CTC (Cost to Company)"))
