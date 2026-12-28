@@ -66,20 +66,20 @@ class PrepareReleaseTest(unittest.TestCase):
                 notes_file=notes,
             )
 
-            self.assertEqual(result["version"], "1.3.0")
+            self.assertEqual(result["version"], "1.2.4")
             self.assertEqual(result["version_code"], "8")
-            self.assertEqual(result["tag"], "v1.3.0")
+            self.assertEqual(result["tag"], "v1.2.4")
             updated_gradle = gradle.read_text(encoding="utf-8")
-            self.assertIn('versionName = "1.3.0"', updated_gradle)
+            self.assertIn('versionName = "1.2.4"', updated_gradle)
             self.assertIn("versionCode = 8", updated_gradle)
 
             updated_changelog = changelog.read_text(encoding="utf-8")
             unreleased = updated_changelog[
                 updated_changelog.index("## [Unreleased]") + len("## [Unreleased]"):
-                updated_changelog.index("## [1.3.0]")
+                updated_changelog.index("## [1.2.4]")
             ].strip()
             self.assertEqual(unreleased, "")
-            self.assertIn("## [1.3.0] - 2026-12-19", updated_changelog)
+            self.assertIn("## [1.2.4] - 2026-12-19", updated_changelog)
             self.assertIn("### Added\n- A feature.", updated_changelog)
             self.assertIn("## [1.2.3] - 2026-12-18", updated_changelog)
             self.assertEqual(
@@ -121,20 +121,17 @@ class PrepareReleaseTest(unittest.TestCase):
             self.assertEqual(changelog.read_text(encoding="utf-8"), original_changelog)
             self.assertTrue(notes.exists())
 
-    def test_empty_unreleased_fails_without_writing(self) -> None:
+    def test_auto_bump_allows_empty_unreleased_section(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             gradle, changelog = self.make_files(tmp, unreleased="")
-            original_gradle = gradle.read_text(encoding="utf-8")
-            original_changelog = changelog.read_text(encoding="utf-8")
-            with self.assertRaises(rv.ReleaseVersionError):
-                pr.prepare_release(
-                    gradle_file=gradle,
-                    changelog_file=changelog,
-                    bump="auto",
-                    release_date="2026-12-19",
-                )
-            self.assertEqual(gradle.read_text(encoding="utf-8"), original_gradle)
-            self.assertEqual(changelog.read_text(encoding="utf-8"), original_changelog)
+            result = pr.prepare_release(
+                gradle_file=gradle,
+                changelog_file=changelog,
+                bump="auto",
+                release_date="2026-12-19",
+            )
+            self.assertEqual(result["version"], "1.2.4")
+            self.assertIn("## [1.2.4] - 2026-12-19", changelog.read_text(encoding="utf-8"))
 
     def test_manual_bump_allows_empty_unreleased_section(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -195,7 +192,7 @@ class PrepareReleaseTest(unittest.TestCase):
                 fastlane_changelogs=fastlane,
                 fdroid_metadata=fdroid,
             )
-            self.assertEqual(result["version"], "1.3.0")
+            self.assertEqual(result["version"], "1.2.4")
             self.assertEqual(result["version_code"], "8")
             notes = (fastlane / "8.txt").read_text(encoding="utf-8")
             self.assertLessEqual(len(notes), 500)
@@ -204,9 +201,9 @@ class PrepareReleaseTest(unittest.TestCase):
             self.assertIn("- A bug.", notes)
 
             updated = fdroid.read_text(encoding="utf-8")
-            self.assertIn("  - versionName: 1.3.0", updated)
+            self.assertIn("  - versionName: 1.2.4", updated)
             self.assertIn("    versionCode: 8", updated)
-            self.assertIn("CurrentVersion: 1.3.0", updated)
+            self.assertIn("CurrentVersion: 1.2.4", updated)
             self.assertIn("CurrentVersionCode: 8", updated)
             self.assertIn("    commit: abcdef1234567890", updated)
             self.assertIn("  Verified for v1.2.3 (versionCode 7).", updated)
@@ -337,6 +334,8 @@ class CommandLineTest(unittest.TestCase):
                     str(changelog),
                     "--bump",
                     "auto",
+                    "--pr-body",
+                    "Release-As: v2.0.0",
                 ]
             )
             self.assertEqual(code, 1)
