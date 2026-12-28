@@ -2,10 +2,12 @@
 
 package app.shiv.salarycalc
 
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -74,14 +76,16 @@ class SettingsNavigationTest {
         composeRule.mainClock.autoAdvance = false
         try {
             composeRule.onNodeWithTag("settings_row_TAX_REFERENCE").performClick()
-            composeRule.mainClock.advanceTimeBy(80)
+            composeRule.mainClock.advanceTimeBy(120)
             composeRule.mainClock.advanceTimeByFrame()
 
+            // Target the incoming collapsing top-bar title, not the outgoing home row that
+            // still carries the same label during the transition.
             val titleLeft =
                 composeRule
-                    .onAllNodesWithText("Tax rates & deductions")
+                    .onAllNodes(hasTestTag("collapsing_title") and hasText("Tax rates & deductions"))
                     .fetchSemanticsNodes()
-                    .first()
+                    .single()
                     .boundsInRoot
                     .left
             val bodyLeft =
