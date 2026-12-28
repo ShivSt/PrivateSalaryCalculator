@@ -3,10 +3,12 @@
 package app.shiv.salarycalc
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -14,7 +16,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -30,29 +31,22 @@ import app.shiv.salarycalc.ui.formatAmountInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
+private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+
 /**
- * Shared Robolectric/Compose fixture and page-agnostic UI behavior assertions (#261, #262).
+ * Shared Android Compose fixture and page-agnostic UI behavior assertions (#261, #262).
  *
  * Feature/page test classes inherit this fixture and call these primitives with their own
  * parameterized data sets; this base contains no page-specific data tables or tests.
  */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-// Robolectric 4.18.1 (latest stable) has no API 37 runtime here, so the UI tests stay
-// on API 35 until the upgrade tracked in #154. The app itself targets 37.
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
-abstract class ComposeUiTestBase {
+abstract class ComposeUiTestBase : ComposeRobolectricBase() {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     fun openTab(tab: String) {
-        composeRule.onNodeWithText(tab).performClick()
+        composeRule.onNode(hasRole(Role.Tab) and hasText(tab)).performClick()
         composeRule.waitForIdle()
     }
 

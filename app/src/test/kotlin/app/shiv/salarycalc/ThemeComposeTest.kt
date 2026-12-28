@@ -5,14 +5,19 @@ package app.shiv.salarycalc
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import app.shiv.salarycalc.ui.theme.DarkBackground
 import app.shiv.salarycalc.ui.theme.LightBackground
 import app.shiv.salarycalc.ui.theme.SalaryCalcTheme
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 /** Verifies that toggling [SalaryCalcTheme] actually applies the light/dark color schemes (#33). */
-class ThemeComposeTest : ComposeUiTestBase() {
+class ThemeComposeTest : ComposeRobolectricBase() {
+    @get:Rule
+    val composeRule = createComposeRule()
+
     @Test
     fun switchingDarkTheme_appliesDarkThenLightBackground() {
         val darkTheme = mutableStateOf(true)

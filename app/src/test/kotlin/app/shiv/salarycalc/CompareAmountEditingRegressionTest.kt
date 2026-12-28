@@ -17,10 +17,17 @@ class CompareAmountEditingRegressionTest : ComposeUiTestBase() {
     @Test
     fun everyOfferAmountField_handlesGroupedBackspace() {
         openTab(AccessibilityCases.tabs(composeRule.activity)[2])
-        val oldRegime = onNodeWithTextOccurrence("Old Regime", 0)
-        oldRegime.performScrollTo().performClick()
-        composeRule.waitForIdle()
-        onNodeWithTextOccurrence("Old Regime", 1).performScrollTo().performClick()
+        val deductionsTitle = amountString(composeRule.activity, "deductions_title")
+        for (offer in 0..1) {
+            onNodeWithTextOccurrence("Old Regime", offer).performScrollTo().performClick()
+            composeRule.waitForIdle()
+            // Offer deductions start collapsed on Compare, unlike Salary and Income Tax.
+            composeRule
+                .onAllNodesWithText(deductionsTitle)[offer]
+                .performScrollTo()
+                .performClick()
+            composeRule.waitForIdle()
+        }
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule
                 .onAllNodesWithText(amountString(composeRule.activity, "label_80c_excluding_pf"))
