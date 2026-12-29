@@ -60,7 +60,7 @@ class UiTestContractGuardTest {
     @Test
     fun moreLayoutCasesCoverEveryProductionLayout() {
         val layouts =
-            Regex("""^\s*([A-Z_]+),""", RegexOption.MULTILINE)
+            Regex("""^\s*([A-Z_]+)\s*(?:\(|,)""", RegexOption.MULTILINE)
                 .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/more/MoreLayout.kt").readText())
                 .map { it.groupValues[1] }
                 .toSet()
