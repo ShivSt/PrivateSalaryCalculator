@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.Regime
-import app.shiv.salarycalc.ui.feature.settings.SettingsRoute
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import org.junit.Assert.assertEquals
@@ -25,20 +25,22 @@ import org.junit.Test
  */
 class ConventionsUiTest : ComposeUiTestBase() {
     @Test
-    fun settingsOverlay_opensAsAFullPageDestination() {
+    fun moreDestination_opensSettingsWithAppearanceExpandedInline() {
         for (tab in AccessibilityCases.tabs(composeRule.activity)) {
             assertTrue(
                 "$tab tab should be visible",
                 composeRule.onAllNodesWithText(tab).fetchSemanticsNodes().isNotEmpty(),
             )
         }
-        openSettingsHome()
-        composeRule.onNodeWithText("Settings").assertIsDisplayed()
-        composeRule.onNodeWithTag("settings_row_APPEARANCE").assertIsDisplayed()
+        openMoreTab()
+        composeRule.onNodeWithTag("more_row_SETTINGS").performScrollTo().assertIsDisplayed()
 
-        openSettingsRow(SettingsRoute.APPEARANCE)
+        openMoreEntry(MoreRoute.SETTINGS)
+        composeRule
+            .onNodeWithText(composeRule.activity.getString(R.string.about_appearance_title))
+            .assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
-        assertFlatBackToSettingsHome()
+        assertFlatBackToMoreHome()
     }
 
     @Test

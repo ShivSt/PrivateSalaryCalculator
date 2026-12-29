@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package app.shiv.salarycalc.ui.sections.tax
+package app.shiv.salarycalc.ui.feature.more.helpers
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,8 +19,8 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.Section80CTracker
 import app.shiv.salarycalc.ui.components.AmountField
-import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.ResultRow
+import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
@@ -30,12 +30,13 @@ import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToLong
 
-/** Itemised 80C tracker for the Income Tax tab (moved out of TaxScreen, #132). */
+/** Itemised 80C tracker sub-page on the More tab (moved out of TaxScreen, #264). */
 @Composable
-fun Section80CTrackerSection(
+fun Section80CTrackerScreen(
     state: CalculatorState,
-    employeePf: Double,
+    modifier: Modifier = Modifier,
 ) {
+    val employeePf = CalculatorProjections.employeePf(state)
     val cap80C = InputLimits.section80CCap(state.fy)
     val ppf = state.c80Ppf.toAmount()
     val elss = state.c80Elss.toAmount()
@@ -74,18 +75,9 @@ fun Section80CTrackerSection(
             val capped = minOf(value, CalculatorProjections.section80CInputCap(state))
             state.d80c = capped.roundToLong().toString()
         }
-    ExpandableSectionCard(
+    SectionCard(
+        modifier = modifier,
         title = stringResource(R.string.tracker_title),
-        subtitle =
-            if (summary.total > 0) {
-                stringResource(
-                    R.string.tracker_subtitle_progress,
-                    formatInr(summary.total),
-                    formatInr(summary.cap),
-                )
-            } else {
-                stringResource(R.string.tracker_subtitle_empty)
-            },
     ) {
         Text(
             stringResource(R.string.tracker_intro, formatInr(summary.cap)),

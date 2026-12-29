@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package app.shiv.salarycalc.ui.sections.tax
+package app.shiv.salarycalc.ui.feature.more.helpers
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +21,8 @@ import app.shiv.salarycalc.logic.HraCalculator
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.components.AmountField
-import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.ResultRow
+import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.fields.MetroCitySwitch
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.formatInr
@@ -33,13 +33,14 @@ import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-/** HRA exemption helper for the Income Tax tab (moved out of TaxScreen, #132). */
+/** HRA exemption calculator sub-page on the More tab (moved out of TaxScreen, #264). */
 @Composable
-fun HraCalculatorSection(
+fun HraCalculatorScreen(
     state: CalculatorState,
-    salaryBasic: Double,
-    salaryHra: Double,
+    modifier: Modifier = Modifier,
 ) {
+    val salaryBasic = CalculatorProjections.salaryBasic(state)
+    val salaryHra = CalculatorProjections.salaryHra(state)
     val rentPaid = state.hraRent.toAmount()
     val basicSalary = state.hraBasic.toAmount()
     val hraReceived = state.hraReceived.toAmount()
@@ -67,17 +68,9 @@ fun HraCalculatorSection(
             val applied = minOf(breakdown.exemption, cap)
             state.dHra = applied.roundToLong().toString()
         }
-    ExpandableSectionCard(
+    SectionCard(
+        modifier = modifier,
         title = stringResource(R.string.hra_card_title),
-        subtitle =
-            if (hasInputs) {
-                stringResource(
-                    R.string.hra_card_subtitle_estimated,
-                    formatInr(breakdown.exemption),
-                )
-            } else {
-                stringResource(R.string.hra_card_subtitle_open)
-            },
     ) {
         Text(
             stringResource(

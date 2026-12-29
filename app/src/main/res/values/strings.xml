@@ -6,6 +6,7 @@
     <string name="tab_salary">Salary</string>
     <string name="tab_tax">Income Tax</string>
     <string name="tab_compare">Compare</string>
+    <string name="tab_more">More</string>
     <string name="settings_title">Settings</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
@@ -14,7 +15,6 @@
     <string name="tooltip_reset_tax_inputs">Clear the Income Tax tab inputs</string>
     <string name="reset_salary_inputs">Reset Salary inputs</string>
     <string name="reset_tax_inputs">Reset Income Tax inputs</string>
-    <string name="tooltip_settings">Open settings</string>
     <string name="tooltip_back">Back</string>
 
     <!-- Launcher shortcuts (long-press the app icon) -->
@@ -270,6 +270,15 @@
     <string name="value_on">On</string>
     <string name="value_off">Off</string>
     <string name="compare_share_summary_title">Share comparison</string>
+
+    <!-- More tab -->
+    <string name="more_category_tools">Tools</string>
+    <string name="more_category_reference">Reference</string>
+    <string name="more_category_info">App info</string>
+    <string name="more_category_preferences">Preferences</string>
+    <string name="more_glossary_title">Glossary</string>
+    <string name="more_glossary_subtitle">Sections and terms explained</string>
+    <string name="more_glossary_placeholder">Definitions will appear here.</string>
 
     <!-- Settings screen -->
     <string name="about_appearance_title">Appearance</string>

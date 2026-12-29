@@ -21,7 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,12 +47,11 @@ import androidx.compose.ui.res.stringResource
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.ui.components.CompactDropdownSelector
-import app.shiv.salarycalc.ui.components.TopBarTooltipIconButton
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.feature.compare.CompareScreen
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
+import app.shiv.salarycalc.ui.feature.more.MoreScreen
 import app.shiv.salarycalc.ui.feature.salary.SalaryScreen
-import app.shiv.salarycalc.ui.feature.settings.SettingsRoute
-import app.shiv.salarycalc.ui.feature.settings.SettingsScreen
 import app.shiv.salarycalc.ui.feature.tax.TaxScreen
 import app.shiv.salarycalc.ui.state.rememberCalculatorState
 import app.shiv.salarycalc.ui.theme.ThemeMode
@@ -62,10 +61,10 @@ private data class Tab(
     val icon: ImageVector,
 )
 
-private val SettingsRouteSaver =
-    Saver<SettingsRoute?, String>(
-        save = { it?.name },
-        restore = { runCatching { SettingsRoute.valueOf(it) }.getOrNull() },
+private val MoreRouteSaver =
+    Saver<MoreRoute, String>(
+        save = { it.name },
+        restore = { runCatching { MoreRoute.valueOf(it) }.getOrNull() ?: MoreRoute.ROOT },
     )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,41 +87,60 @@ internal fun AppScaffold(
                 Tab(R.string.tab_salary, Icons.Filled.AccountBalanceWallet),
                 Tab(R.string.tab_tax, Icons.AutoMirrored.Filled.ReceiptLong),
                 Tab(R.string.tab_compare, Icons.AutoMirrored.Filled.CompareArrows),
+                Tab(R.string.tab_more, Icons.Filled.MoreHoriz),
             )
         }
     var selected by rememberSaveable { mutableIntStateOf(requestedTab ?: 0) }
-    var settingsRoute by rememberSaveable(stateSaver = SettingsRouteSaver) { mutableStateOf<SettingsRoute?>(null) }
+    // ROOT means no More sub-page overlay is open; any other route slides in over the More tab.
+    var moreRoute by rememberSaveable(stateSaver = MoreRouteSaver) { mutableStateOf(MoreRoute.ROOT) }
 
     // A shortcut opens its tab on cold start and again whenever one is tapped while
-    // the app is already running (onNewIntent). It also closes Settings.
+    // the app is already running (onNewIntent). It also closes any More sub-page.
     LaunchedEffect(requestedTab) {
         val tab = requestedTab ?: return@LaunchedEffect
         selected = tab
-        settingsRoute = null
+        moreRoute = MoreRoute.ROOT
         onRequestedTabHandled()
     }
     // In-memory only (saved-instance-state at most): shared inputs for both calculator tabs.
     val calculatorState = rememberCalculatorState()
     // Keeps each tab's rememberSaveable UI state (scroll position, expanded cards) per tab.
     val tabStateHolder = rememberSaveableStateHolder()
-    val settingsLabel = stringResource(R.string.tooltip_settings)
     val backLabel = stringResource(R.string.tooltip_back)
     // One collapsing state per destination (issue #84): each screen opens with the large
     // title banner and returns to its own scroll-matched height when revisited.
     val salaryTopBarBehavior = rememberCollapsingTopBarBehavior()
     val taxTopBarBehavior = rememberCollapsingTopBarBehavior()
     val compareTopBarBehavior = rememberCollapsingTopBarBehavior()
+    val moreTopBarBehavior = rememberCollapsingTopBarBehavior()
     val scrollBehavior =
         when (selected) {
             0 -> salaryTopBarBehavior
             1 -> taxTopBarBehavior
-            else -> compareTopBarBehavior
+            2 -> compareTopBarBehavior
+            else -> moreTopBarBehavior
         }
 
-    // Flat Settings navigation (#243): Back from any sub-page returns to Settings home,
-    // and Back from Settings home closes the overlay and returns to the selected tab.
-    BackHandler(enabled = settingsRoute != null) {
-        settingsRoute = if (settingsRoute == SettingsRoute.ROOT) null else SettingsRoute.ROOT
+    // Flat navigation inside More (#243, #264): Back from any sub-page returns to More home.
+    BackHandler(enabled = moreRoute != MoreRoute.ROOT) {
+        moreRoute = MoreRoute.ROOT
+    }
+
+    val moreScreen: @Composable (Modifier) -> Unit = { screenModifier ->
+        MoreScreen(
+            route = MoreRoute.ROOT,
+            state = calculatorState,
+            modifier = screenModifier,
+            onOpenEntry = { moreRoute = it },
+            themeMode = themeMode,
+            onThemeChange = onThemeChange,
+            dynamicColor = dynamicColor,
+            onDynamicColorChange = onDynamicColorChange,
+            hapticFeedback = hapticFeedback,
+            onHapticFeedbackChange = onHapticFeedbackChange,
+            blockScreenshots = blockScreenshots,
+            onBlockScreenshotsChange = onBlockScreenshotsChange,
+        )
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -151,12 +169,6 @@ internal fun AppScaffold(
                                     calculatorState.fy.label,
                                 ),
                         )
-                        TopBarTooltipIconButton(
-                            tooltip = settingsLabel,
-                            icon = Icons.Filled.Settings,
-                            contentDescription = settingsLabel,
-                            onClick = { settingsRoute = SettingsRoute.ROOT },
-                        )
                     },
                 )
             },
@@ -166,7 +178,7 @@ internal fun AppScaffold(
                         val hapticSelect =
                             rememberHapticClick {
                                 selected = index
-                                settingsRoute = null
+                                moreRoute = MoreRoute.ROOT
                             }
                         val title = stringResource(tab.titleRes)
                         NavigationBarItem(
@@ -180,20 +192,21 @@ internal fun AppScaffold(
             },
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-                // The selected tab stays composed underneath Settings so its inputs, scroll
-                // position and expanded cards survive the slide transition (issue #98).
+                // The selected tab stays composed underneath More sub-pages so inputs,
+                // scroll position and expanded cards survive the slide transition (#98).
                 tabStateHolder.SaveableStateProvider(selected) {
                     when (selected) {
                         0 -> SalaryScreen(calculatorState, Modifier.fillMaxSize())
                         1 -> TaxScreen(calculatorState, Modifier.fillMaxSize())
-                        else -> CompareScreen(calculatorState, Modifier.fillMaxSize())
+                        2 -> CompareScreen(calculatorState, Modifier.fillMaxSize())
+                        else -> moreScreen(Modifier.fillMaxSize())
                     }
                 }
             }
         }
 
         AnimatedVisibility(
-            visible = settingsRoute != null,
+            visible = moreRoute != MoreRoute.ROOT,
             modifier = Modifier.fillMaxSize(),
             enter =
                 slideInHorizontally(
@@ -213,28 +226,23 @@ internal fun AppScaffold(
                 // The entire sub-page (collapsing title + body) lives inside AnimatedContent
                 // so both slide together as one cohesive unit (#258, like #121 for Settings).
                 AnimatedContent(
-                    targetState = settingsRoute ?: SettingsRoute.ROOT,
+                    targetState = moreRoute,
                     transitionSpec = {
-                        val closing = targetState == SettingsRoute.ROOT
                         val enter =
                             slideInHorizontally(
-                                animationSpec =
-                                    tween(
-                                        durationMillis = if (closing) 180 else 280,
-                                        easing = FastOutSlowInEasing,
-                                    ),
-                                initialOffsetX = { if (closing) -it / 4 else it },
+                                animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+                                initialOffsetX = { it },
                             ) + fadeIn(animationSpec = tween(durationMillis = 180))
                         val exit =
                             slideOutHorizontally(
                                 animationSpec = tween(durationMillis = 240, easing = FastOutSlowInEasing),
-                                targetOffsetX = { if (closing) it else -it / 4 },
+                                targetOffsetX = { -it / 4 },
                             ) + fadeOut(animationSpec = tween(durationMillis = 180))
                         enter togetherWith exit
                     },
-                    label = "SettingsRoute",
+                    label = "MoreRoute",
                 ) { route ->
-                    tabStateHolder.SaveableStateProvider("settings:$route") {
+                    tabStateHolder.SaveableStateProvider("more:$route") {
                         // One collapsing title state per destination (issue #84).
                         val routeTopBarBehavior = rememberCollapsingTopBarBehavior()
                         Scaffold(
@@ -245,19 +253,20 @@ internal fun AppScaffold(
                             topBar = {
                                 CollapsingTitleTopBar(
                                     title = stringResource(route.titleRes),
-                                    showBack = route != SettingsRoute.ROOT,
+                                    showBack = true,
                                     backLabel = backLabel,
-                                    onBack = { settingsRoute = SettingsRoute.ROOT },
+                                    onBack = { moreRoute = MoreRoute.ROOT },
                                     scrollBehavior = routeTopBarBehavior,
                                     actions = {},
                                 )
                             },
-                        ) { settingsPadding ->
-                            SettingsScreen(
+                        ) { morePadding ->
+                            MoreScreen(
                                 route = route,
+                                state = calculatorState,
                                 modifier =
                                     Modifier
-                                        .padding(settingsPadding)
+                                        .padding(morePadding)
                                         .fillMaxSize(),
                                 themeMode = themeMode,
                                 onThemeChange = onThemeChange,
@@ -267,7 +276,6 @@ internal fun AppScaffold(
                                 onHapticFeedbackChange = onHapticFeedbackChange,
                                 blockScreenshots = blockScreenshots,
                                 onBlockScreenshotsChange = onBlockScreenshotsChange,
-                                onOpenRoute = { settingsRoute = it },
                             )
                         }
                     }

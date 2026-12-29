@@ -13,16 +13,33 @@ import java.io.File
  */
 class UiTestContractGuardTest {
     @Test
-    fun settingsSubPageCasesCoverEveryProductionRoute() {
+    fun moreSubPageCasesCoverEveryProductionRoute() {
         val routes =
-            Regex("""^\s*([A-Z_]+)\(R\.string\.""", RegexOption.MULTILINE)
-                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/settings/SettingsRoute.kt").readText())
+            Regex("""^\s*([A-Z0-9_]+)\(R\.string\.""", RegexOption.MULTILINE)
+                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/more/MoreRoute.kt").readText())
                 .map { it.groupValues[1] }
                 .toSet() - "ROOT"
         assertEquals(
-            "SettingsNavigationTest must register every SettingsRoute",
+            "MoreTabTest must register every MoreRoute and body marker",
             routes,
-            SettingsNavigationCases.routes.map { it.name }.toSet(),
+            MoreTabCases.routes.map { it.name }.toSet(),
+        )
+        assertEquals(
+            "MoreTabTest must provide a body marker for every MoreRoute",
+            routes,
+            MoreTabCases.bodyMarkerNames.keys
+                .map { it.name }
+                .toSet(),
+        )
+        val settingsRoutes =
+            Regex("""^\s*([A-Z0-9_]+)\(R\.string\.""", RegexOption.MULTILINE)
+                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/settings/SettingsRoute.kt").readText())
+                .map { it.groupValues[1] }
+                .toSet()
+        assertEquals(
+            "Settings is one flat destination with Appearance expanded inline (#264)",
+            setOf("ROOT"),
+            settingsRoutes,
         )
     }
 
