@@ -279,6 +279,9 @@
     <string name="more_glossary_title">Glossary</string>
     <string name="more_glossary_subtitle">Sections and terms explained</string>
     <string name="more_glossary_placeholder">Definitions will appear here.</string>
+    <string name="more_layout_label">More layout</string>
+    <string name="more_layout_list">List</string>
+    <string name="more_layout_cards">Cards</string>
 
     <!-- Settings screen -->
     <string name="about_appearance_title">Appearance</string>
@@ -325,7 +328,7 @@
     <string name="privacy_point_no_ads">No ads and no ad SDKs</string>
     <string name="privacy_point_no_analytics">No analytics, telemetry or crash trackers</string>
     <string name="privacy_point_no_accounts">No accounts and no sign-in</string>
-    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance, navigation, haptic and privacy preferences (theme, dynamic color, navigation bar style, haptic feedback, block screenshots) are saved</string>
+    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance, navigation, haptic and privacy preferences (theme, dynamic color, navigation bar style, More layout, haptic feedback, block screenshots) are saved</string>
     <string name="privacy_point_memory_only">Offer-comparison profiles and HRA/80C helper entries stay in memory only, like the main calculator</string>
     <string name="privacy_point_copy_share">Copy and Share happen only when you tap those buttons — nothing is sent automatically</string>
     <string name="privacy_point_previews">App-switcher previews hide your figures; screenshots stay allowed unless you turn on Block screenshots</string>

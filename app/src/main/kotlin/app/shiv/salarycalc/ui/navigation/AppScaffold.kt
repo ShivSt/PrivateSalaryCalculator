@@ -63,6 +63,7 @@ import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.ui.components.CompactDropdownSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.feature.compare.CompareScreen
+import app.shiv.salarycalc.ui.feature.more.MoreLayout
 import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.feature.more.MoreScreen
 import app.shiv.salarycalc.ui.feature.salary.SalaryScreen
@@ -76,6 +77,9 @@ private val MoreRouteSaver =
         save = { it.name },
         restore = { runCatching { MoreRoute.valueOf(it) }.getOrNull() ?: MoreRoute.ROOT },
     )
+
+/** Visible content padding under the floating bar (bar height + bottom gutter). */
+internal fun floatingContentReserve(compact: Boolean): Dp = (if (compact) 56.dp else 72.dp) + 12.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,6 +96,8 @@ internal fun AppScaffold(
     onBlockScreenshotsChange: (Boolean) -> Unit,
     navBarStyle: NavBarStyle,
     onNavBarStyleChange: (NavBarStyle) -> Unit,
+    moreLayout: MoreLayout,
+    onMoreLayoutChange: (MoreLayout) -> Unit,
 ) {
     val tabs =
         remember {
@@ -154,6 +160,8 @@ internal fun AppScaffold(
             onBlockScreenshotsChange = onBlockScreenshotsChange,
             navBarStyle = navBarStyle,
             onNavBarStyleChange = onNavBarStyleChange,
+            moreLayout = moreLayout,
+            onMoreLayoutChange = onMoreLayoutChange,
         )
     }
 
@@ -204,7 +212,7 @@ internal fun AppScaffold(
     val barSpace: Dp =
         when (navBarStyle) {
             NavBarStyle.CLASSIC -> if (classicHidden) 0.dp else 80.dp
-            NavBarStyle.FLOATING -> if (imeVisible) 0.dp else 92.dp
+            NavBarStyle.FLOATING -> if (imeVisible) 0.dp else floatingContentReserve(barScrollingAway)
         }
     val animatedBarSpace by animateDpAsState(
         targetValue = barSpace,
@@ -234,6 +242,7 @@ internal fun AppScaffold(
                             optionLabel = {
                                 stringResource(R.string.fy_option, it.label, it.assessmentYear)
                             },
+                            modifier = Modifier.padding(end = 12.dp),
                             leadingIcon = Icons.Filled.CalendarMonth,
                             contentDescription =
                                 stringResource(
@@ -414,6 +423,8 @@ internal fun AppScaffold(
                                 onBlockScreenshotsChange = onBlockScreenshotsChange,
                                 navBarStyle = navBarStyle,
                                 onNavBarStyleChange = onNavBarStyleChange,
+                                moreLayout = moreLayout,
+                                onMoreLayoutChange = onMoreLayoutChange,
                             )
                         }
                     }

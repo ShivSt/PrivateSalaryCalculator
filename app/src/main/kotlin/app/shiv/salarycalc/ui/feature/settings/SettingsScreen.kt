@@ -4,6 +4,7 @@ package app.shiv.salarycalc.ui.feature.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.shiv.salarycalc.ui.feature.more.MoreLayout
 import app.shiv.salarycalc.ui.theme.NavBarStyle
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
@@ -21,6 +22,8 @@ fun SettingsScreen(
     onBlockScreenshotsChange: (Boolean) -> Unit = {},
     navBarStyle: NavBarStyle,
     onNavBarStyleChange: (NavBarStyle) -> Unit,
+    moreLayout: MoreLayout,
+    onMoreLayoutChange: (MoreLayout) -> Unit,
 ) {
     SettingsHomeScreen(
         modifier = modifier,
@@ -34,5 +37,7 @@ fun SettingsScreen(
         onBlockScreenshotsChange = onBlockScreenshotsChange,
         navBarStyle = navBarStyle,
         onNavBarStyleChange = onNavBarStyleChange,
+        moreLayout = moreLayout,
+        onMoreLayoutChange = onMoreLayoutChange,
     )
 }

@@ -47,6 +47,7 @@ class MoreTabTest : ComposeUiTestBase() {
             composeRule.onNodeWithTag("more_category_${category.name}").performScrollTo().assertIsDisplayed()
         }
         for (route in MoreTabCases.routes) {
+            System.out.println("TabTest fetching row_setting: " + "more_row_${route.name}")
             composeRule.onNodeWithTag("more_row_${route.name}").performScrollTo().assertIsDisplayed()
         }
     }

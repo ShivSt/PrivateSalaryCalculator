@@ -49,7 +49,7 @@ class PrivacyConfigTest {
                 .map { it.groupValues[1] }
                 .toSet()
         assertEquals(
-            setOf("theme_mode", "dynamic_color", "haptic_feedback", "block_screenshots", "nav_bar_style"),
+            setOf("theme_mode", "dynamic_color", "haptic_feedback", "block_screenshots", "nav_bar_style", "more_layout"),
             keys,
         )
     }

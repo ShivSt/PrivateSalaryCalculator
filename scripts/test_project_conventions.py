@@ -58,7 +58,7 @@ class ProjectConventionsTest(unittest.TestCase):
         src = read("app/src/main/kotlin/app/shiv/salarycalc/settings/SettingsStore.kt")
         keys = set(re.findall(r'const val KEY_[A-Z_]+ = "([^"]+)"', src))
         self.assertEqual(
-            {"theme_mode", "dynamic_color", "haptic_feedback", "block_screenshots", "nav_bar_style"},
+            {"theme_mode", "dynamic_color", "haptic_feedback", "block_screenshots", "nav_bar_style", "more_layout"},
             keys,
         )
         block = src[src.index("var blockScreenshots") : src.index("private companion object")]
