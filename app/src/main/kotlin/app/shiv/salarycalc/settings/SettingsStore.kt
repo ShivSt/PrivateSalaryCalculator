@@ -5,14 +5,15 @@ package app.shiv.salarycalc.settings
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.content.edit
+import app.shiv.salarycalc.ui.theme.NavBarStyle
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
 /**
  * Tiny on-device settings store backed by SharedPreferences.
  *
- * IMPORTANT: this saves ONLY appearance, haptic and privacy preferences (theme, dynamic
- * color, haptic feedback, screenshot blocking). No salary, income, or any other
- * user-entered value is ever persisted. There is no network access.
+ * IMPORTANT: this saves ONLY appearance, navigation, haptic and privacy preferences
+ * (theme, dynamic color, navigation bar style, haptic feedback, screenshot blocking).
+ * No salary, income, or any other user-entered value is ever persisted. No network access.
  */
 class SettingsStore(
     context: Context,
@@ -60,10 +61,21 @@ class SettingsStore(
             prefs.edit(commit = true) { putBoolean(KEY_BLOCK_SCREENSHOTS, value) }
         }
 
+    /** Bottom navigation style (#265). Floating by default. */
+    var navBarStyle: NavBarStyle
+        get() =
+            runCatching {
+                NavBarStyle.valueOf(prefs.getString(KEY_NAV_BAR_STYLE, NavBarStyle.FLOATING.name)!!)
+            }.getOrDefault(NavBarStyle.FLOATING)
+        set(value) {
+            prefs.edit { putString(KEY_NAV_BAR_STYLE, value.name) }
+        }
+
     private companion object {
         const val KEY_THEME = "theme_mode"
         const val KEY_DYNAMIC_COLOR = "dynamic_color"
         const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
         const val KEY_BLOCK_SCREENSHOTS = "block_screenshots"
+        const val KEY_NAV_BAR_STYLE = "nav_bar_style"
     }
 }
