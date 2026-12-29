@@ -20,6 +20,7 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.HraCalculator
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.model.TaxData
+import app.shiv.salarycalc.ui.components.AdaptiveScreen
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
@@ -68,123 +69,122 @@ fun HraCalculatorScreen(
             val applied = minOf(breakdown.exemption, cap)
             state.dHra = applied.roundToLong().toString()
         }
-    SectionCard(
-        modifier = modifier,
-        title = stringResource(R.string.hra_card_title),
-    ) {
-        Text(
-            stringResource(
-                R.string.hra_card_intro,
-                (salaryCfg.hraMetroPercent * 100).roundToInt(),
-                (salaryCfg.hraNonMetroPercent * 100).roundToInt(),
-                (salaryCfg.hraRentBasicPercent * 100).roundToInt(),
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            label = stringResource(R.string.label_rent_paid),
-            value = state.hraRent,
-            onValueChange = { state.hraRent = it },
-            maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            label = stringResource(R.string.label_basic_salary_annual),
-            value = state.hraBasic,
-            onValueChange = { state.hraBasic = it },
-            supporting = stringResource(R.string.supporting_basic_da),
-            maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            label = stringResource(R.string.label_hra_received_annual),
-            value = state.hraReceived,
-            onValueChange = { state.hraReceived = it },
-            supporting = stringResource(R.string.supporting_hra_component),
-            maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
-        )
-        if (salaryBasic > 0) {
-            Spacer(Modifier.height(6.dp))
-            OutlinedButton(
-                onClick = hapticFill,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.button_fill_hra_from_salary))
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        MetroCitySwitch(
-            checked = state.hraMetro,
-            onCheckedChange = { state.hraMetro = it },
-            financialYear = state.fy,
-        )
-        if (hasInputs) {
-            Spacer(Modifier.height(4.dp))
-            HorizontalDivider(
-                Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-            )
-            ResultRow(
-                stringResource(R.string.hra_result_actual),
-                formatInr(breakdown.actualHraReceived),
-            )
-            ResultRow(
+    AdaptiveScreen(modifier = modifier) {
+        SectionCard(title = stringResource(R.string.hra_card_title)) {
+            Text(
                 stringResource(
-                    if (state.hraMetro) {
-                        R.string.hra_result_50_metro
-                    } else {
-                        R.string.hra_result_40_nonmetro
-                    },
-                    (
-                        (
-                            if (state.hraMetro) {
-                                salaryCfg.hraMetroPercent
-                            } else {
-                                salaryCfg.hraNonMetroPercent
-                            }
-                        ) * 100
-                    ).roundToInt(),
-                ),
-                formatInr(breakdown.percentOfBasic),
-            )
-            ResultRow(
-                stringResource(
-                    R.string.hra_result_rent_minus_10,
+                    R.string.hra_card_intro,
+                    (salaryCfg.hraMetroPercent * 100).roundToInt(),
+                    (salaryCfg.hraNonMetroPercent * 100).roundToInt(),
                     (salaryCfg.hraRentBasicPercent * 100).roundToInt(),
                 ),
-                formatInr(breakdown.rentMinusTenPercentOfBasic),
-            )
-            HorizontalDivider(
-                Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-            )
-            ResultRow(
-                stringResource(R.string.hra_result_exempt_lowest),
-                formatInr(breakdown.exemption),
-                emphasize = true,
-                valueColor = LocalSalaryCalcColors.current.positive,
-            )
-            Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = hapticUseExemption,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = breakdown.exemption > 0,
-            ) {
-                Text(
-                    stringResource(
-                        R.string.button_use_hra_as_exemption,
-                        formatInr(breakdown.exemption),
-                    ),
-                )
-            }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.hra_update_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                label = stringResource(R.string.label_rent_paid),
+                value = state.hraRent,
+                onValueChange = { state.hraRent = it },
+                maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                label = stringResource(R.string.label_basic_salary_annual),
+                value = state.hraBasic,
+                onValueChange = { state.hraBasic = it },
+                supporting = stringResource(R.string.supporting_basic_da),
+                maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                label = stringResource(R.string.label_hra_received_annual),
+                value = state.hraReceived,
+                onValueChange = { state.hraReceived = it },
+                supporting = stringResource(R.string.supporting_hra_component),
+                maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
+            )
+            if (salaryBasic > 0) {
+                Spacer(Modifier.height(6.dp))
+                OutlinedButton(
+                    onClick = hapticFill,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.button_fill_hra_from_salary))
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            MetroCitySwitch(
+                checked = state.hraMetro,
+                onCheckedChange = { state.hraMetro = it },
+                financialYear = state.fy,
+            )
+            if (hasInputs) {
+                Spacer(Modifier.height(4.dp))
+                HorizontalDivider(
+                    Modifier.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                )
+                ResultRow(
+                    stringResource(R.string.hra_result_actual),
+                    formatInr(breakdown.actualHraReceived),
+                )
+                ResultRow(
+                    stringResource(
+                        if (state.hraMetro) {
+                            R.string.hra_result_50_metro
+                        } else {
+                            R.string.hra_result_40_nonmetro
+                        },
+                        (
+                            (
+                                if (state.hraMetro) {
+                                    salaryCfg.hraMetroPercent
+                                } else {
+                                    salaryCfg.hraNonMetroPercent
+                                }
+                            ) * 100
+                        ).roundToInt(),
+                    ),
+                    formatInr(breakdown.percentOfBasic),
+                )
+                ResultRow(
+                    stringResource(
+                        R.string.hra_result_rent_minus_10,
+                        (salaryCfg.hraRentBasicPercent * 100).roundToInt(),
+                    ),
+                    formatInr(breakdown.rentMinusTenPercentOfBasic),
+                )
+                HorizontalDivider(
+                    Modifier.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                )
+                ResultRow(
+                    stringResource(R.string.hra_result_exempt_lowest),
+                    formatInr(breakdown.exemption),
+                    emphasize = true,
+                    valueColor = LocalSalaryCalcColors.current.positive,
+                )
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = hapticUseExemption,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = breakdown.exemption > 0,
+                ) {
+                    Text(
+                        stringResource(
+                            R.string.button_use_hra_as_exemption,
+                            formatInr(breakdown.exemption),
+                        ),
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    stringResource(R.string.hra_update_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

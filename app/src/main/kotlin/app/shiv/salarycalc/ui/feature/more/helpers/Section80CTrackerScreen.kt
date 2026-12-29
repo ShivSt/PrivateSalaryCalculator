@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.Section80CTracker
+import app.shiv.salarycalc.ui.components.AdaptiveScreen
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
@@ -75,127 +76,126 @@ fun Section80CTrackerScreen(
             val capped = minOf(value, CalculatorProjections.section80CInputCap(state))
             state.d80c = capped.roundToLong().toString()
         }
-    SectionCard(
-        modifier = modifier,
-        title = stringResource(R.string.tracker_title),
-    ) {
-        Text(
-            stringResource(R.string.tracker_intro, formatInr(summary.cap)),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        ResultRow(
-            stringResource(R.string.tracker_employee_pf_row),
-            if (state.pfIn80c) {
-                formatInr(employeePf)
-            } else {
+    AdaptiveScreen(modifier = modifier) {
+        SectionCard(title = stringResource(R.string.tracker_title)) {
+            Text(
+                stringResource(R.string.tracker_intro, formatInr(summary.cap)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            ResultRow(
+                stringResource(R.string.tracker_employee_pf_row),
+                if (state.pfIn80c) {
+                    formatInr(employeePf)
+                } else {
+                    stringResource(
+                        R.string.tracker_employee_pf_excluded,
+                        formatInr(employeePf),
+                    )
+                },
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                stringResource(R.string.label_ppf_annual),
+                state.c80Ppf,
+                { state.c80Ppf = it },
+                maxValue = cap80C,
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                stringResource(R.string.label_elss_annual),
+                state.c80Elss,
+                { state.c80Elss = it },
+                maxValue = cap80C,
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                stringResource(R.string.label_life_insurance_annual),
+                state.c80Life,
+                { state.c80Life = it },
+                maxValue = cap80C,
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                stringResource(R.string.label_tuition_fees_annual),
+                state.c80Tuition,
+                { state.c80Tuition = it },
+                maxValue = cap80C,
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                stringResource(R.string.label_home_loan_principal_annual),
+                state.c80HomePrincipal,
+                { state.c80HomePrincipal = it },
+                supporting = stringResource(R.string.supporting_home_loan_principal),
+                maxValue = cap80C,
+            )
+            Spacer(Modifier.height(8.dp))
+            AmountField(
+                stringResource(R.string.label_other_80c),
+                state.c80Other,
+                { state.c80Other = it },
+                maxValue = cap80C,
+            )
+            Spacer(Modifier.height(4.dp))
+            HorizontalDivider(
+                Modifier.padding(vertical = 8.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+            )
+            ResultRow(
+                stringResource(R.string.tracker_total_row),
+                formatInr(summary.total),
+                emphasize = true,
+            )
+            ResultRow(
                 stringResource(
-                    R.string.tracker_employee_pf_excluded,
-                    formatInr(employeePf),
-                )
-            },
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_ppf_annual),
-            state.c80Ppf,
-            { state.c80Ppf = it },
-            maxValue = cap80C,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_elss_annual),
-            state.c80Elss,
-            { state.c80Elss = it },
-            maxValue = cap80C,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_life_insurance_annual),
-            state.c80Life,
-            { state.c80Life = it },
-            maxValue = cap80C,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_tuition_fees_annual),
-            state.c80Tuition,
-            { state.c80Tuition = it },
-            maxValue = cap80C,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_home_loan_principal_annual),
-            state.c80HomePrincipal,
-            { state.c80HomePrincipal = it },
-            supporting = stringResource(R.string.supporting_home_loan_principal),
-            maxValue = cap80C,
-        )
-        Spacer(Modifier.height(8.dp))
-        AmountField(
-            stringResource(R.string.label_other_80c),
-            state.c80Other,
-            { state.c80Other = it },
-            maxValue = cap80C,
-        )
-        Spacer(Modifier.height(4.dp))
-        HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-        )
-        ResultRow(
-            stringResource(R.string.tracker_total_row),
-            formatInr(summary.total),
-            emphasize = true,
-        )
-        ResultRow(
-            stringResource(
-                if (summary.withinCap) {
-                    R.string.tracker_remaining_room
+                    if (summary.withinCap) {
+                        R.string.tracker_remaining_room
+                    } else {
+                        R.string.tracker_over_cap
+                    },
+                ),
+                formatInr(if (summary.withinCap) summary.remaining else summary.overCap),
+                valueColor =
+                    if (summary.withinCap) {
+                        LocalSalaryCalcColors.current.positive
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+            )
+            ResultRow(
+                stringResource(R.string.tracker_eligible_capped),
+                formatInr(summary.eligible),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(
+                    R.string.tracker_percent_used,
+                    formatDecimal(capPercent, 0),
+                    formatInr(summary.cap),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = hapticUseTotal,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = summary.total > 0,
+            ) {
+                Text(stringResource(R.string.button_use_total_as_80c))
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (state.pfIn80c) {
+                    stringResource(R.string.tracker_use_total_note_pf)
                 } else {
-                    R.string.tracker_over_cap
+                    stringResource(R.string.tracker_use_total_note_plain, formatInr(cap80C))
                 },
-            ),
-            formatInr(if (summary.withinCap) summary.remaining else summary.overCap),
-            valueColor =
-                if (summary.withinCap) {
-                    LocalSalaryCalcColors.current.positive
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-        )
-        ResultRow(
-            stringResource(R.string.tracker_eligible_capped),
-            formatInr(summary.eligible),
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            stringResource(
-                R.string.tracker_percent_used,
-                formatDecimal(capPercent, 0),
-                formatInr(summary.cap),
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        Button(
-            onClick = hapticUseTotal,
-            modifier = Modifier.fillMaxWidth(),
-            enabled = summary.total > 0,
-        ) {
-            Text(stringResource(R.string.button_use_total_as_80c))
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Spacer(Modifier.height(4.dp))
-        Text(
-            if (state.pfIn80c) {
-                stringResource(R.string.tracker_use_total_note_pf)
-            } else {
-                stringResource(R.string.tracker_use_total_note_plain, formatInr(cap80C))
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
