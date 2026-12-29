@@ -239,6 +239,7 @@ internal fun AppScaffold(
                             optionLabel = {
                                 stringResource(R.string.fy_option, it.label, it.assessmentYear)
                             },
+                            modifier = Modifier.padding(end = 12.dp),
                             leadingIcon = Icons.Filled.CalendarMonth,
                             contentDescription =
                                 stringResource(
