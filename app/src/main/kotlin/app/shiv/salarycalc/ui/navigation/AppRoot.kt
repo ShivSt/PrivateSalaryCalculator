@@ -16,7 +16,7 @@ import app.shiv.salarycalc.ui.components.LocalHapticsEnabled
 import app.shiv.salarycalc.ui.theme.SalaryCalcTheme
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
-/** Compose root: owns the four on-device appearance/privacy preferences and the app shell. */
+/** Compose root: owns the on-device appearance, navigation and privacy preferences and the app shell. */
 @Composable
 internal fun AppRoot(
     store: SettingsStore,
@@ -28,6 +28,7 @@ internal fun AppRoot(
     var dynamicColor by remember { mutableStateOf(store.dynamicColor) }
     var hapticsEnabled by remember { mutableStateOf(store.hapticFeedback) }
     var blockCapture by remember { mutableStateOf(store.blockScreenshots) }
+    var navBarStyle by remember { mutableStateOf(store.navBarStyle) }
     val darkTheme =
         when (themeMode) {
             ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -60,6 +61,11 @@ internal fun AppRoot(
                         blockCapture = enabled
                         store.blockScreenshots = enabled
                         onBlockScreenshotsFlagChanged(enabled)
+                    },
+                    navBarStyle = navBarStyle,
+                    onNavBarStyleChange = {
+                        navBarStyle = it
+                        store.navBarStyle = it
                     },
                 )
             }

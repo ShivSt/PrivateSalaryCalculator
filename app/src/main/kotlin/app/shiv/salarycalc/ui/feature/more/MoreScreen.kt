@@ -11,6 +11,7 @@ import app.shiv.salarycalc.ui.feature.more.info.PrivacySettingsScreen
 import app.shiv.salarycalc.ui.feature.more.info.TaxReferenceSettingsScreen
 import app.shiv.salarycalc.ui.feature.settings.SettingsScreen
 import app.shiv.salarycalc.ui.state.CalculatorState
+import app.shiv.salarycalc.ui.theme.NavBarStyle
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
 /** Dispatches More tab destinations (#264). */
@@ -28,6 +29,8 @@ internal fun MoreScreen(
     onHapticFeedbackChange: (Boolean) -> Unit,
     blockScreenshots: Boolean,
     onBlockScreenshotsChange: (Boolean) -> Unit,
+    navBarStyle: NavBarStyle,
+    onNavBarStyleChange: (NavBarStyle) -> Unit,
 ) {
     when (route) {
         MoreRoute.ROOT -> {
@@ -69,6 +72,8 @@ internal fun MoreScreen(
                 onHapticFeedbackChange = onHapticFeedbackChange,
                 blockScreenshots = blockScreenshots,
                 onBlockScreenshotsChange = onBlockScreenshotsChange,
+                navBarStyle = navBarStyle,
+                onNavBarStyleChange = onNavBarStyleChange,
             )
         }
     }

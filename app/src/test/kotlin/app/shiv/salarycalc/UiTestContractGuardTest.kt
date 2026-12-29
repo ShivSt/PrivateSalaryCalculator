@@ -44,6 +44,20 @@ class UiTestContractGuardTest {
     }
 
     @Test
+    fun navigationBarStyleCasesCoverEveryProductionStyle() {
+        val styles =
+            Regex("""^\s*([A-Z_]+)\(""", RegexOption.MULTILINE)
+                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/theme/NavBarStyle.kt").readText())
+                .map { it.groupValues[1] }
+                .toSet()
+        assertEquals(
+            "NavigationBarStyleTest must register every NavBarStyle",
+            styles,
+            NavigationBarStyleCases.styles.map { it.name }.toSet(),
+        )
+    }
+
+    @Test
     fun accessibilityTabCasesCoverEveryProductionTab() {
         val tabs =
             Regex("""Tab\(R\.string\.([a-z0-9_]+)""")
