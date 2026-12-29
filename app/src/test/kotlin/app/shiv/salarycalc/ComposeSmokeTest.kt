@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -27,18 +26,14 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextRange
 import app.shiv.salarycalc.settings.SettingsStore
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.formatAmountInput
 import app.shiv.salarycalc.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 /**
  * Compose UI smoke tests for issue #33, run on the JVM with Robolectric:
@@ -46,15 +41,7 @@ import org.robolectric.annotation.GraphicsMode
  *  - switching the tax regime updates the tax result,
  *  - changing the theme in Settings applies and persists the preference.
  */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-// Robolectric 4.18.1 (latest stable) has no API 37 runtime here, so the UI tests stay
-// on API 35 until the upgrade tracked in #154. The app itself targets 37.
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
-class ComposeSmokeTest {
-    @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
-
+class ComposeSmokeTest : ComposeUiTestBase() {
     private fun enterCtc(amount: String) {
         composeRule
             .onNode(hasSetTextAction() and hasText("Annual CTC (Cost to Company)"))
@@ -257,13 +244,8 @@ class ComposeSmokeTest {
 
     @Test
     fun changingThemeInSettings_appliesAndPersistsThePreference() {
-        composeRule.onNodeWithContentDescription("Open settings").performClick()
-        composeRule.waitForIdle()
-
-        composeRule
-            .onNodeWithText("Appearance")
-            .performScrollTo()
-            .performClick()
+        openMoreTab()
+        openMoreEntry(MoreRoute.SETTINGS)
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Dark").fetchSemanticsNodes().isNotEmpty()
         }
@@ -314,12 +296,8 @@ class ComposeSmokeTest {
         val store = SettingsStore(composeRule.activity)
         assertTrue("haptics should default to on", store.hapticFeedback)
 
-        composeRule.onNodeWithContentDescription("Open settings").performClick()
-        composeRule.waitForIdle()
-        composeRule
-            .onNodeWithText("Appearance")
-            .performScrollTo()
-            .performClick()
+        openMoreTab()
+        openMoreEntry(MoreRoute.SETTINGS)
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule
                 .onAllNodesWithTag("haptic_feedback_switch")

@@ -12,18 +12,9 @@ import app.shiv.salarycalc.ui.theme.SalaryCalcTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 /** Verifies that toggling [SalaryCalcTheme] actually applies the light/dark color schemes (#33). */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-// Robolectric 4.18.1 (latest stable) has no API 37 runtime here, so the UI tests stay
-// on API 35 until the upgrade tracked in #154. The app itself targets 37.
-@Config(sdk = [35])
-class ThemeComposeTest {
+class ThemeComposeTest : ComposeRobolectricBase() {
     @get:Rule
     val composeRule = createComposeRule()
 

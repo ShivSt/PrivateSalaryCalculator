@@ -6,6 +6,7 @@
     <string name="tab_salary">Salary</string>
     <string name="tab_tax">Income Tax</string>
     <string name="tab_compare">Compare</string>
+    <string name="tab_more">More</string>
     <string name="settings_title">Settings</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
@@ -14,7 +15,6 @@
     <string name="tooltip_reset_tax_inputs">Clear the Income Tax tab inputs</string>
     <string name="reset_salary_inputs">Reset Salary inputs</string>
     <string name="reset_tax_inputs">Reset Income Tax inputs</string>
-    <string name="tooltip_settings">Open settings</string>
     <string name="tooltip_back">Back</string>
 
     <!-- Launcher shortcuts (long-press the app icon) -->
@@ -271,6 +271,15 @@
     <string name="value_off">Off</string>
     <string name="compare_share_summary_title">Share comparison</string>
 
+    <!-- More tab -->
+    <string name="more_category_tools">Tools</string>
+    <string name="more_category_reference">Reference</string>
+    <string name="more_category_info">App info</string>
+    <string name="more_category_preferences">Preferences</string>
+    <string name="more_glossary_title">Glossary</string>
+    <string name="more_glossary_subtitle">Sections and terms explained</string>
+    <string name="more_glossary_placeholder">Definitions will appear here.</string>
+
     <!-- Settings screen -->
     <string name="about_appearance_title">Appearance</string>
     <string name="about_appearance_subtitle">Theme, colors, haptics and screenshot blocking</string>
@@ -281,6 +290,9 @@
     <string name="about_haptic_feedback_desc">Vibrate on button and option taps</string>
     <string name="about_block_screenshots">Block screenshots</string>
     <string name="about_block_screenshots_desc">Blocks screenshots and screen recording of this app.</string>
+    <string name="nav_bar_style_label">Navigation bar</string>
+    <string name="nav_bar_style_floating">Floating</string>
+    <string name="nav_bar_style_classic">Classic</string>
     <string name="tax_reference_title">Tax rates &amp; deductions</string>
     <string name="tax_reference_subtitle">View slabs, rebates and deduction limits</string>
     <string name="tax_ref_sub_income_slabs">Income tax slabs</string>
@@ -313,7 +325,7 @@
     <string name="privacy_point_no_ads">No ads and no ad SDKs</string>
     <string name="privacy_point_no_analytics">No analytics, telemetry or crash trackers</string>
     <string name="privacy_point_no_accounts">No accounts and no sign-in</string>
-    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance, haptic and privacy preferences (theme, dynamic color, haptic feedback, block screenshots) are saved</string>
+    <string name="privacy_point_no_figures_saved">Your salary and income figures are never saved — only appearance, navigation, haptic and privacy preferences (theme, dynamic color, navigation bar style, haptic feedback, block screenshots) are saved</string>
     <string name="privacy_point_memory_only">Offer-comparison profiles and HRA/80C helper entries stay in memory only, like the main calculator</string>
     <string name="privacy_point_copy_share">Copy and Share happen only when you tap those buttons — nothing is sent automatically</string>
     <string name="privacy_point_previews">App-switcher previews hide your figures; screenshots stay allowed unless you turn on Block screenshots</string>

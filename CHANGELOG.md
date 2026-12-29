@@ -7,14 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.7.0] - 2026-12-27
-
 ### Added
+- Opt-in bottom navigation styles: a floating rounded bar with a gliding pill is now the default, with the classic Material 3 bar still available in Settings; both react smoothly to scrolling (floating folds to compact, classic hides and returns), and the floating bar stays clear of the keyboard (#265).
+- Fourth "More" tab with a categorized list (Tools, Reference, App info, Preferences): the HRA exemption calculator and 80C tracker moved out of the Income Tax screen, while Tax rates & deductions, Privacy first, About and a Glossary shell moved out of Settings; Settings remains a single flat destination with Appearance expanded inline and the top-bar gear removed (#264).
 - Income Tax tab now has an employer type (Private / Government) and, for Government employees, a DA field after basic salary: employer NPS 80CCD(2) is capped at 14% of basic + DA in both regimes (s.124 / s.80CCD(2)), while Salary and Compare keep the private-sector CTC model (#206).
 - `ConventionsUiTest` verifies key UI conventions behaviorally on Robolectric (Settings overlay hides the bottom bar, tab/state/FY retention, New Regime hides Old-only fields, hidden deductions never reaching calculations), replacing most of the old source-wording assertions (#208).
 - `AccessibilityConventionsTest` walks the rendered Compose semantics tree on every destination to ensure clickable icon-only controls expose a content description (#208).
 
 ### Changed
+- Simplified the automatic version bump: every auto release now increments only the patch digit (`X.Y.Z` → `X.Y.Z+1`), with minor/major versions set explicitly via `Release-As: X.Y.Z` or manual dispatch (#257).
 - Release preparation now automatically generates the Fastlane `changelogs/<versionCode>.txt` (≤500 chars from the release notes) and updates `.fdroid.yml`'s `versionName`/`versionCode`/`CurrentVersion`/`CurrentVersionCode` alongside the version bump, so the `chore(release):` commit keeps CI green on `main` for both auto bumps and `Release-As:` overrides.
 - Salary, Income Tax and Compare screens now live under `ui/feature/{salary,tax,compare}/` alongside `ui/feature/settings/`; `ui/screens/` retired, while shared `ui/sections/` and `ui/components/` stay in place (#247).
 - Expandable section headers now show the standard Material ripple across the entire header strip (including its padding) instead of only around the title text (#247).
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace source-wording convention assertions with 15 focused structural guardrails (XML manifest and extraction rules, preference keys, dependencies, workflow SHA pinning, toolchain, Fastlane/F-Droid metadata, SPDX headers, shortcuts); UI and architecture conventions are now a review checklist in `CONTRIBUTING.md` (#208).
 
 ### Fixed
+- Settings sub-page titles now slide together with their content as one cohesive unit, matching the Settings overlay animation (#258).
 - Grouped amount fields stay editable on Android 17: commas are now inserted granularly in `OutputTransformation` instead of replacing the whole integer part, so Backspace removes one digit at a time and the caret can be placed between digits (#242).
 - Non-salaried taxpayers no longer receive employee-only benefits (employer NPS 80CCD(2), HRA exemption and automatic employee PF in 80C); their inputs are hidden on the Income Tax tab while remaining in memory only (#207).
 - Final tax payable now ignores paise and rounds half-up to the nearest ₹10 under s.288B (FY 2025-26) / s.516 (FY 2026-27 onwards), with boundary tests and updated golden totals (#205).

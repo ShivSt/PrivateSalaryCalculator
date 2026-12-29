@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the #69 release bump to the Gradle version and CHANGELOG (#70/#71).
+"""Apply the #257 release bump to the Gradle version, CHANGELOG and store metadata (#70/#71).
 
 This script is used by the automatic and manual release workflows. It:
 
@@ -37,6 +37,8 @@ FDROID_VERSION_CODE_RES = (
     re.compile(r"^(CurrentVersionCode:\s*)[0-9]+(\s*)$", re.MULTILINE),
 )
 MAX_FASTLANE_CHANGELOG_CHARS = 500
+UNRELEASED_RE = re.compile(r"^## \[Unreleased\][ \t]*$", re.MULTILINE)
+NEXT_H2_RE = re.compile(r"^## ", re.MULTILINE)
 
 
 def _replace_single(
@@ -75,18 +77,17 @@ def update_changelog(text: str, version: str, release_date: str) -> tuple:
 
     Returns (new_changelog, release_notes).
     """
-    match = rv.UNRELEASED_RE.search(text)
+    match = UNRELEASED_RE.search(text)
     if match is None:
         raise rv.ReleaseVersionError("CHANGELOG.md is missing a '## [Unreleased]' section")
 
-    next_section = rv.NEXT_H2_RE.search(text, match.end())
+    next_section = NEXT_H2_RE.search(text, match.end())
     body_end = next_section.start() if next_section is not None else len(text)
     body = text[match.end():body_end].strip()
 
     prefix = text[: match.end()].rstrip()
     suffix = text[body_end:].lstrip("\n")
-    # An empty [Unreleased] is allowed only for manual bump levels; automatic
-    # auto-bumps already fail in release_version.bump_from_changelog().
+    # An empty [Unreleased] is allowed: it produces a version heading with no release notes.
     if body:
         new_changelog = f"{prefix}\n\n## [{version}] - {release_date}\n\n{body}\n"
     else:
@@ -148,7 +149,6 @@ def prepare_release(
     result = rv.compute_release(
         current=current,
         current_code=current_code,
-        changelog_text=changelog_text,
         bump=bump,
         pr_body=pr_body,
     )
@@ -210,7 +210,7 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument(
         "--bump",
         default="auto",
-        help="auto (PR body Release-As or CHANGELOG.md), patch, minor, major, or X.Y.Z",
+        help="auto (PR body Release-As or patch), patch, minor, major, or X.Y.Z",
     )
     parser.add_argument(
         "--pr-body",

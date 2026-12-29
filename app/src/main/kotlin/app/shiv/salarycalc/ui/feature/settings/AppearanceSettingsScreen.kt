@@ -18,6 +18,7 @@ import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.displayLabel
+import app.shiv.salarycalc.ui.theme.NavBarStyle
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
 @Composable
@@ -31,6 +32,8 @@ internal fun AppearanceSettingsScreen(
     onHapticFeedbackChange: (Boolean) -> Unit,
     blockScreenshots: Boolean,
     onBlockScreenshotsChange: (Boolean) -> Unit,
+    navBarStyle: NavBarStyle,
+    onNavBarStyleChange: (NavBarStyle) -> Unit,
 ) {
     AdaptiveScreen(modifier = modifier) {
         SectionCard(title = stringResource(R.string.about_appearance_title)) {
@@ -62,6 +65,19 @@ internal fun AppearanceSettingsScreen(
                 description = stringResource(R.string.about_block_screenshots_desc),
                 checked = blockScreenshots,
                 onCheckedChange = onBlockScreenshotsChange,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.nav_bar_style_label),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Spacer(Modifier.height(8.dp))
+            SegmentedSelector(
+                options = NavBarStyle.entries,
+                selected = navBarStyle,
+                onSelected = onNavBarStyleChange,
+                label = { it.displayLabel() },
+                modifier = Modifier.testTag("nav_bar_style_selector"),
             )
         }
         Spacer(Modifier.height(24.dp))

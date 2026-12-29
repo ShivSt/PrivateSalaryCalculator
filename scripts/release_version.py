@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Compute the next release version and versionCode for this repository (#69).
+"""Compute the next release version and versionCode for this repository (#69, #257).
 
 The policy is documented in docs/RELEASING.md:
 
 * `Release-As: X.Y.Z` in the release PR body overrides everything and must be
   greater than the current `versionName`.
-* Otherwise the `## [Unreleased]` headings in CHANGELOG.md decide:
-  Added/Changed/Deprecated/Removed -> minor; only Fixed/Security -> patch.
-  The highest bump wins; `Removed` is never treated as an automatic major bump.
+* Otherwise every automatic release bumps only the patch (last) digit: X.Y.Z -> X.Y.(Z+1).
+  Minor and major bumps are always explicit via `Release-As` or the manual release path.
 * Manual releases pass `patch`, `minor`, `major` or an explicit `X.Y.Z`.
 * `versionCode` always increments by exactly 1 per release.
 
@@ -30,12 +29,6 @@ SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 VERSION_NAME_RE = re.compile(r'^\s*versionName\s*=\s*"([^"]+)"\s*$', re.MULTILINE)
 VERSION_CODE_RE = re.compile(r"^\s*versionCode\s*=\s*([0-9]+)\s*$", re.MULTILINE)
 RELEASE_AS_RE = re.compile(r"^[ \t]*Release-As:[ \t]*(.*?)[ \t]*$", re.MULTILINE)
-UNRELEASED_RE = re.compile(r"^## \[Unreleased\][ \t]*$", re.MULTILINE)
-NEXT_H2_RE = re.compile(r"^## ", re.MULTILINE)
-H3_RE = re.compile(r"^###[ \t]+(.+?)[ \t]*$", re.MULTILINE)
-
-MINOR_HEADINGS = {"added", "changed", "deprecated", "removed"}
-PATCH_HEADINGS = {"fixed", "security"}
 
 
 class ReleaseVersionError(ValueError):
@@ -83,28 +76,6 @@ def bump_version(current: Version, level: str) -> Version:
     raise ReleaseVersionError(f"Unknown bump level '{level}'")
 
 
-def bump_from_changelog(changelog_text: str) -> str:
-    """Derive minor/patch from the ## [Unreleased] headings in CHANGELOG.md."""
-    match = UNRELEASED_RE.search(changelog_text)
-    if match is None:
-        raise ReleaseVersionError("CHANGELOG.md is missing a '## [Unreleased]' section")
-
-    section = changelog_text[match.end():]
-    next_section = NEXT_H2_RE.search(section)
-    if next_section is not None:
-        section = section[:next_section.start()]
-
-    headings = {heading.strip().casefold() for heading in H3_RE.findall(section)}
-    if headings & MINOR_HEADINGS:
-        return "minor"
-    if headings & PATCH_HEADINGS:
-        return "patch"
-    raise ReleaseVersionError(
-        "CHANGELOG.md [Unreleased] has no recognized headings "
-        "(Added, Changed, Deprecated, Removed, Fixed, Security)"
-    )
-
-
 def extract_release_as(pr_body: str) -> Optional[str]:
     """Return the explicit Release-As version from a PR body, if present."""
     values = [value.strip() for value in RELEASE_AS_RE.findall(pr_body or "")]
@@ -133,17 +104,17 @@ def next_explicit_version(current: Version, explicit: str) -> Version:
 def compute_release(
     current: Version,
     current_code: int,
-    changelog_text: str,
     bump: str = "auto",
     pr_body: str = "",
 ) -> Dict[str, str]:
-    """Compute the next release values according to the #69 policy."""
+    """Compute the next release values according to the #257 policy."""
     if bump == "auto":
         release_as = extract_release_as(pr_body)
-        if release_as is not None:
-            next_version = next_explicit_version(current, release_as)
-        else:
-            next_version = bump_version(current, bump_from_changelog(changelog_text))
+        next_version = (
+            next_explicit_version(current, release_as)
+            if release_as is not None
+            else bump_version(current, "patch")
+        )
     elif bump in ("major", "minor", "patch"):
         next_version = bump_version(current, bump)
     elif SEMVER_RE.match(bump):
@@ -177,7 +148,7 @@ def output_lines(result: Dict[str, str]) -> list:
 
 def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Compute the next release versionName and versionCode (#69)."
+        description="Compute the next release versionName and versionCode (#69, #257)."
     )
     parser.add_argument(
         "--gradle-file",
@@ -185,14 +156,9 @@ def main(argv: Optional[list] = None) -> int:
         help="Path to app/build.gradle.kts (default: %(default)s)",
     )
     parser.add_argument(
-        "--changelog",
-        default="CHANGELOG.md",
-        help="Path to CHANGELOG.md (default: %(default)s)",
-    )
-    parser.add_argument(
         "--bump",
         default="auto",
-        help="auto (PR body Release-As or CHANGELOG.md), patch, minor, major, or X.Y.Z",
+        help="auto (PR body Release-As or patch), patch, minor, major, or X.Y.Z",
     )
     parser.add_argument(
         "--pr-body",
@@ -208,12 +174,10 @@ def main(argv: Optional[list] = None) -> int:
 
     try:
         current, current_code = read_gradle_version(Path(args.gradle_file))
-        changelog_text = Path(args.changelog).read_text(encoding="utf-8")
         pr_body = args.pr_body if args.pr_body is not None else os.environ.get("PR_BODY", "")
         result = compute_release(
             current=current,
             current_code=current_code,
-            changelog_text=changelog_text,
             bump=args.bump,
             pr_body=pr_body,
         )

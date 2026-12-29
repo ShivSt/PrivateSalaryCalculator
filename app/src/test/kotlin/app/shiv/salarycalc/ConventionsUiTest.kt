@@ -3,8 +3,6 @@
 package app.shiv.salarycalc
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,53 +12,35 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
 /**
- * Behavioral checks for UI and architecture conventions reviewed in CONTRIBUTING.md (#208).
- * Uses the same Robolectric/Compose setup as ComposeSmokeTest and avoids source-wording assertions.
+ * Behavioral checks for UI and architecture conventions reviewed in CONTRIBUTING.md (#208,
+ * #261). Uses the shared Compose fixture and avoids source-wording assertions.
  */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
-class ConventionsUiTest {
-    @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
-
-    private fun selectTab(tab: String) {
-        composeRule.onNodeWithText(tab).performClick()
-        composeRule.waitForIdle()
-    }
-
+class ConventionsUiTest : ComposeUiTestBase() {
     @Test
-    fun settingsOverlay_opensAsAFullPageDestination() {
-        for (tab in listOf("Salary", "Income Tax", "Compare")) {
+    fun moreDestination_opensSettingsWithAppearanceExpandedInline() {
+        for (tab in AccessibilityCases.tabs(composeRule.activity)) {
             assertTrue(
                 "$tab tab should be visible",
                 composeRule.onAllNodesWithText(tab).fetchSemanticsNodes().isNotEmpty(),
             )
         }
-        composeRule.onNodeWithContentDescription("Open settings").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText("Settings").assertIsDisplayed()
-        composeRule.onNodeWithTag("settings_row_APPEARANCE").assertIsDisplayed()
+        openMoreTab()
+        composeRule.onNodeWithTag("more_row_SETTINGS").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithTag("settings_row_APPEARANCE").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("Appearance").fetchSemanticsNodes().isNotEmpty()
-        }
+        openMoreEntry(MoreRoute.SETTINGS)
+        composeRule
+            .onNodeWithText(composeRule.activity.getString(R.string.about_appearance_title))
+            .assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+        assertFlatBackToMoreHome()
     }
 
     @Test
@@ -75,12 +55,12 @@ class ConventionsUiTest {
             .performTextInput("1200000")
         composeRule.waitForIdle()
 
-        selectTab("Income Tax")
+        openTab("Income Tax")
         composeRule.onNodeWithContentDescription("Financial year, FY 2025-26").assertExists()
-        selectTab("Salary")
+        openTab("Salary")
         composeRule.onNodeWithContentDescription("Financial year, FY 2025-26").assertExists()
         composeRule.onNodeWithText("12,00,000").assertExists()
-        selectTab("Compare")
+        openTab("Compare")
         composeRule.onNodeWithContentDescription("Financial year, FY 2025-26").assertExists()
     }
 

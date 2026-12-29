@@ -40,8 +40,6 @@ import app.shiv.salarycalc.ui.components.fields.PfIn80CToggle
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.formatCompactInr
 import app.shiv.salarycalc.ui.formatInr
-import app.shiv.salarycalc.ui.sections.tax.HraCalculatorSection
-import app.shiv.salarycalc.ui.sections.tax.Section80CTrackerSection
 import app.shiv.salarycalc.ui.sections.tax.TaxInputsSection
 import app.shiv.salarycalc.ui.sections.tax.TaxOtherRegimeLine
 import app.shiv.salarycalc.ui.sections.tax.TaxRegimeDetailCard
@@ -56,11 +54,6 @@ fun TaxScreen(
     modifier: Modifier = Modifier,
 ) {
     val gross = state.income.toAmount()
-    // Employee PF comes from the Salary tab's CTC/basic split so 80C agrees across tabs.
-    val employeePf = CalculatorProjections.employeePf(state)
-    // Basic and HRA from the Salary tab split, offered as a shortcut in the HRA calculator.
-    val salaryBasic = CalculatorProjections.salaryBasic(state)
-    val salaryHra = CalculatorProjections.salaryHra(state)
     val npsBasic = CalculatorProjections.npsBasic(state)
     val maxEmployerNps = CalculatorProjections.taxEmployerNpsCap(state)
     val otherRegime = if (state.regime == Regime.NEW) Regime.OLD else Regime.NEW
@@ -89,16 +82,6 @@ fun TaxScreen(
         modifier = modifier,
         inputs = {
             TaxInputsSection(state)
-            AnimatedVisibility(visible = state.regime == Regime.OLD) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    HraCalculatorSection(
-                        state = state,
-                        salaryBasic = salaryBasic,
-                        salaryHra = salaryHra,
-                    )
-                    Section80CTrackerSection(state = state, employeePf = employeePf)
-                }
-            }
         },
         results = {
             AnimatedVisibility(visible = hasIncome) {

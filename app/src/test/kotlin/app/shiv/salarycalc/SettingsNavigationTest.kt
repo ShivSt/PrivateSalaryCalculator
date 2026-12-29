@@ -2,59 +2,31 @@
 
 package app.shiv.salarycalc
 
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import org.junit.Rule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
-/** Flat Settings sub-page navigation and slide transitions (#243). */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
-class SettingsNavigationTest {
-    @get:Rule
-    val composeRule = createAndroidComposeRule<MainActivity>()
-
+/** Settings is a single flat destination inside More with Appearance expanded inline (#264). */
+class SettingsNavigationTest : ComposeUiTestBase() {
     @Test
-    fun backFromAnySubPageReturnsToSettingsHome_thenBackClosesSettings() {
-        composeRule.onNodeWithContentDescription("Open settings").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isNotEmpty()
-        }
+    fun settingsFromMore_expandsAppearanceInline_andFlatBackReturnsToMoreHome() {
+        openMoreTab()
+        openMoreEntry(MoreRoute.SETTINGS)
 
-        composeRule.onNodeWithTag("settings_row_APPEARANCE").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithContentDescription("Back").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("settings_row_PRIVACY").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_appearance_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_theme)).assertIsDisplayed()
+        composeRule.onNodeWithTag("haptic_feedback_switch").performScrollTo().assertIsDisplayed()
+        assertTrue(
+            "Appearance must be expanded inline, not behind a sub-page",
+            composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isEmpty(),
+        )
 
-        composeRule.onNodeWithTag("settings_row_PRIVACY").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithContentDescription("Back").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("settings_row_ABOUT").fetchSemanticsNodes().isNotEmpty()
-        }
-
-        composeRule.runOnUiThread {
-            composeRule.activity.onBackPressedDispatcher.onBackPressed()
-        }
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithContentDescription("Open settings").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithTag("settings_row_ABOUT").assertDoesNotExist()
+        assertFlatBackToMoreHome()
+        composeRule.onNodeWithTag("more_row_SETTINGS").performScrollTo().assertIsDisplayed()
     }
 }
