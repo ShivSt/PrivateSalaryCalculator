@@ -26,7 +26,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
-import app.shiv.salarycalc.ui.feature.settings.SettingsRoute
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.formatAmountInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,36 +50,27 @@ abstract class ComposeUiTestBase : ComposeRobolectricBase() {
         composeRule.waitForIdle()
     }
 
-    fun openSettingsHome() {
-        composeRule.onNodeWithContentDescription("Open settings").performClick()
+    fun openMoreTab() {
+        openTab("More")
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("more_row_HRA_CALCULATOR").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
     }
 
-    fun openSettingsRow(route: SettingsRoute) {
-        composeRule.onNodeWithTag("settings_row_${route.name}").performClick()
+    fun openMoreEntry(route: MoreRoute) {
+        composeRule.onNodeWithTag("more_row_${route.name}").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Shared #243 flat-Back assertion: Back from any sub-page returns to Settings home. */
-    fun assertFlatBackToSettingsHome() {
+    /** Shared #243 flat-Back assertion: Back from any More sub-page returns to More home. */
+    fun assertFlatBackToMoreHome() {
         composeRule.onNodeWithContentDescription("Back").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isNotEmpty() &&
+            composeRule.onAllNodesWithTag("more_row_HRA_CALCULATOR").fetchSemanticsNodes().isNotEmpty() &&
                 composeRule.onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isEmpty()
-        }
-    }
-
-    fun closeSettingsWithSystemBack() {
-        composeRule.runOnUiThread {
-            composeRule.activity.onBackPressedDispatcher.onBackPressed()
-        }
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithContentDescription("Open settings").fetchSemanticsNodes().isNotEmpty()
         }
     }
 

@@ -17,8 +17,8 @@ Everything lives under `app/src/main/kotlin/app/shiv/salarycalc/`:
 | `logic/` | Pure calculators, no Android imports: `TaxCalculator` with its integer-paise `Paise` helpers, `SalaryCalculator`, `HraCalculator`, `Section80CTracker`, `OfferComparer` and `InputLimits` (the single source of truth for field caps). |
 | `model/` | Domain types (`Models.kt`: `Regime`, `AgeBand`, `TaxDeductions`, `TaxResult`, `SalaryResult`...), per-FY statutory data (`TaxConfig.kt`, `TaxDataBlocks.kt`, `Fy2025_26.kt`, `Fy2026_27.kt`), `OfferProfile.kt` and `AppDefaults.kt` (non-statutory product defaults). |
 | `ui/state/` | `CalculatorState` (the one shared, saveable state for every tab), `CalculatorProjections` (pure mapping from state to calculator inputs) and `OfferProfileState` (Offer A/B on the Compare tab). |
-| `ui/navigation/` | Compose shell extracted from `MainActivity`: `AppRoot` (preferences/theme), `AppScaffold` (tabs, Settings overlay and slide transitions, back handling), `CollapsingTitleTopBar`, `ShortcutIntent`. `MainActivity` keeps platform concerns only. |
-| `ui/feature/<name>/` | Screen-owned composables grouped by feature: `settings/` (route, home, Appearance, Tax reference, Privacy, Info/About), `salary/`, `tax/`, `compare/`. Shared resources stay in `ui/sections/`, `ui/components/`, `ui/state/` and `ui/`. |
+| `ui/navigation/` | Compose shell extracted from `MainActivity`: `AppRoot` (preferences/theme), `AppScaffold` (four tabs, More sub-page overlay and slide transitions, back handling), `CollapsingTitleTopBar`, `ShortcutIntent`. `MainActivity` keeps platform concerns only. |
+| `ui/feature/<name>/` | Screen-owned composables grouped by feature: `more/` (route, categorized home, helper calculators, Tax reference, Privacy, Info/About, Glossary), `settings/` (Appearance expanded inline), `salary/`, `tax/`, `compare/`. Shared resources stay in `ui/sections/`, `ui/components/`, `ui/state/` and `ui/`. |
 | `ui/sections/<tab>/` | The composable sections each screen is assembled from (inputs, results, helpers). |
 | `ui/components/` | Reusable widgets: cards and layout (`Common.kt`), width breakpoints (`Layout.kt`), choosers, tooltips, haptics, summary actions and `fields/` (shared field groups such as the deductions card). |
 | `ui/` | Formatting (`Format.kt`), Indian digit grouping (`IndianAmountVisualTransformation.kt`), localized labels and the copy/share summaries (`Summary.kt`). |
@@ -38,11 +38,11 @@ MainActivity (platform only)
 └─ AppRoot → AppScaffold
    ├─ rememberCalculatorState()          one CalculatorState (rememberSaveable + saver)
    ├─ top bar: FY chip ────────────────► state.fy
-   ├─ tab content (Salary | Tax | Compare)
+   ├─ tab content (Salary | Tax | Compare | More)
    │   ├─ screens read and write state fields (CTC, income, deductions, ...)
    │   ├─ CalculatorProjections.*        state ──► calculator inputs
    │   └─ logic/*                       pure calculation ──► results
-   └─ Settings overlay ───────────────► SettingsStore (4 preferences only)
+   └─ More → Settings (inline Appearance) ──► SettingsStore (4 preferences only)
 ```
 
 - Screens never compute tax themselves: they call `CalculatorProjections`
@@ -70,7 +70,7 @@ FinancialYear (enum in TaxConfig.kt: FY_2025_26, FY_2026_27; label, assessmentYe
    │                   rebate, NPS employer cap rate
    ├─ SalaryConfig     PF rate and wage ceiling, gratuity rate, HRA percentages, professional tax
    ├─ cessRate, surchargeBands, newRegimeSurchargeCap
-   └─ financeAct, taxDataUpdated  (shown in Settings)
+   └─ financeAct, taxDataUpdated  (shown in More → Tax rates & deductions)
 ```
 
 `TaxData.config(year)` falls back to the latest year, and the top-bar selector drives

@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.text.TextRange
 import app.shiv.salarycalc.settings.SettingsStore
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.formatAmountInput
 import app.shiv.salarycalc.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
@@ -243,13 +244,8 @@ class ComposeSmokeTest : ComposeUiTestBase() {
 
     @Test
     fun changingThemeInSettings_appliesAndPersistsThePreference() {
-        composeRule.onNodeWithContentDescription("Open settings").performClick()
-        composeRule.waitForIdle()
-
-        composeRule
-            .onNodeWithText("Appearance")
-            .performScrollTo()
-            .performClick()
+        openMoreTab()
+        openMoreEntry(MoreRoute.SETTINGS)
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Dark").fetchSemanticsNodes().isNotEmpty()
         }
@@ -300,12 +296,8 @@ class ComposeSmokeTest : ComposeUiTestBase() {
         val store = SettingsStore(composeRule.activity)
         assertTrue("haptics should default to on", store.hapticFeedback)
 
-        composeRule.onNodeWithContentDescription("Open settings").performClick()
-        composeRule.waitForIdle()
-        composeRule
-            .onNodeWithText("Appearance")
-            .performScrollTo()
-            .performClick()
+        openMoreTab()
+        openMoreEntry(MoreRoute.SETTINGS)
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule
                 .onAllNodesWithTag("haptic_feedback_switch")

@@ -2,88 +2,31 @@
 
 package app.shiv.salarycalc
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
-import app.shiv.salarycalc.ui.feature.settings.SettingsRoute
-import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Flat Settings sub-page navigation and cohesive slide transitions (#243, #258, #262). */
-internal data class SettingsSubPageCase(
-    val route: SettingsRoute,
-    val title: String,
-    val bodyMarker: String,
-)
-
+/** Settings is a single flat destination inside More with Appearance expanded inline (#264). */
 class SettingsNavigationTest : ComposeUiTestBase() {
     @Test
-    fun subPageCasesCoverEverySettingsRoute() {
-        assertEquals(
-            SettingsRoute.entries.toSet() - SettingsRoute.ROOT,
-            SettingsNavigationCases.routes.toSet(),
+    fun settingsFromMore_expandsAppearanceInline_andFlatBackReturnsToMoreHome() {
+        openMoreTab()
+        openMoreEntry(MoreRoute.SETTINGS)
+
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_appearance_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_theme)).assertIsDisplayed()
+        composeRule.onNodeWithTag("haptic_feedback_switch").performScrollTo().assertIsDisplayed()
+        assertTrue(
+            "Appearance must be expanded inline, not behind a sub-page",
+            composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isEmpty(),
         )
-        assertEquals(
-            SettingsRoute.entries.toSet() - SettingsRoute.ROOT,
-            SettingsNavigationCases.subPages(composeRule.activity).map { it.route }.toSet(),
-        )
+
+        assertFlatBackToMoreHome()
+        composeRule.onNodeWithTag("more_row_SETTINGS").performScrollTo().assertIsDisplayed()
     }
-
-    @Test
-    fun backFromAnySubPageReturnsToSettingsHome_thenBackClosesSettings() {
-        openSettingsHome()
-        for (case in SettingsNavigationCases.subPages(composeRule.activity)) {
-            openSettingsRow(case.route)
-            assertFlatBackToSettingsHome()
-            composeRule.waitUntil(timeoutMillis = 5_000) {
-                composeRule.onAllNodesWithTag("settings_row_${case.route.name}").fetchSemanticsNodes().isNotEmpty()
-            }
-        }
-        openSettingsRow(SettingsRoute.ABOUT)
-        assertFlatBackToSettingsHome()
-        closeSettingsWithSystemBack()
-        composeRule.onNodeWithTag("settings_row_ABOUT").assertDoesNotExist()
-    }
-
-    @Test
-    fun subPageTitleAndContentSlideTogetherAsOneUnit_forEverySubPage() {
-        openSettingsHome()
-        for (case in SettingsNavigationCases.subPages(composeRule.activity)) {
-            assertCohesiveSlide(case.title, case.bodyMarker) {
-                composeRule.onNodeWithTag("settings_row_${case.route.name}").performClick()
-            }
-            composeRule.waitForIdle()
-            assertFlatBackToSettingsHome()
-        }
-    }
-}
-
-/** Settings-owned case data, shared with the generic accessibility walk and contract guard. */
-internal object SettingsNavigationCases {
-    val routes: List<SettingsRoute> =
-        listOf(
-            SettingsRoute.APPEARANCE,
-            SettingsRoute.TAX_REFERENCE,
-            SettingsRoute.PRIVACY,
-            SettingsRoute.ABOUT,
-        )
-
-    private val bodyMarkerNames =
-        mapOf(
-            SettingsRoute.APPEARANCE to "about_theme",
-            SettingsRoute.TAX_REFERENCE to "tax_ref_sub_income_slabs",
-            SettingsRoute.PRIVACY to "about_privacy_intro",
-            SettingsRoute.ABOUT to "about_features_title",
-        )
-
-    fun subPages(activity: MainActivity): List<SettingsSubPageCase> =
-        routes.map { route ->
-            val res = activity.resources
-            val markerName = requireNotNull(bodyMarkerNames[route]) { "Missing body marker for $route" }
-            SettingsSubPageCase(
-                route = route,
-                title = activity.getString(route.titleRes),
-                bodyMarker = activity.getString(res.getIdentifier(markerName, "string", activity.packageName)),
-            )
-        }
 }
