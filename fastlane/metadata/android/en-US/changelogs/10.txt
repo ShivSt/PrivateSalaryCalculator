@@ -1,0 +1,1 @@
+- Opt-in bottom navigation styles: a floating rounded bar with a gliding pill is now the default, with the classic Material 3 bar still available in Settings; both react smoothly to scrolling (floating folds to compact, classic hides and returns), and the floating bar stays clear of the keyboard.
