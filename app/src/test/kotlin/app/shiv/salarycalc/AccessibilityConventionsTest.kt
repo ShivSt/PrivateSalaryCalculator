@@ -2,6 +2,11 @@
 
 package app.shiv.salarycalc
 
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.onRoot
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -24,6 +29,24 @@ class AccessibilityConventionsTest : ComposeUiTestBase() {
             assertControlsHaveContentDescriptions(case.title)
             assertFlatBackToMoreHome()
         }
+    }
+
+    @Test
+    fun sectionTitlesAreHeadingsForTalkBackNavigation() {
+        composeRule.waitForIdle()
+        val headings = mutableListOf<String>()
+        fun visit(node: SemanticsNode) {
+            if (node.config.contains(SemanticsProperties.Heading)) {
+                headings += node.config
+                    .getOrNull(SemanticsProperties.Text)
+                    .orEmpty()
+                    .joinToString(" ")
+                    .trim()
+            }
+            node.children.forEach(::visit)
+        }
+        visit(composeRule.onRoot().fetchSemanticsNode())
+        assertTrue("expected section titles exposed as headings, found: $headings", headings.any { it.isNotEmpty() })
     }
 }
 
