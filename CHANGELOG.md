@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- More tab card layout: two larger square cards per row alongside the existing list layout, switchable in Settings → Appearance and persisted across restarts; both layouts render from the same categorized `MoreEntry` list (#266).
 - Opt-in bottom navigation styles: a floating rounded bar with a gliding pill is now the default, with the classic Material 3 bar still available in Settings; both react smoothly to scrolling (floating folds to compact, classic hides and returns), and the floating bar stays clear of the keyboard (#265).
 - Fourth "More" tab with a categorized list (Tools, Reference, App info, Preferences): the HRA exemption calculator and 80C tracker moved out of the Income Tax screen, while Tax rates & deductions, Privacy first, About and a Glossary shell moved out of Settings; Settings remains a single flat destination with Appearance expanded inline and the top-bar gear removed (#264).
 - Income Tax tab now has an employer type (Private / Government) and, for Government employees, a DA field after basic salary: employer NPS 80CCD(2) is capped at 14% of basic + DA in both regimes (s.124 / s.80CCD(2)), while Salary and Compare keep the private-sector CTC model (#206).

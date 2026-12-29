@@ -31,10 +31,12 @@ internal fun MoreScreen(
     onBlockScreenshotsChange: (Boolean) -> Unit,
     navBarStyle: NavBarStyle,
     onNavBarStyleChange: (NavBarStyle) -> Unit,
+    moreLayout: MoreLayout,
+    onMoreLayoutChange: (MoreLayout) -> Unit,
 ) {
     when (route) {
         MoreRoute.ROOT -> {
-            MoreHomeScreen(modifier = modifier, onOpenEntry = onOpenEntry)
+            MoreHomeScreen(modifier = modifier, layout = moreLayout, onOpenEntry = onOpenEntry)
         }
 
         MoreRoute.HRA_CALCULATOR -> {
@@ -74,6 +76,8 @@ internal fun MoreScreen(
                 onBlockScreenshotsChange = onBlockScreenshotsChange,
                 navBarStyle = navBarStyle,
                 onNavBarStyleChange = onNavBarStyleChange,
+                moreLayout = moreLayout,
+                onMoreLayoutChange = onMoreLayoutChange,
             )
         }
     }

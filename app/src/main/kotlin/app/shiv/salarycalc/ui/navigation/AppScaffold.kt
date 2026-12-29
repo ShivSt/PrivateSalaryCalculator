@@ -63,6 +63,7 @@ import app.shiv.salarycalc.model.FinancialYear
 import app.shiv.salarycalc.ui.components.CompactDropdownSelector
 import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.feature.compare.CompareScreen
+import app.shiv.salarycalc.ui.feature.more.MoreLayout
 import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.feature.more.MoreScreen
 import app.shiv.salarycalc.ui.feature.salary.SalaryScreen
@@ -92,6 +93,8 @@ internal fun AppScaffold(
     onBlockScreenshotsChange: (Boolean) -> Unit,
     navBarStyle: NavBarStyle,
     onNavBarStyleChange: (NavBarStyle) -> Unit,
+    moreLayout: MoreLayout,
+    onMoreLayoutChange: (MoreLayout) -> Unit,
 ) {
     val tabs =
         remember {
@@ -154,6 +157,8 @@ internal fun AppScaffold(
             onBlockScreenshotsChange = onBlockScreenshotsChange,
             navBarStyle = navBarStyle,
             onNavBarStyleChange = onNavBarStyleChange,
+            moreLayout = moreLayout,
+            onMoreLayoutChange = onMoreLayoutChange,
         )
     }
 
@@ -414,6 +419,8 @@ internal fun AppScaffold(
                                 onBlockScreenshotsChange = onBlockScreenshotsChange,
                                 navBarStyle = navBarStyle,
                                 onNavBarStyleChange = onNavBarStyleChange,
+                                moreLayout = moreLayout,
+                                onMoreLayoutChange = onMoreLayoutChange,
                             )
                         }
                     }

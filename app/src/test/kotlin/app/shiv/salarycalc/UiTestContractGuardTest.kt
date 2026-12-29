@@ -58,6 +58,20 @@ class UiTestContractGuardTest {
     }
 
     @Test
+    fun moreLayoutCasesCoverEveryProductionLayout() {
+        val layouts =
+            Regex("""^\s*([A-Z_]+),""", RegexOption.MULTILINE)
+                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/more/MoreLayout.kt").readText())
+                .map { it.groupValues[1] }
+                .toSet()
+        assertEquals(
+            "MoreLayoutTest must register every MoreLayout",
+            layouts,
+            MoreLayoutCases.layouts.map { it.name }.toSet(),
+        )
+    }
+
+    @Test
     fun accessibilityTabCasesCoverEveryProductionTab() {
         val tabs =
             Regex("""Tab\(R\.string\.([a-z0-9_]+)""")
