@@ -23,7 +23,7 @@ Everything lives under `app/src/main/kotlin/app/shiv/salarycalc/`:
 | `ui/components/` | Reusable widgets: cards and layout (`Common.kt`), width breakpoints (`Layout.kt`), choosers, tooltips, haptics, summary actions and `fields/` (shared field groups such as the deductions card). |
 | `ui/` | Formatting (`Format.kt`), Indian digit grouping (`IndianAmountVisualTransformation.kt`), localized labels and the copy/share summaries (`Summary.kt`). |
 | `ui/theme/` | Material 3 theme, colors, typography and `ThemeMode`. |
-| `settings/` | `SettingsStore` - a `SharedPreferences` file for five non-sensitive preferences: theme, dynamic color, haptics, screenshot blocking and bottom navigation bar style. |
+| `settings/` | `SettingsStore` - a `SharedPreferences` file for six non-sensitive preferences: theme, dynamic color, haptics, screenshot blocking, bottom navigation bar style and More layout. |
 
 Tests live in `app/src/test/kotlin/` (JVM; Compose UI tests run on Robolectric, no
 emulator) and in `scripts/` (Python: release/versioning and repository conventions).
@@ -42,7 +42,7 @@ MainActivity (platform only)
    │   ├─ screens read and write state fields (CTC, income, deductions, ...)
    │   ├─ CalculatorProjections.*        state ──► calculator inputs
    │   └─ logic/*                       pure calculation ──► results
-   └─ More → Settings (inline Appearance) ──► SettingsStore (5 preferences only)
+   └─ More → Settings (inline Appearance) ──► SettingsStore (6 preferences only)
 ```
 
 - Screens never compute tax themselves: they call `CalculatorProjections`

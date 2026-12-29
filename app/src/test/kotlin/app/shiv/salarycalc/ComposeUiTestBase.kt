@@ -23,9 +23,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import app.shiv.salarycalc.ui.feature.more.MoreCategory
 import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.formatAmountInput
 import org.junit.Assert.assertEquals
@@ -53,23 +55,53 @@ abstract class ComposeUiTestBase : ComposeRobolectricBase() {
     fun openMoreTab() {
         openTab("More")
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("more_row_HRA_CALCULATOR").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("more_list_layout").fetchSemanticsNodes().isNotEmpty() ||
+                composeRule.onAllNodesWithTag("more_cards_grid").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
     }
 
     fun openMoreEntry(route: MoreRoute) {
-        composeRule.onNodeWithTag("more_row_${route.name}").performClick()
+        scrollToMoreRow(route).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    fun isCardsLayout(): Boolean = composeRule.onAllNodesWithTag("more_cards_grid").fetchSemanticsNodes().isNotEmpty()
+
+    /** Scrolls the row into view where needed and returns its interaction. */
+    fun scrollToMoreRow(route: MoreRoute): SemanticsNodeInteraction {
+        val row = composeRule.onNodeWithTag("more_row_${route.name}")
+        if (isCardsLayout()) {
+            composeRule
+                .onNodeWithTag("more_cards_grid")
+                .performScrollToNode(hasTestTag("more_row_${route.name}"))
+        } else {
+            row.performScrollTo()
+        }
+        return row
+    }
+
+    fun scrollToMoreCategory(category: MoreCategory): SemanticsNodeInteraction {
+        val tag = "more_category_${category.name}"
+        val heading = composeRule.onNodeWithTag(tag)
+        if (isCardsLayout()) {
+            composeRule.onNodeWithTag("more_cards_grid").performScrollToNode(hasTestTag(tag))
+        } else {
+            heading.performScrollTo()
+        }
+        return heading
     }
 
     /** Shared #243 flat-Back assertion: Back from any More sub-page returns to More home. */
     fun assertFlatBackToMoreHome() {
         composeRule.onNodeWithContentDescription("Back").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithTag("more_row_HRA_CALCULATOR").fetchSemanticsNodes().isNotEmpty() &&
+            (
+                composeRule.onAllNodesWithTag("more_list_layout").fetchSemanticsNodes().isNotEmpty() ||
+                    composeRule.onAllNodesWithTag("more_cards_grid").fetchSemanticsNodes().isNotEmpty()
+            ) &&
                 composeRule.onAllNodesWithContentDescription("Back").fetchSemanticsNodes().isEmpty()
         }
     }

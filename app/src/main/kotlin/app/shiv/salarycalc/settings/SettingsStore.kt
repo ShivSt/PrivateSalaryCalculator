@@ -5,6 +5,7 @@ package app.shiv.salarycalc.settings
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.core.content.edit
+import app.shiv.salarycalc.ui.feature.more.MoreLayout
 import app.shiv.salarycalc.ui.theme.NavBarStyle
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
@@ -12,7 +13,7 @@ import app.shiv.salarycalc.ui.theme.ThemeMode
  * Tiny on-device settings store backed by SharedPreferences.
  *
  * IMPORTANT: this saves ONLY appearance, navigation, haptic and privacy preferences
- * (theme, dynamic color, navigation bar style, haptic feedback, screenshot blocking).
+ * (theme, dynamic color, navigation bar style, More layout, haptic feedback, screenshot blocking).
  * No salary, income, or any other user-entered value is ever persisted. No network access.
  */
 class SettingsStore(
@@ -71,11 +72,22 @@ class SettingsStore(
             prefs.edit { putString(KEY_NAV_BAR_STYLE, value.name) }
         }
 
+    /** More tab presentation (#266). List by default. */
+    var moreLayout: MoreLayout
+        get() =
+            runCatching {
+                MoreLayout.valueOf(prefs.getString(KEY_MORE_LAYOUT, MoreLayout.LIST.name)!!)
+            }.getOrDefault(MoreLayout.LIST)
+        set(value) {
+            prefs.edit { putString(KEY_MORE_LAYOUT, value.name) }
+        }
+
     private companion object {
         const val KEY_THEME = "theme_mode"
         const val KEY_DYNAMIC_COLOR = "dynamic_color"
         const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
         const val KEY_BLOCK_SCREENSHOTS = "block_screenshots"
         const val KEY_NAV_BAR_STYLE = "nav_bar_style"
+        const val KEY_MORE_LAYOUT = "more_layout"
     }
 }

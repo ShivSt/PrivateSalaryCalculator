@@ -29,6 +29,7 @@ internal fun AppRoot(
     var hapticsEnabled by remember { mutableStateOf(store.hapticFeedback) }
     var blockCapture by remember { mutableStateOf(store.blockScreenshots) }
     var navBarStyle by remember { mutableStateOf(store.navBarStyle) }
+    var moreLayout by remember { mutableStateOf(store.moreLayout) }
     val darkTheme =
         when (themeMode) {
             ThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -66,6 +67,11 @@ internal fun AppRoot(
                     onNavBarStyleChange = {
                         navBarStyle = it
                         store.navBarStyle = it
+                    },
+                    moreLayout = moreLayout,
+                    onMoreLayoutChange = {
+                        moreLayout = it
+                        store.moreLayout = it
                     },
                 )
             }

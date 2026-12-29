@@ -9,6 +9,7 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.Regime
+import app.shiv.salarycalc.ui.feature.more.MoreLayout
 import app.shiv.salarycalc.ui.theme.NavBarStyle
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
@@ -63,3 +64,13 @@ fun NavBarStyle.labelRes(): Int =
 
 @Composable
 fun NavBarStyle.displayLabel(): String = stringResource(labelRes())
+
+@StringRes
+fun MoreLayout.labelRes(): Int =
+    when (this) {
+        MoreLayout.LIST -> R.string.more_layout_list
+        MoreLayout.CARDS -> R.string.more_layout_cards
+    }
+
+@Composable
+fun MoreLayout.displayLabel(): String = stringResource(labelRes())
