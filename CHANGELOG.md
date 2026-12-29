@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Section and expandable-card titles are now exposed as headings, so TalkBack heading navigation can move between sections (#231).
+
 ## [1.7.1] - 2026-12-29
 
 ### Added
