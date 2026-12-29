@@ -64,23 +64,31 @@ class NavigationBarStyleTest : ComposeUiTestBase() {
             assertEquals("6,00,000", displayedAmount(ctcLabel))
         }
     }
-    
+
     @Test
     fun floatingNavPillGlideTargetsSelectedTab() {
         // style defaults to FLOATING
-        val before = composeRule.onNodeWithTag("floating_nav_pill").fetchSemanticsNode().boundsInRoot.center
+        val before =
+            composeRule
+                .onNodeWithTag("floating_nav_pill")
+                .fetchSemanticsNode()
+                .boundsInRoot.center
 
         openTab("More")
         composeRule.waitForIdle()
 
-        val after = composeRule.onNodeWithTag("floating_nav_pill").fetchSemanticsNode().boundsInRoot.center
+        val after =
+            composeRule
+                .onNodeWithTag("floating_nav_pill")
+                .fetchSemanticsNode()
+                .boundsInRoot.center
         assertTrue("Pill should move rightward to the More tab, x $after -> $before", after.x > before.x)
     }
 
     @Test
     fun floatingContentReserve_shrinksWhenCompact() {
-        assertEquals(84.dp, floatingContentReserve(compact = false))   // 72 + 12
-        assertEquals(68.dp, floatingContentReserve(compact = true))    // 56 + 12
+        assertEquals(84.dp, floatingContentReserve(compact = false)) // 72 + 12
+        assertEquals(68.dp, floatingContentReserve(compact = true)) // 56 + 12
     }
 
     private fun selectNavBarStyle(style: NavBarStyle) {

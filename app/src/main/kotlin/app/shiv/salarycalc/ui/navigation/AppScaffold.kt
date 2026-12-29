@@ -79,9 +79,8 @@ private val MoreRouteSaver =
     )
 
 /** Visible content padding under the floating bar (bar height + bottom gutter). */
-internal fun floatingContentReserve(compact: Boolean): Dp =
-    (if (compact) 56.dp else 72.dp) + 12.dp
-    
+internal fun floatingContentReserve(compact: Boolean): Dp = (if (compact) 56.dp else 72.dp) + 12.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppScaffold(

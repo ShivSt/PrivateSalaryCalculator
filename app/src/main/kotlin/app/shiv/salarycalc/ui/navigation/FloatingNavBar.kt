@@ -4,9 +4,9 @@ package app.shiv.salarycalc.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,9 +25,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ripple
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -116,8 +116,7 @@ internal fun FloatingNavBar(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = ripple(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
                                         onClick = hapticSelect,
-                                    )
-                                    .semantics {
+                                    ).semantics {
                                         role = Role.Tab
                                         selected = isSelected
                                     },
