@@ -9,10 +9,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.feature.more.MoreRoute
+import app.shiv.salarycalc.ui.navigation.floatingContentReserve
 import app.shiv.salarycalc.ui.theme.NavBarStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Bottom navigation style preference, both variants and state retention (#265, #262). */
@@ -60,6 +63,24 @@ class NavigationBarStyleTest : ComposeUiTestBase() {
             openTab("Salary")
             assertEquals("6,00,000", displayedAmount(ctcLabel))
         }
+    }
+    
+    @Test
+    fun floatingNavPillGlideTargetsSelectedTab() {
+        // style defaults to FLOATING
+        val before = composeRule.onNodeWithTag("floating_nav_pill").fetchSemanticsNode().boundsInRoot.center
+
+        openTab("More")
+        composeRule.waitForIdle()
+
+        val after = composeRule.onNodeWithTag("floating_nav_pill").fetchSemanticsNode().boundsInRoot.center
+        assertTrue("Pill should move rightward to the More tab, x $after -> $before", after.x > before.x)
+    }
+
+    @Test
+    fun floatingContentReserve_shrinksWhenCompact() {
+        assertEquals(84.dp, floatingContentReserve(compact = false))   // 72 + 12
+        assertEquals(68.dp, floatingContentReserve(compact = true))    // 56 + 12
     }
 
     private fun selectNavBarStyle(style: NavBarStyle) {

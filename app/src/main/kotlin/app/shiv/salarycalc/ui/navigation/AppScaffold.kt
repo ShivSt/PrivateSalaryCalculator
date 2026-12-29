@@ -78,6 +78,10 @@ private val MoreRouteSaver =
         restore = { runCatching { MoreRoute.valueOf(it) }.getOrNull() ?: MoreRoute.ROOT },
     )
 
+/** Visible content padding under the floating bar (bar height + bottom gutter). */
+internal fun floatingContentReserve(compact: Boolean): Dp =
+    (if (compact) 56.dp else 72.dp) + 12.dp
+    
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppScaffold(
@@ -209,7 +213,7 @@ internal fun AppScaffold(
     val barSpace: Dp =
         when (navBarStyle) {
             NavBarStyle.CLASSIC -> if (classicHidden) 0.dp else 80.dp
-            NavBarStyle.FLOATING -> if (imeVisible) 0.dp else 92.dp
+            NavBarStyle.FLOATING -> if (imeVisible) 0.dp else floatingContentReserve(barScrollingAway)
         }
     val animatedBarSpace by animateDpAsState(
         targetValue = barSpace,

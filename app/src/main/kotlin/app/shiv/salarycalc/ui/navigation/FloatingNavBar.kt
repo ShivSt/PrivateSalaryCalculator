@@ -4,11 +4,13 @@ package app.shiv.salarycalc.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,10 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,15 +68,15 @@ internal fun FloatingNavBar(
         val itemWidth = maxWidth / tabs.size
         val pillOffset by animateDpAsState(
             targetValue = itemWidth * selectedIndex + 8.dp,
-            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
             label = "FloatingNavIndicator",
         )
         Surface(
             modifier = Modifier.testTag("floating_nav_bar"),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 3.dp,
-            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
+            tonalElevation = 0.dp,
+            shadowElevation = 4.dp,
         ) {
             Box(
                 modifier =
@@ -88,7 +92,8 @@ internal fun FloatingNavBar(
                             .width(itemWidth - 16.dp)
                             .height(48.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+                            .testTag("floating_nav_pill"),
                 )
                 Row(Modifier.fillMaxWidth()) {
                     tabs.forEachIndexed { index, tab ->
@@ -106,23 +111,29 @@ internal fun FloatingNavBar(
                                 Modifier
                                     .weight(1f)
                                     .fillMaxHeight()
+                                    .clip(CircleShape)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = ripple(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
+                                        onClick = hapticSelect,
+                                    )
                                     .semantics {
                                         role = Role.Tab
                                         selected = isSelected
-                                    }.clickable(onClick = hapticSelect),
+                                    },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
                             Icon(
                                 imageVector = tab.icon,
                                 contentDescription = title,
-                                tint = contentColor,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             AnimatedVisibility(visible = !compact) {
                                 Text(
                                     text = title,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = contentColor,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                 )
                             }
