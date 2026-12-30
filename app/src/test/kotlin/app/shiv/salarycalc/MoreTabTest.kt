@@ -47,7 +47,6 @@ class MoreTabTest : ComposeUiTestBase() {
             composeRule.onNodeWithTag("more_category_${category.name}").performScrollTo().assertIsDisplayed()
         }
         for (route in MoreTabCases.routes) {
-            System.out.println("TabTest fetching row_setting: " + "more_row_${route.name}")
             composeRule.onNodeWithTag("more_row_${route.name}").performScrollTo().assertIsDisplayed()
         }
     }
@@ -118,7 +117,7 @@ internal object MoreTabCases {
             MoreRoute.HRA_CALCULATOR to "label_rent_paid",
             MoreRoute.TRACKER_80C to "label_ppf_annual",
             MoreRoute.TAX_REFERENCE to "tax_ref_sub_income_slabs",
-            MoreRoute.GLOSSARY to "more_glossary_placeholder",
+            MoreRoute.GLOSSARY to "glossary_cat_income",
             MoreRoute.PRIVACY to "about_privacy_intro",
             MoreRoute.ABOUT to "about_features_title",
             MoreRoute.SETTINGS to "about_theme",

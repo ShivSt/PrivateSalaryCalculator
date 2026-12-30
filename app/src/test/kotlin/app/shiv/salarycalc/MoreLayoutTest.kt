@@ -4,14 +4,12 @@ package app.shiv.salarycalc
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.feature.more.MoreCategory
 import app.shiv.salarycalc.ui.feature.more.MoreLayout
@@ -60,19 +58,10 @@ class MoreLayoutTest : ComposeUiTestBase() {
         for (layout in MoreLayoutCases.layouts) {
             selectMoreLayout(layout)
             for (category in MoreCategory.entries) {
-                scrollToMoreCategory(category)
-                composeRule.onNodeWithTag("more_category_${category.name}").assertIsDisplayed()
+                scrollToMoreCategory(category).assertIsDisplayed()
             }
             for (route in MoreTabCases.routes) {
-                if (isCardsLayout()) {
-                    composeRule
-                        .onNodeWithTag("more_cards_grid")
-                        .performScrollToNode(hasTestTag("more_row_${route.name}"))
-                }
-                composeRule
-                    .onNodeWithTag("more_row_${route.name}")
-                    .performScrollTo()
-                    .assertIsDisplayed()
+                scrollToMoreRow(route).assertIsDisplayed()
             }
             scrollToMoreRow(MoreRoute.TAX_REFERENCE)
                 .performClick()

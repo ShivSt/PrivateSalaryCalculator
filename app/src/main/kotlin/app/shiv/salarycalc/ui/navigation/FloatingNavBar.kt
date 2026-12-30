@@ -5,7 +5,6 @@ package app.shiv.salarycalc.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -100,12 +99,6 @@ internal fun FloatingNavBar(
                         val title = stringResource(tab.titleRes)
                         val isSelected = selectedIndex == index
                         val hapticSelect = rememberHapticClick { onSelect(index) }
-                        val contentColor =
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
                         Column(
                             modifier =
                                 Modifier
