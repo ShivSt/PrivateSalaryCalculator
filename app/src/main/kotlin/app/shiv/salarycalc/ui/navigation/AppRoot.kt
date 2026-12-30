@@ -3,6 +3,7 @@
 package app.shiv.salarycalc.ui.navigation
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -17,7 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.settings.SettingsSnapshot
 import app.shiv.salarycalc.settings.SettingsStore
@@ -41,7 +43,7 @@ internal fun AppRoot(
     var navBarStyle by remember { mutableStateOf(store.navBarStyle) }
     var moreLayout by remember { mutableStateOf(store.moreLayout) }
 
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
     var undoSnapshot by remember { mutableStateOf<SettingsSnapshot?>(null) }
 
@@ -74,8 +76,8 @@ internal fun AppRoot(
         val snapshot = undoSnapshot ?: return@LaunchedEffect
         val result =
             snackbarHostState.showSnackbar(
-                message = context.getString(R.string.settings_reset_done),
-                actionLabel = context.getString(R.string.settings_reset_undo),
+                message = resources.getString(R.string.settings_reset_done),
+                actionLabel = resources.getString(R.string.settings_reset_undo),
                 duration = SnackbarDuration.Short,
             )
         if (result == SnackbarResult.ActionPerformed) {
@@ -92,8 +94,11 @@ internal fun AppRoot(
         }
     CompositionLocalProvider(LocalHapticsEnabled provides hapticsEnabled) {
         SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
-            Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { _ ->
-                Surface(color = MaterialTheme.colorScheme.background) {
+            Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+                Surface(
+                    modifier = Modifier.padding(innerPadding),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
                     AppScaffold(
                         requestedTab = requestedTab,
                         onRequestedTabHandled = onRequestedTabHandled,
