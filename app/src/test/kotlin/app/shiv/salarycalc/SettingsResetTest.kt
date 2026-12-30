@@ -66,9 +66,9 @@ class SettingsResetTest : ComposeUiTestBase() {
             composeRule.mainClock.advanceTimeBy(120)
             composeRule.mainClock.advanceTimeByFrame()
             assertEquals(SettingsSnapshot(), SettingsStore(composeRule.activity).snapshot())
-            composeRule.onNodeWithText("System").performScrollTo().assertIsSelected()
-            composeRule.onNodeWithText("Floating").performScrollTo().assertIsSelected()
-            composeRule.onNodeWithText("List").performScrollTo().assertIsSelected()
+            composeRule.onNodeWithText("System").assertIsSelected()
+            composeRule.onNodeWithText("Floating").assertIsSelected()
+            composeRule.onNodeWithText("List").assertIsSelected()
             composeRule
                 .onNodeWithText(composeRule.activity.getString(R.string.settings_reset_done))
                 .assertIsDisplayed()
@@ -79,8 +79,8 @@ class SettingsResetTest : ComposeUiTestBase() {
             composeRule.mainClock.advanceTimeBy(120)
             composeRule.mainClock.advanceTimeByFrame()
             assertEquals(before, SettingsStore(composeRule.activity).snapshot())
-            composeRule.onNodeWithText("Dark").performScrollTo().assertIsSelected()
-            composeRule.onNodeWithText("Classic").performScrollTo().assertIsSelected()
+            composeRule.onNodeWithText("Dark").assertIsSelected()
+            composeRule.onNodeWithText("Classic").assertIsSelected()
         } finally {
             composeRule.mainClock.autoAdvance = true
         }

@@ -18,8 +18,11 @@ class SettingsNavigationTest : ComposeUiTestBase() {
         openMoreTab()
         openMoreEntry(MoreRoute.SETTINGS)
 
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_appearance_title)).assertIsDisplayed()
-        composeRule.onNodeWithText(composeRule.activity.getString(R.string.about_theme)).assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_group_DISPLAY").performScrollTo().assertIsDisplayed()
+        composeRule
+            .onNodeWithText(composeRule.activity.getString(R.string.about_theme))
+            .performScrollTo()
+            .assertIsDisplayed()
         composeRule.onNodeWithTag("haptic_feedback_switch").performScrollTo().assertIsDisplayed()
         assertTrue(
             "Appearance must be expanded inline, not behind a sub-page",
