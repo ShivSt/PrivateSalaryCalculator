@@ -40,6 +40,7 @@ class GlossaryTest : ComposeUiTestBase() {
                 .assertIsDisplayed()
             composeRule
                 .onNodeWithText(composeRule.activity.getString(firstTerm.definitionRes))
+                .performScrollTo()
                 .assertIsDisplayed()
         }
         assertFlatBackToMoreHome()
