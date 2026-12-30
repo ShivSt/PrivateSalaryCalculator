@@ -8,12 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Tax reference now shows a generic "Changed from previous FY" diff of slabs, rebates, standard deduction, surcharge/cess and caps derived from `TaxData.configs`, plus a collapsed-by-default "Assumptions & limitations" card whose figures come from `TaxData` (#241, #215).
 - Grouped Lumen-style Settings cards (Display, Navigation, Interaction & privacy, Reset) with semantic headings, colored icon badges and dividers; the More tab's list view uses the same grouped card structure. "Reset all settings to default" restores all six preferences at once with a timed Undo snackbar (#269).
 
 ### Changed
 - Categorized Glossary on the More tab (Income & salary components, Regime & tax, Deductions & caps, Calculators & assumptions, Display & preferences) with short plain-language definitions and semantic category headings (#267).
 
-### Changed
 - Removed redundant inline supporting notes from the CTC/income fields and the stale HRA helper note, moving explanations into the opt-in Glossary; cap hints and accessibility content descriptions are unchanged (#267).
 - Review cleanups for #266/#274: removed a leftover debug log and redundant lazy-grid scrolling in More tests, and dead code in `FloatingNavBar`.
 

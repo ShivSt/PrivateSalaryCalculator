@@ -319,6 +319,16 @@
     <string name="tax_ref_rate">%1$d%%</string>
     <string name="tax_ref_surcharge_capped">%1$d%% (capped)</string>
     <string name="tax_ref_updated">Tax data updated: %1$s · %2$s</string>
+    <string name="tax_ref_new_surcharge_cap">Surcharge cap (New Regime)</string>
+    <string name="tax_ref_diff_title">Changed from previous FY</string>
+    <string name="tax_ref_diff_none">No changes to slabs, rebates or caps from the previous FY.</string>
+    <string name="tax_ref_diff_header">FY %1$s → FY %2$s</string>
+    <string name="assumptions_title">Assumptions &amp; limitations</string>
+    <string name="assumptions_gratuity">Gratuity: %1$s%% of annual basic, capped at one-sixth of one year\'s accrual (toggleable in Salary Assumptions).</string>
+    <string name="assumptions_pro_tax">Professional tax: flat annual amount (default %1$s, max %2$s); state-specific slabs aren\'t modelled.</string>
+    <string name="assumptions_pf">Employee PF: %1$s%% of basic up to a %2$s monthly wage ceiling (toggleable in Salary Assumptions).</string>
+    <string name="assumptions_da">For private-sector employees, basic is assumed to include DA for the employer NPS cap; Government employees enter DA separately on the Income Tax tab.</string>
+    <string name="assumptions_scope">This estimator covers salaried income under the selected regime only. Special-rate income, other deductions, TDS and filing utilities aren\'t modelled — see About → Disclaimer.</string>
     <string name="tax_ref_range_above">Above %1$s</string>
     <string name="tax_ref_range_upto">Up to %1$s</string>
     <string name="tax_ref_range_between">%1$s – %2$s</string>
