@@ -154,14 +154,26 @@ abstract class ComposeUiTestBase : ComposeRobolectricBase() {
             composeRule.mainClock.advanceTimeByFrame()
 
             // Target the incoming collapsing top-bar title, not the outgoing home row that
-            // still carries the same label during the transition.
-            val titleLeft =
+            // still carries the same label during the transition. Heavier sub-pages may need
+            // a couple of extra frames to compose their top bar while the clock is frozen.
+            var titleNodes =
                 composeRule
                     .onAllNodes(hasTestTag("collapsing_title") and hasText(title))
                     .fetchSemanticsNodes()
-                    .single()
-                    .boundsInRoot
-                    .left
+            repeat(3) {
+                if (titleNodes.isNotEmpty()) return@repeat
+                composeRule.mainClock.advanceTimeByFrame()
+                titleNodes =
+                    composeRule
+                        .onAllNodes(hasTestTag("collapsing_title") and hasText(title))
+                        .fetchSemanticsNodes()
+            }
+            assertEquals(
+                "$title: expected one incoming collapsing title mid-slide, found ${titleNodes.size}",
+                1,
+                titleNodes.size,
+            )
+            val titleLeft = titleNodes.single().boundsInRoot.left
             val bodyLeft =
                 composeRule
                     .onNodeWithText(bodyMarker)

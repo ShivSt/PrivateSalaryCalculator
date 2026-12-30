@@ -98,6 +98,7 @@ internal fun AppScaffold(
     onNavBarStyleChange: (NavBarStyle) -> Unit,
     moreLayout: MoreLayout,
     onMoreLayoutChange: (MoreLayout) -> Unit,
+    onResetSettings: () -> Unit,
 ) {
     val tabs =
         remember {
@@ -162,6 +163,7 @@ internal fun AppScaffold(
             onNavBarStyleChange = onNavBarStyleChange,
             moreLayout = moreLayout,
             onMoreLayoutChange = onMoreLayoutChange,
+            onResetSettings = onResetSettings,
         )
     }
 
@@ -179,13 +181,13 @@ internal fun AppScaffold(
                     source: NestedScrollSource,
                 ): Offset {
                     if (source == NestedScrollSource.UserInput && available.y != 0f) {
-                        scrollAccumulator.value += available.y
-                        if (scrollAccumulator.value < -24f) {
+                        scrollAccumulator.floatValue += available.y
+                        if (scrollAccumulator.floatValue < -24f) {
                             barScrollingAway = true
-                            scrollAccumulator.value = 0f
-                        } else if (scrollAccumulator.value > 24f) {
+                            scrollAccumulator.floatValue = 0f
+                        } else if (scrollAccumulator.floatValue > 24f) {
                             barScrollingAway = false
-                            scrollAccumulator.value = 0f
+                            scrollAccumulator.floatValue = 0f
                         }
                     }
                     return Offset.Zero
@@ -197,14 +199,14 @@ internal fun AppScaffold(
                     } else if (available.y > 0f) {
                         barScrollingAway = false
                     }
-                    scrollAccumulator.value = 0f
+                    scrollAccumulator.floatValue = 0f
                     return Velocity.Zero
                 }
             }
         }
     LaunchedEffect(selected) {
         barScrollingAway = false
-        scrollAccumulator.value = 0f
+        scrollAccumulator.floatValue = 0f
     }
 
     val imeVisible = WindowInsets.isImeVisible
@@ -425,6 +427,7 @@ internal fun AppScaffold(
                                 onNavBarStyleChange = onNavBarStyleChange,
                                 moreLayout = moreLayout,
                                 onMoreLayoutChange = onMoreLayoutChange,
+                                onResetSettings = onResetSettings,
                             )
                         }
                     }

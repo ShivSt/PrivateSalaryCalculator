@@ -23,7 +23,7 @@ Everything lives under `app/src/main/kotlin/app/shiv/salarycalc/`:
 | `ui/components/` | Reusable widgets: cards and layout (`Common.kt`), width breakpoints (`Layout.kt`), choosers, tooltips, haptics, summary actions and `fields/` (shared field groups such as the deductions card). |
 | `ui/` | Formatting (`Format.kt`), Indian digit grouping (`IndianAmountVisualTransformation.kt`), localized labels and the copy/share summaries (`Summary.kt`). |
 | `ui/theme/` | Material 3 theme, colors, typography and `ThemeMode`. |
-| `settings/` | `SettingsStore` - a `SharedPreferences` file for six non-sensitive preferences: theme, dynamic color, haptics, screenshot blocking, bottom navigation bar style and More layout. |
+| `settings/` | `SettingsStore` + `SettingsSnapshot` - a `SharedPreferences` file for six non-sensitive preferences: theme, dynamic color, haptics, screenshot blocking, bottom navigation bar style and More layout, with one-step reset and timed Undo (#269). |
 
 Tests live in `app/src/test/kotlin/` (JVM; Compose UI tests run on Robolectric, no
 emulator) and in `scripts/` (Python: release/versioning and repository conventions).

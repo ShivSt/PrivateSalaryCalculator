@@ -37,7 +37,8 @@ class ConventionsUiTest : ComposeUiTestBase() {
 
         openMoreEntry(MoreRoute.SETTINGS)
         composeRule
-            .onNodeWithText(composeRule.activity.getString(R.string.about_appearance_title))
+            .onNodeWithTag("settings_group_DISPLAY")
+            .performScrollTo()
             .assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
         assertFlatBackToMoreHome()

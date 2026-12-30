@@ -73,6 +73,20 @@ class UiTestContractGuardTest {
     }
 
     @Test
+    fun settingsGroupCasesCoverEveryProductionGroup() {
+        val groups =
+            Regex("""tag = "([A-Z_]+)"""")
+                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/settings/AppearanceSettingsScreen.kt").readText())
+                .map { it.groupValues[1] }
+                .toSet()
+        assertEquals(
+            "SettingsResetTest must register every SettingsGroup",
+            groups,
+            SettingsGroupCases.tags.toSet(),
+        )
+    }
+
+    @Test
     fun glossaryCategoriesCoverEveryProductionCategory() {
         val categories =
             Regex("""^\s*([A-Z_]+)\(R\.string\.glossary_cat_""", RegexOption.MULTILINE)
