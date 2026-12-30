@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
 plugins {
     // AGP 9 compiles Kotlin itself (built-in Kotlin) — no kotlin-android plugin.
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jlleitschuh.gradle.ktlint")
+    id("jacoco")
 }
 
 // Release signing is optional locally. When any RELEASE_* input is present, require all
@@ -73,6 +77,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // JVM coverage data for unit/Compose tests (#237); no effect on release APKs.
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -147,6 +155,46 @@ androidComponents {
         variant.outputs.forEach { output ->
             output.outputFileName.set(apkName)
         }
+    }
+}
+
+// Robolectric loads JDK internals; JaCoCo must not instrument them (#237).
+tasks.withType<Test>().configureEach {
+    extensions.configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
+}
+
+// Report-only coverage for the JVM unit/Compose suite; AGP 9 built-in Kotlin emits
+// class files under intermediates/built_in_kotlinc, Java/BuildConfig under javac (#237).
+tasks.register<JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+    val exclusions =
+        listOf(
+            "**/R.class",
+            "**/R$*.class",
+            "**/BuildConfig.*",
+            "**/Manifest*.*",
+            "**/*Test*.*",
+            "android/**/*.*",
+        )
+    sourceDirectories.setFrom(files("src/main/kotlin"))
+    classDirectories.setFrom(
+        files(
+            fileTree("build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes") { exclude(exclusions) },
+            fileTree("build/intermediates/javac/debug/compileDebugJavaWithJavac/classes") { exclude(exclusions) },
+        ),
+    )
+    executionData.setFrom(
+        files(
+            fileTree("build/outputs/unit_test_code_coverage") { include("**/*.exec") },
+            fileTree("build/jacoco") { include("**/*.exec") },
+        ),
+    )
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
     }
 }
 
