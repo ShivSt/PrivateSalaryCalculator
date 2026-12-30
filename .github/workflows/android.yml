@@ -103,6 +103,14 @@ jobs:
             fi
           done
 
+      # Audit the merged manifests inside the built APKs, not only the source XML (#234).
+      # Uses the pinned build-tools;36.0.0 aapt2 + Python stdlib (no new dependencies).
+      - name: Audit built APK permissions and dependency metadata
+        run: |
+          python3 scripts/audit_apk.py \
+            app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk \
+            app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk
+
       # Dependabot alerts also cover build tooling on the Gradle plugin classpath.
       # This report shows what actually ships, so alerts can be triaged as runtime
       # vs build-only without guessing.

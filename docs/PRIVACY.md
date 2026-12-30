@@ -3,8 +3,11 @@
 Privacy here isn't a promise — it's enforced by the build. This page collects the
 evidence; the [README](../README.md) has a short summary.
 
-- **No `INTERNET` permission** in the manifest. The app is *physically incapable* of
-  sending data off the device.
+- **No `INTERNET` permission** in the merged APK manifest. CI audits both the debug and
+  release APKs with `aapt2` (`scripts/audit_apk.py`) to assert that only AndroidX core's
+  signature-level `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` is present, that backups stay
+  disabled, that data-extraction rules are present, and that no dependency graph is embedded.
+  The app is *physically incapable* of sending data off the device.
 - **No ad SDKs** (no AdMob, no Facebook Audience Network, etc.).
 - **No analytics / crash / telemetry** libraries.
 - **No accounts, no sign-in.** Your salary/income figures, HRA/80C helper entries and
@@ -20,9 +23,9 @@ evidence; the [README](../README.md) has a short summary.
 ## What is stored on the device
 
 [`SettingsStore`](../app/src/main/kotlin/app/shiv/salarycalc/settings/SettingsStore.kt)
-uses a private `SharedPreferences` file (`app_settings`) for exactly four keys:
-`theme_mode`, `dynamic_color`, `haptic_feedback` and `block_screenshots`. Nothing else
-is written to app storage. Everything you type into a calculator stays in memory and,
+uses a private `SharedPreferences` file (`app_settings`) for exactly six non-sensitive
+keys: `theme_mode`, `dynamic_color`, `haptic_feedback`, `block_screenshots`,
+`nav_bar_style` and `more_layout`. Nothing else is written to app storage. Everything you type into a calculator stays in memory and,
 at most, in the system's saved-instance-state bundle — clearing the app from Recents or
 a cold start resets it.
 
