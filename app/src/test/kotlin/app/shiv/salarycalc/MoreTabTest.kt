@@ -83,6 +83,8 @@ class MoreTabTest : ComposeUiTestBase() {
     fun titleAndContentSlideTogetherAsOneUnit_forEveryMoreEntry() {
         openMoreTab()
         for (case in MoreTabCases.cases(composeRule.activity)) {
+            // Scroll with autoAdvance on before freezing the clock for the mid-slide check.
+            scrollToMoreRow(case.route)
             assertCohesiveSlide(case.title, case.bodyMarker) {
                 composeRule.onNodeWithTag("more_row_${case.route.name}").performClick()
             }
