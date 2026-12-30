@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- CI now audits the merged manifests of both built APKs with `aapt2` (plus a stdlib ZIP check) for unexpected permissions, backup/data-extraction settings and embedded dependency metadata, in addition to the source-manifest guardrails (#234).
+
 ### Added
 - Tax reference now shows a generic "Changed from previous FY" diff of slabs, rebates, standard deduction, surcharge/cess and caps derived from `TaxData.configs`, plus a collapsed-by-default "Assumptions & limitations" card whose figures come from `TaxData` (#241, #215).
 - Grouped Lumen-style Settings cards (Display, Navigation, Interaction & privacy, Reset) with semantic headings, colored icon badges and dividers; the More tab's list view uses the same grouped card structure. "Reset all settings to default" restores all six preferences at once with a timed Undo snackbar (#269).
