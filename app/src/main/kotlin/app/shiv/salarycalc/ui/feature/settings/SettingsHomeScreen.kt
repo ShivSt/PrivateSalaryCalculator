@@ -27,6 +27,7 @@ internal fun SettingsHomeScreen(
     onNavBarStyleChange: (NavBarStyle) -> Unit,
     moreLayout: MoreLayout,
     onMoreLayoutChange: (MoreLayout) -> Unit,
+    onResetSettings: () -> Unit,
 ) {
     AppearanceSettingsScreen(
         modifier = modifier,
@@ -42,5 +43,6 @@ internal fun SettingsHomeScreen(
         onNavBarStyleChange = onNavBarStyleChange,
         moreLayout = moreLayout,
         onMoreLayoutChange = onMoreLayoutChange,
+        onResetSettings = onResetSettings,
     )
 }

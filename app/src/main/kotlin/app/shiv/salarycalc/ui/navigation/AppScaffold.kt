@@ -98,6 +98,7 @@ internal fun AppScaffold(
     onNavBarStyleChange: (NavBarStyle) -> Unit,
     moreLayout: MoreLayout,
     onMoreLayoutChange: (MoreLayout) -> Unit,
+    onResetSettings: () -> Unit,
 ) {
     val tabs =
         remember {
@@ -162,6 +163,7 @@ internal fun AppScaffold(
             onNavBarStyleChange = onNavBarStyleChange,
             moreLayout = moreLayout,
             onMoreLayoutChange = onMoreLayoutChange,
+            onResetSettings = onResetSettings,
         )
     }
 
@@ -425,6 +427,7 @@ internal fun AppScaffold(
                                 onNavBarStyleChange = onNavBarStyleChange,
                                 moreLayout = moreLayout,
                                 onMoreLayoutChange = onMoreLayoutChange,
+                                onResetSettings = onResetSettings,
                             )
                         }
                     }

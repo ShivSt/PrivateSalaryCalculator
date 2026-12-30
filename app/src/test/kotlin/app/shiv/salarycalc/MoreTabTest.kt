@@ -2,6 +2,7 @@
 
 package app.shiv.salarycalc
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -14,6 +15,7 @@ import app.shiv.salarycalc.ui.feature.more.MoreCategory
 import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.feature.more.moreEntries
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** More tab: categories, entries, cohesive slide and flat Back (#264, #262). */
@@ -44,7 +46,12 @@ class MoreTabTest : ComposeUiTestBase() {
     fun moreHome_showsEveryCategoryAndEntry() {
         openMoreTab()
         for (category in MoreCategory.entries) {
-            composeRule.onNodeWithTag("more_category_${category.name}").performScrollTo().assertIsDisplayed()
+            val heading = composeRule.onNodeWithTag("more_category_${category.name}").performScrollTo()
+            heading.assertIsDisplayed()
+            assertTrue(
+                "More category ${category.name} should expose heading semantics",
+                heading.fetchSemanticsNode().config.contains(SemanticsProperties.Heading),
+            )
         }
         for (route in MoreTabCases.routes) {
             composeRule.onNodeWithTag("more_row_${route.name}").performScrollTo().assertIsDisplayed()
@@ -120,7 +127,7 @@ internal object MoreTabCases {
             MoreRoute.GLOSSARY to "glossary_cat_income",
             MoreRoute.PRIVACY to "about_privacy_intro",
             MoreRoute.ABOUT to "about_features_title",
-            MoreRoute.SETTINGS to "about_theme",
+            MoreRoute.SETTINGS to "settings_group_display",
         )
 
     fun cases(activity: MainActivity): List<MoreSubPageCase> =
