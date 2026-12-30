@@ -85,7 +85,6 @@
     <!-- Salary tab -->
     <string name="your_ctc_title">Your CTC</string>
     <string name="salary_ctc_label">Annual CTC (Cost to Company)</string>
-    <string name="salary_ctc_supporting">Enter your total annual package</string>
     <string name="salary_quick_presets">Quick CTC presets</string>
     <string name="salary_preset_12l">₹12L</string>
     <string name="salary_preset_20l">₹20L</string>
@@ -156,7 +155,6 @@
     <string name="tax_fy_regime_title">Tax regime</string>
     <string name="tax_income_details_title">Income details</string>
     <string name="tax_income_label">Annual income (gross salary)</string>
-    <string name="tax_income_supporting">Total salary income before deductions</string>
     <string name="tax_salaried_label">Salaried (standard deduction applies)</string>
     <string name="tax_employer_type_label">Employer type (for 80CCD(2) cap)</string>
     <string name="employer_type_private">Private</string>
@@ -211,7 +209,6 @@
     <string name="hra_result_rent_minus_10">Rent paid - %1$d%% of basic</string>
     <string name="hra_result_exempt_lowest">Exempt HRA (lowest of the three)</string>
     <string name="button_use_hra_as_exemption">Use %1$s as HRA exemption</string>
-    <string name="hra_update_note">This updates the HRA exemption field under Deductions above.</string>
 
     <!-- 80C tracker -->
     <string name="tracker_title">80C tracker</string>
@@ -244,7 +241,6 @@
     <string name="compare_reset_button">Reset both offers</string>
     <string name="tooltip_reset_offers">Clear both offers and restore defaults</string>
     <string name="compare_memory_note">Both offers stay in memory only — nothing is saved to disk or backups.</string>
-    <string name="compare_ctc_supporting">Total annual package for this offer</string>
     <string name="compare_deductions_subtitle_old">Old-regime deductions · tap to open</string>
     <string name="compare_deductions_subtitle_new">New Regime · employer NPS applies; other deductions hidden</string>
     <string name="compare_80c_supporting">PPF, ELSS, life insurance… Employee PF %1$s is added automatically; 80C total is capped at %3$s (max entry %2$s)</string>
@@ -278,7 +274,6 @@
     <string name="more_category_preferences">Preferences</string>
     <string name="more_glossary_title">Glossary</string>
     <string name="more_glossary_subtitle">Sections and terms explained</string>
-    <string name="more_glossary_placeholder">Definitions will appear here.</string>
     <string name="more_layout_label">More layout</string>
     <string name="more_layout_list">List</string>
     <string name="more_layout_cards">Cards</string>
@@ -355,6 +350,74 @@
     <string name="about_tax_data" tools:ignore="TypographyDashes">Tax data: FY 2025-26 and FY 2026-27</string>
     <string name="about_license">License: GPL-3.0-or-later</string>
     <string name="about_github_repo">View source on GitHub</string>
+
+    <!-- Glossary (More tab, #267) -->
+    <string name="glossary_cat_income">Income &amp; salary components</string>
+    <string name="glossary_cat_regime">Regime &amp; tax</string>
+    <string name="glossary_cat_deductions">Deductions &amp; caps</string>
+    <string name="glossary_cat_calculators">Calculators &amp; assumptions</string>
+    <string name="glossary_cat_display">Display &amp; preferences</string>
+
+    <string name="glossary_ctc">CTC</string>
+    <string name="glossary_ctc_def">Total annual package from your employer, including salary, bonuses and employer contributions.</string>
+    <string name="glossary_basic">Basic salary</string>
+    <string name="glossary_basic_def">The fixed core of your salary, usually a percentage of CTC, used to compute PF, HRA and NPS caps.</string>
+    <string name="glossary_hra">HRA</string>
+    <string name="glossary_hra_def">House Rent Allowance, a salary component paid to cover rented accommodation.</string>
+    <string name="glossary_da">DA</string>
+    <string name="glossary_da_def">Dearness Allowance, a component of government pay counted with basic for the employer NPS cap.</string>
+    <string name="glossary_employee_pf">Employee PF</string>
+    <string name="glossary_employee_pf_def">Your contribution to the Employees Provident Fund, deducted from salary and eligible under Section 80C.</string>
+    <string name="glossary_employer_nps">Employer NPS 80CCD(2)</string>
+    <string name="glossary_employer_nps_def">Your employer\'s contribution to the National Pension System, deductible within a percentage of your salary base.</string>
+    <string name="glossary_pro_tax">Professional tax</string>
+    <string name="glossary_pro_tax_def">A state-level tax on salaried income, deducted before computing taxable salary.</string>
+
+    <string name="glossary_new_regime">New Regime (s.115BAC)</string>
+    <string name="glossary_new_regime_def">The default tax regime with lower slab rates and a higher standard deduction, but most deductions are not available.</string>
+    <string name="glossary_old_regime">Old Regime</string>
+    <string name="glossary_old_regime_def">The earlier slab structure with lower basic exemption and wider deduction eligibility.</string>
+    <string name="glossary_slabs">Tax slabs</string>
+    <string name="glossary_slabs_def">Income ranges, each taxed at its own rate; only the portion inside a slab is taxed at that rate.</string>
+    <string name="glossary_surcharge_cess">Surcharge &amp; cess</string>
+    <string name="glossary_surcharge_cess_def">An extra levy on high taxable income (surcharge) plus a health and education cess on the tax payable.</string>
+    <string name="glossary_fy_ay">FY vs AY</string>
+    <string name="glossary_fy_ay_def">Financial year is when income is earned; assessment year is the following year in which it is assessed and taxed.</string>
+
+    <string name="glossary_80c">Section 80C</string>
+    <string name="glossary_80c_def">Deduction for eligible investments such as EPF, PPF, ELSS, life insurance, tuition and home-loan principal, up to the yearly cap.</string>
+    <string name="glossary_80d">Section 80D</string>
+    <string name="glossary_80d_def">Deduction for health insurance premiums for yourself, family and parents, subject to separate age-based caps.</string>
+    <string name="glossary_nps_1b">NPS 80CCD(1B)</string>
+    <string name="glossary_nps_1b_def">Additional deduction for your own contribution to the National Pension System, within its own annual cap.</string>
+    <string name="glossary_home_loan">Home loan interest</string>
+    <string name="glossary_home_loan_def">Interest paid on a home loan for a self-occupied house, deductible under Section 24 within the annual limit.</string>
+    <string name="glossary_hra_exemption">HRA exemption</string>
+    <string name="glossary_hra_exemption_def">The tax-exempt part of HRA, set by the lowest of three statutory limits and capped at the HRA you actually receive.</string>
+    <string name="glossary_other_deductions">Other deductions</string>
+    <string name="glossary_other_deductions_def">Remaining Old Regime deductions such as interest on education loans (80E), donations (80G) and savings interest (80TTA).</string>
+
+    <string name="glossary_hra_calculator">HRA calculator</string>
+    <string name="glossary_hra_calculator_def">Works out your exempt HRA from rent paid, basic salary and HRA received; applies the result with one tap.</string>
+    <string name="glossary_80c_tracker">80C tracker</string>
+    <string name="glossary_80c_tracker_def">Adds up your 80C investments, compares them with the cap and can apply the eligible total to the 80C field.</string>
+    <string name="glossary_pf_ceiling">PF wage ceiling</string>
+    <string name="glossary_pf_ceiling_def">The salary cap up to which statutory PF contributions are calculated; you can enable the monthly cap in Assumptions.</string>
+    <string name="glossary_metro">Metro / non-metro</string>
+    <string name="glossary_metro_def">City classification that sets the percentage of basic used for the HRA exemption calculation.</string>
+    <string name="glossary_age_band">Age band</string>
+    <string name="glossary_age_band_def">Your age group, which decides basic exemption and deduction limits under the Old Regime.</string>
+
+    <string name="glossary_theme">Theme</string>
+    <string name="glossary_theme_def">Choose system, light or dark appearance for the app.</string>
+    <string name="glossary_dynamic_color">Dynamic color</string>
+    <string name="glossary_dynamic_color_def">On Android 12+, adapts the app palette to your wallpaper.</string>
+    <string name="glossary_haptics">Haptics</string>
+    <string name="glossary_haptics_def">Small vibration feedback when you tap buttons and options.</string>
+    <string name="glossary_more_layout">More layout</string>
+    <string name="glossary_more_layout_def">Switch the More tab between a detailed list and larger square cards.</string>
+    <string name="glossary_nav_bar">Navigation bar</string>
+    <string name="glossary_nav_bar_def">Choose the floating rounded bar or the classic full-width tab bar.</string>
 
     <!-- Plain-text summary used by Copy / Share -->
     <string name="summary_salary_title">Salary estimate — FY %1$s (%2$s)</string>

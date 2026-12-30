@@ -69,7 +69,6 @@ fun TaxInputsSection(state: CalculatorState) {
             label = stringResource(R.string.tax_income_label),
             value = state.income,
             onValueChange = { state.income = it },
-            supporting = stringResource(R.string.tax_income_supporting),
             maxValue = maxAmount,
         )
         Spacer(Modifier.height(8.dp))
