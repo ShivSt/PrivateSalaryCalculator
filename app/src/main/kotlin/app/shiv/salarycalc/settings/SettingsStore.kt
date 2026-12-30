@@ -82,6 +82,29 @@ class SettingsStore(
             prefs.edit { putString(KEY_MORE_LAYOUT, value.name) }
         }
 
+    fun snapshot(): SettingsSnapshot =
+        SettingsSnapshot(
+            themeMode = themeMode,
+            dynamicColor = dynamicColor,
+            hapticFeedback = hapticFeedback,
+            blockScreenshots = blockScreenshots,
+            navBarStyle = navBarStyle,
+            moreLayout = moreLayout,
+        )
+
+    /** Applies a full preference snapshot synchronously (used by reset and its Undo, #269). */
+    @SuppressLint("ApplySharedPref")
+    fun apply(snapshot: SettingsSnapshot) {
+        prefs.edit(commit = true) {
+            putString(KEY_THEME, snapshot.themeMode.name)
+            putBoolean(KEY_DYNAMIC_COLOR, snapshot.dynamicColor)
+            putBoolean(KEY_HAPTIC_FEEDBACK, snapshot.hapticFeedback)
+            putBoolean(KEY_BLOCK_SCREENSHOTS, snapshot.blockScreenshots)
+            putString(KEY_NAV_BAR_STYLE, snapshot.navBarStyle.name)
+            putString(KEY_MORE_LAYOUT, snapshot.moreLayout.name)
+        }
+    }
+
     private companion object {
         const val KEY_THEME = "theme_mode"
         const val KEY_DYNAMIC_COLOR = "dynamic_color"

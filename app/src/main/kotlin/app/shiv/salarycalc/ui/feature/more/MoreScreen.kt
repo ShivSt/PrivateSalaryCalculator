@@ -33,6 +33,7 @@ internal fun MoreScreen(
     onNavBarStyleChange: (NavBarStyle) -> Unit,
     moreLayout: MoreLayout,
     onMoreLayoutChange: (MoreLayout) -> Unit,
+    onResetSettings: () -> Unit,
 ) {
     when (route) {
         MoreRoute.ROOT -> {
@@ -78,6 +79,7 @@ internal fun MoreScreen(
                 onNavBarStyleChange = onNavBarStyleChange,
                 moreLayout = moreLayout,
                 onMoreLayoutChange = onMoreLayoutChange,
+                onResetSettings = onResetSettings,
             )
         }
     }

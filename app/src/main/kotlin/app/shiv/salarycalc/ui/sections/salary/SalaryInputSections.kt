@@ -70,7 +70,6 @@ fun SalaryInputSections(state: CalculatorState) {
             label = stringResource(R.string.salary_ctc_label),
             value = state.ctc,
             onValueChange = { state.ctc = it },
-            supporting = stringResource(R.string.salary_ctc_supporting),
             maxValue = maxAmount,
         )
         Spacer(Modifier.height(8.dp))

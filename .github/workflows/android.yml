@@ -47,8 +47,8 @@ jobs:
       - name: Check Kotlin formatting and android Lint
         run: ./gradlew ktlintCheck lintDebug
 
-      - name: Run JVM unit tests (including Compose smoke tests)
-        run: ./gradlew testDebugUnitTest
+      - name: Run JVM unit tests (including Compose smoke tests) and coverage report
+        run: ./gradlew testDebugUnitTest jacocoTestReport
 
       - name: Upload unit test and lint reports
         if: always()
@@ -102,6 +102,14 @@ jobs:
               exit 1
             fi
           done
+
+      # Audit the merged manifests inside the built APKs, not only the source XML (#234).
+      # Uses the pinned build-tools;36.0.0 aapt2 + Python stdlib (no new dependencies).
+      - name: Audit built APK permissions and dependency metadata
+        run: |
+          python3 scripts/audit_apk.py \
+            app/build/outputs/apk/debug/PrivateSalaryCalc-debug.apk \
+            app/build/outputs/apk/release/PrivateSalaryCalc-unsigned.apk
 
       # Dependabot alerts also cover build tooling on the Gradle plugin classpath.
       # This report shows what actually ships, so alerts can be triaged as runtime

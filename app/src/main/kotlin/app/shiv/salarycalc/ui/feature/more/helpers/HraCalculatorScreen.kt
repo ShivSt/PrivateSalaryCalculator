@@ -178,12 +178,6 @@ fun HraCalculatorScreen(
                         ),
                     )
                 }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    stringResource(R.string.hra_update_note),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }

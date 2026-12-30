@@ -68,7 +68,6 @@ fun OfferEditorSection(
             label = stringResource(R.string.salary_ctc_label),
             value = state.ctc,
             onValueChange = { state.ctc = it },
-            supporting = stringResource(R.string.compare_ctc_supporting),
             maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
         )
         Spacer(Modifier.height(10.dp))

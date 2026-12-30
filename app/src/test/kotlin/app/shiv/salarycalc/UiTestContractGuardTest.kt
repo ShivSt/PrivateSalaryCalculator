@@ -2,6 +2,7 @@
 
 package app.shiv.salarycalc
 
+import app.shiv.salarycalc.ui.feature.more.GlossaryCategory
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -68,6 +69,34 @@ class UiTestContractGuardTest {
             "MoreLayoutTest must register every MoreLayout",
             layouts,
             MoreLayoutCases.layouts.map { it.name }.toSet(),
+        )
+    }
+
+    @Test
+    fun settingsGroupCasesCoverEveryProductionGroup() {
+        val groups =
+            Regex("""tag = "([A-Z_]+)"""")
+                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/settings/AppearanceSettingsScreen.kt").readText())
+                .map { it.groupValues[1] }
+                .toSet()
+        assertEquals(
+            "SettingsResetTest must register every SettingsGroup",
+            groups,
+            SettingsGroupCases.tags.toSet(),
+        )
+    }
+
+    @Test
+    fun glossaryCategoriesCoverEveryProductionCategory() {
+        val categories =
+            Regex("""^\s*([A-Z_]+)\(R\.string\.glossary_cat_""", RegexOption.MULTILINE)
+                .findAll(appFile("src/main/kotlin/app/shiv/salarycalc/ui/feature/more/GlossaryData.kt").readText())
+                .map { it.groupValues[1] }
+                .toSet()
+        assertEquals(
+            "GlossaryData.kt must define every GlossaryCategory",
+            categories,
+            GlossaryCategory.entries.map { it.name }.toSet(),
         )
     }
 

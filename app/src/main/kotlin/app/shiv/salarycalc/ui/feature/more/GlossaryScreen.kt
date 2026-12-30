@@ -2,25 +2,61 @@
 
 package app.shiv.salarycalc.ui.feature.more
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.ui.components.AdaptiveScreen
 import app.shiv.salarycalc.ui.components.SectionCard
 
-/** Glossary shell on the More tab (#264); categorized definitions are added in #267. */
+/** Categorized, opt-in Glossary on the More tab (#267). */
 @Composable
 internal fun GlossaryScreen(modifier: Modifier = Modifier) {
     AdaptiveScreen(modifier = modifier) {
-        SectionCard(title = stringResource(R.string.more_glossary_title)) {
-            Text(
-                stringResource(R.string.more_glossary_placeholder),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        for (section in glossarySections) {
+            SectionCard {
+                Text(
+                    text = stringResource(section.category.titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier =
+                        Modifier
+                            .semantics { heading() }
+                            .testTag("glossary_category_${section.category.name}"),
+                )
+                Spacer(Modifier.height(10.dp))
+                section.terms.forEachIndexed { index, term ->
+                    if (index > 0) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                    }
+                    Text(
+                        text = stringResource(term.termRes),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.testTag("glossary_term_${term.termRes}"),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(term.definitionRes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
+        Spacer(Modifier.height(10.dp))
     }
 }
