@@ -75,7 +75,7 @@ internal fun MoreHomeScreen(
                             }
                         }
                     }
-                    //Reduce extra spacing between lists
+                    // Reduce extra spacing between lists
                     // Spacer(Modifier.height(14.dp))
                 }
             }
