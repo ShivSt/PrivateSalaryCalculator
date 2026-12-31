@@ -26,16 +26,19 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipeUp
 import app.shiv.salarycalc.ui.feature.more.MoreCategory
 import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import app.shiv.salarycalc.ui.formatAmountInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import java.io.File
 import kotlin.math.abs
 
-private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+internal fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
 
 /**
  * Shared Android Compose fixture and page-agnostic UI behavior assertions (#261, #262).
@@ -46,6 +49,14 @@ private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue
 abstract class ComposeUiTestBase : ComposeRobolectricBase() {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    /** Capture the whole screen or a tagged component to `app/build/captures/<name>.png`. */
+    fun captureScreen(name: String): File = composeRule.onRoot().capturePng(name)
+
+    fun captureTag(
+        tag: String,
+        name: String,
+    ): File = composeRule.onNodeWithTag(tag).capturePng(name)
 
     fun openTab(tab: String) {
         composeRule.onNode(hasRole(Role.Tab) and hasText(tab)).performClick()
@@ -70,13 +81,26 @@ abstract class ComposeUiTestBase : ComposeRobolectricBase() {
 
     fun isCardsLayout(): Boolean = composeRule.onAllNodesWithTag("more_cards_grid").fetchSemanticsNodes().isNotEmpty()
 
-    /** Scrolls the row into view where needed and returns its interaction. */
+    /** Scrolls the row into view, clear of the floating capsule where needed. */
     fun scrollToMoreRow(route: MoreRoute): SemanticsNodeInteraction {
         val row = composeRule.onNodeWithTag("more_row_${route.name}")
         if (isCardsLayout()) {
-            composeRule
-                .onNodeWithTag("more_cards_grid")
-                .performScrollToNode(hasTestTag("more_row_${route.name}"))
+            val grid = composeRule.onNodeWithTag("more_cards_grid")
+            grid.performScrollToNode(hasTestTag("more_row_${route.name}"))
+            repeat(3) {
+                val capsuleTop =
+                    composeRule
+                        .onAllNodesWithTag("floating_nav_bar")
+                        .fetchSemanticsNodes()
+                        .firstOrNull()
+                        ?.boundsInRoot
+                        ?.top ?: return@repeat
+                if (row.fetchSemanticsNode().boundsInRoot.bottom <= capsuleTop) return@repeat
+                grid.performTouchInput {
+                    swipeUp(startY = height * 0.8f, endY = height * 0.35f)
+                }
+                composeRule.waitForIdle()
+            }
         } else {
             row.performScrollTo()
         }
