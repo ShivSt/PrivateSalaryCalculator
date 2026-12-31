@@ -214,13 +214,13 @@ internal fun AppScaffold(
                 if (classicHidden) 0.dp else 80.dp
             }
 
-            // Scroll clearance matches the transparent bar height so the last row can be
-            // scrolled above it, while content still flows behind it mid-scroll (#274).
+            // Reserve the full floating capsule footprint + clear gap so no content is
+            // ever drawn behind or clipped by the capsule on any side (#274).
             NavBarStyle.FLOATING -> {
                 if (imeVisible) {
                     0.dp
                 } else {
-                    (if (barScrollingAway) 56.dp else 72.dp) + 12.dp
+                    (if (barScrollingAway) 56.dp else 72.dp) + 12.dp + 16.dp
                 }
             }
         }
