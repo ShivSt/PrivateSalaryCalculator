@@ -20,10 +20,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.settings.SettingsSnapshot
 import app.shiv.salarycalc.settings.SettingsStore
+import app.shiv.salarycalc.ui.components.LocalBottomContentSpacer
 import app.shiv.salarycalc.ui.components.LocalHapticsEnabled
+import app.shiv.salarycalc.ui.theme.NavBarStyle
 import app.shiv.salarycalc.ui.theme.SalaryCalcTheme
 import app.shiv.salarycalc.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
@@ -92,7 +95,10 @@ internal fun AppRoot(
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
         }
-    CompositionLocalProvider(LocalHapticsEnabled provides hapticsEnabled) {
+    CompositionLocalProvider(
+        LocalHapticsEnabled provides hapticsEnabled,
+        LocalBottomContentSpacer provides if (navBarStyle == NavBarStyle.FLOATING) 88.dp else 0.dp,
+    ) {
         SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
                 Surface(

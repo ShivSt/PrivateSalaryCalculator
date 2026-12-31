@@ -2,6 +2,10 @@
 
 package app.shiv.salarycalc.ui.navigation
 
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
+import android.view.View
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -15,11 +19,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -33,15 +37,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import app.shiv.salarycalc.ui.components.rememberHapticClick
+import kotlin.math.roundToInt
 
 /** Shared tab descriptor for both the floating and classic navigation bars (#265). */
 internal data class NavTab(
@@ -49,11 +61,17 @@ internal data class NavTab(
     val icon: ImageVector,
 )
 
+private val ExpandedHeight = 72.dp
+private val CompactHeight = 56.dp
+private val HighlightInset = 4.dp
+private val RippleSize = 48.dp
+private val CapsuleShape = RoundedCornerShape(percent = 50)
+
 /**
- * Floating rounded navigation bar with a gliding selection pill (#265). Inspired by
- * Goodwy/RPhone's animated bottom bar and oinkoin's floating bar: labels fold away
- * into a compact icon-only bar while scrolling down, and the bar is hidden by the
- * caller while the keyboard is up.
+ * Oinkoin-inspired floating glass capsule with **no opaque backing block** (#274):
+ * a translucent, native-blurred (API 31+) pill inset from the screen edges, with a
+ * circular gray highlight that scales with the bar and encloses the whole tab.
+ * Content stays visible around its margins and as a hue through the glass; lower APIs skip blur.
  */
 @Composable
 internal fun FloatingNavBar(
@@ -63,35 +81,49 @@ internal fun FloatingNavBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier = modifier) {
-        val itemWidth = maxWidth / tabs.size
-        val pillOffset by animateDpAsState(
-            targetValue = itemWidth * selectedIndex + 8.dp,
-            animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
-            label = "FloatingNavIndicator",
-        )
-        Surface(
-            modifier = Modifier.testTag("floating_nav_bar"),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
-            tonalElevation = 0.dp,
-            shadowElevation = 4.dp,
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(if (compact) 56.dp else 72.dp),
-            ) {
+    val colors = MaterialTheme.colorScheme.onSurfaceVariant
+    val density = LocalDensity.current
+    val barHeight by animateDpAsState(
+        targetValue = if (compact) CompactHeight else ExpandedHeight,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "FloatingNavHeight",
+    )
+    val highlightSize = barHeight - HighlightInset * 2
+    Surface(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .testTag("floating_nav_bar"),
+        shape = CapsuleShape,
+        color = Color.Transparent,
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, colors.copy(alpha = 0.12f)),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+    ) {
+        Box(modifier = Modifier.height(barHeight)) {
+            NativeGlassBlur(
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f),
+                modifier = Modifier.fillMaxSize().clip(CapsuleShape),
+            )
+            BoxWithConstraints(Modifier.fillMaxWidth().height(barHeight)) {
+                val itemWidth = maxWidth / tabs.size
+                val highlightX by animateDpAsState(
+                    targetValue = itemWidth * selectedIndex + (itemWidth - highlightSize) / 2f,
+                    animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+                    label = "FloatingNavIndicator",
+                )
                 Box(
                     modifier =
                         Modifier
                             .align(Alignment.CenterStart)
-                            .offset(x = pillOffset)
-                            .width(itemWidth - 16.dp)
-                            .height(48.dp)
+                            .offset {
+                                IntOffset(
+                                    x = with(density) { highlightX.toPx().roundToInt() },
+                                    y = with(density) { HighlightInset.toPx().roundToInt() },
+                                )
+                            }.size(highlightSize)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f))
+                            .background(colors.copy(alpha = 0.10f))
                             .testTag("floating_nav_pill"),
                 )
                 Row(Modifier.fillMaxWidth()) {
@@ -103,29 +135,43 @@ internal fun FloatingNavBar(
                             modifier =
                                 Modifier
                                     .weight(1f)
-                                    .fillMaxHeight()
-                                    .clip(CircleShape)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = ripple(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
-                                        onClick = hapticSelect,
-                                    ).semantics {
+                                    .height(barHeight)
+                                    .semantics {
                                         role = Role.Tab
                                         selected = isSelected
-                                    },
+                                        contentDescription = title
+                                    }.clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = hapticSelect,
+                                    ),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Icon(
-                                imageVector = tab.icon,
-                                contentDescription = title,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(RippleSize)
+                                        .clip(CircleShape)
+                                        .clickable(
+                                            interactionSource = remember { MutableInteractionSource() },
+                                            indication = ripple(color = colors.copy(alpha = 0.12f)),
+                                            onClick = hapticSelect,
+                                        ).semantics { contentDescription = title },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = tab.icon,
+                                    contentDescription = title,
+                                    tint = colors,
+                                )
+                            }
                             AnimatedVisibility(visible = !compact) {
                                 Text(
                                     text = title,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = colors,
+                                    textAlign = TextAlign.Center,
                                     maxLines = 1,
                                 )
                             }
@@ -134,5 +180,26 @@ internal fun FloatingNavBar(
                 }
             }
         }
+    }
+}
+
+/** Native Android 12+ RenderEffect blur on the glass tint; no blur on API 24–30 (#274). */
+@Composable
+private fun NativeGlassBlur(
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        AndroidView(
+            modifier = modifier,
+            factory = { context ->
+                View(context).apply {
+                    setRenderEffect(RenderEffect.createBlurEffect(12f, 12f, Shader.TileMode.CLAMP))
+                }
+            },
+            update = { view -> view.setBackgroundColor(tint.toArgb()) },
+        )
+    } else {
+        Box(modifier.background(tint))
     }
 }

@@ -78,9 +78,6 @@ private val MoreRouteSaver =
         restore = { runCatching { MoreRoute.valueOf(it) }.getOrNull() ?: MoreRoute.ROOT },
     )
 
-/** Visible content padding under the floating bar (bar height + bottom gutter). */
-internal fun floatingContentReserve(compact: Boolean): Dp = (if (compact) 56.dp else 72.dp) + 12.dp
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppScaffold(
@@ -213,8 +210,15 @@ internal fun AppScaffold(
     val classicHidden = navBarStyle == NavBarStyle.CLASSIC && barScrollingAway
     val barSpace: Dp =
         when (navBarStyle) {
-            NavBarStyle.CLASSIC -> if (classicHidden) 0.dp else 80.dp
-            NavBarStyle.FLOATING -> if (imeVisible) 0.dp else floatingContentReserve(barScrollingAway)
+            NavBarStyle.CLASSIC -> {
+                if (classicHidden) 0.dp else 80.dp
+            }
+
+            // The floating capsule is an island over the scrolling content: content flows
+            // behind and around all four sides, including below the capsule (#274).
+            NavBarStyle.FLOATING -> {
+                0.dp
+            }
         }
     val animatedBarSpace by animateDpAsState(
         targetValue = barSpace,
@@ -304,7 +308,7 @@ internal fun AppScaffold(
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = if (navBarStyle == NavBarStyle.FLOATING) 16.dp else 0.dp)
-                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) 12.dp else 0.dp),
+                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) 28.dp else 0.dp),
         ) {
             when (navBarStyle) {
                 NavBarStyle.FLOATING -> {

@@ -94,6 +94,7 @@ fun AdaptiveScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .padding(bottom = LocalBottomContentSpacer.current)
                     .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.TopCenter,
         ) {
@@ -165,6 +166,7 @@ fun AdaptiveTwoPane(
                         modifier =
                             Modifier
                                 .weight(1f)
+                                .padding(bottom = LocalBottomContentSpacer.current)
                                 .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                         content = inputs,
@@ -173,6 +175,7 @@ fun AdaptiveTwoPane(
                         modifier =
                             Modifier
                                 .weight(1f)
+                                .padding(bottom = LocalBottomContentSpacer.current)
                                 .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                         content = results,

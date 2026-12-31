@@ -56,6 +56,7 @@ class MoreTabTest : ComposeUiTestBase() {
         for (route in MoreTabCases.routes) {
             composeRule.onNodeWithTag("more_row_${route.name}").performScrollTo().assertIsDisplayed()
         }
+        captureScreen("more_tab_view")
     }
 
     @Test
