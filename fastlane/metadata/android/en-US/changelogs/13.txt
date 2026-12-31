@@ -1,0 +1,1 @@
+- Floating navigation bar is now a real inset glass capsule with a translucent native-blurred tint (Android 12+), subtle border/shadow, circular-only touch ripple and a 48dp gray circle gliding across tabs; content stays visible around its margins and as a hue through the glass, with Oinkoin-style compact folding.
