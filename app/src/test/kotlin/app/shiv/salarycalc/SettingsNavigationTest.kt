@@ -28,6 +28,7 @@ class SettingsNavigationTest : ComposeUiTestBase() {
             "Appearance must be expanded inline, not behind a sub-page",
             composeRule.onAllNodesWithTag("settings_row_APPEARANCE").fetchSemanticsNodes().isEmpty(),
         )
+        captureScreen("Appearance_Screen_view")
 
         assertFlatBackToMoreHome()
         composeRule.onNodeWithTag("more_row_SETTINGS").performScrollTo().assertIsDisplayed()
