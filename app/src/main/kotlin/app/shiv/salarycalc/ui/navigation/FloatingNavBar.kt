@@ -61,16 +61,17 @@ internal data class NavTab(
     val icon: ImageVector,
 )
 
-private val HighlightSize = 48.dp
 private val ExpandedHeight = 72.dp
 private val CompactHeight = 56.dp
-private val CapsuleShape = RoundedCornerShape(28.dp)
+private val HighlightInset = 4.dp
+private val RippleSize = 48.dp
+private val CapsuleShape = RoundedCornerShape(percent = 50)
 
 /**
  * Oinkoin-inspired floating glass capsule with **no opaque backing block** (#274):
- * a translucent, native-blurred (API 31+) rounded bar inset from the screen edges,
- * with a 48dp circular gray highlight gliding behind the selected tab. Content stays
- * visible around its margins and as a hue through the glass; lower APIs skip blur.
+ * a translucent, native-blurred (API 31+) pill inset from the screen edges, with a
+ * circular gray highlight that scales with the bar and encloses the whole tab.
+ * Content stays visible around its margins and as a hue through the glass; lower APIs skip blur.
  */
 @Composable
 internal fun FloatingNavBar(
@@ -87,11 +88,7 @@ internal fun FloatingNavBar(
         animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
         label = "FloatingNavHeight",
     )
-    val highlightY by animateDpAsState(
-        targetValue = (barHeight - HighlightSize) / 2f - 8.dp,
-        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
-        label = "FloatingNavHighlightY",
-    )
+    val highlightSize = barHeight - HighlightInset * 2
     Surface(
         modifier =
             modifier
@@ -101,7 +98,7 @@ internal fun FloatingNavBar(
         color = Color.Transparent,
         border = androidx.compose.foundation.BorderStroke(0.5.dp, colors.copy(alpha = 0.12f)),
         tonalElevation = 0.dp,
-        shadowElevation = 4.dp,
+        shadowElevation = 0.dp,
     ) {
         Box(modifier = Modifier.height(barHeight)) {
             NativeGlassBlur(
@@ -111,7 +108,7 @@ internal fun FloatingNavBar(
             BoxWithConstraints(Modifier.fillMaxWidth().height(barHeight)) {
                 val itemWidth = maxWidth / tabs.size
                 val highlightX by animateDpAsState(
-                    targetValue = itemWidth * selectedIndex + (itemWidth - HighlightSize) / 2f,
+                    targetValue = itemWidth * selectedIndex + (itemWidth - highlightSize) / 2f,
                     animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
                     label = "FloatingNavIndicator",
                 )
@@ -122,9 +119,9 @@ internal fun FloatingNavBar(
                             .offset {
                                 IntOffset(
                                     x = with(density) { highlightX.toPx().roundToInt() },
-                                    y = with(density) { highlightY.toPx().roundToInt() },
+                                    y = with(density) { HighlightInset.toPx().roundToInt() },
                                 )
-                            }.size(HighlightSize)
+                            }.size(highlightSize)
                             .clip(CircleShape)
                             .background(colors.copy(alpha = 0.10f))
                             .testTag("floating_nav_pill"),
@@ -154,7 +151,7 @@ internal fun FloatingNavBar(
                             Box(
                                 modifier =
                                     Modifier
-                                        .size(HighlightSize)
+                                        .size(RippleSize)
                                         .clip(CircleShape)
                                         .clickable(
                                             interactionSource = remember { MutableInteractionSource() },

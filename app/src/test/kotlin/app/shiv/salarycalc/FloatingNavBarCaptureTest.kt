@@ -27,8 +27,8 @@ class FloatingNavBarCaptureTest : ComposeUiTestBase() {
         val pill = composeRule.onNodeWithTag("floating_nav_pill").fetchSemanticsNode().boundsInRoot
 
         assertEquals("Highlight must be circular", pill.width, pill.height, 2f)
-        assertEquals("Highlight diameter should be 48dp", 48f * density, pill.width, 2f)
-        assertEquals("Bar should be exactly icon + label rows (72dp)", 72f * density, bar.height, 2f)
+        assertEquals("Expanded highlight should enclose the whole tab (64dp)", 64f * density, pill.width, 2f)
+        assertEquals("Bar should be 72dp expanded", 72f * density, bar.height, 2f)
         assertEquals("Highlight should center on the first tab", bar.left + bar.width / 8f, pill.center.x, 4f)
 
         captureScreen("floating_nav_expanded")
@@ -72,8 +72,9 @@ class FloatingNavBarCaptureTest : ComposeUiTestBase() {
         val density = composeRule.density.density
         val compactBar = composeRule.onNodeWithTag("floating_nav_bar").fetchSemanticsNode().boundsInRoot
         val compactPill = composeRule.onNodeWithTag("floating_nav_pill").fetchSemanticsNode().boundsInRoot
-        assertEquals("Compact bar should fold to icon row only (56dp)", 56f * density, compactBar.height, 2f)
+        assertEquals("Compact bar should fold to 56dp", 56f * density, compactBar.height, 2f)
         assertEquals("Compact highlight must stay circular", compactPill.width, compactPill.height, 2f)
+        assertEquals("Compact highlight should scale down to 48dp", 48f * density, compactPill.width, 2f)
         captureScreen("floating_nav_compact")
     }
 }
