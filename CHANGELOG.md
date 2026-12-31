@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- CI now generates a JaCoCo coverage report for the JVM unit/Compose test suite and uploads it with the test reports artifact (#237).
 - CI now audits the merged manifests of both built APKs with `aapt2` (plus a stdlib ZIP check) for unexpected permissions, backup/data-extraction settings and embedded dependency metadata, in addition to the source-manifest guardrails (#234).
 
 ### Added
