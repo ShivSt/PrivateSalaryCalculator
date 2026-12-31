@@ -214,14 +214,10 @@ internal fun AppScaffold(
                 if (classicHidden) 0.dp else 80.dp
             }
 
-            // Reserve the full floating capsule footprint + clear gap so no content is
-            // ever drawn behind or clipped by the capsule on any side (#274).
+            // The floating capsule is an island over the scrolling content: content flows
+            // behind and around all four sides, including below the capsule (#274).
             NavBarStyle.FLOATING -> {
-                if (imeVisible) {
-                    0.dp
-                } else {
-                    (if (barScrollingAway) 56.dp else 72.dp) + 12.dp + 16.dp
-                }
+                0.dp
             }
         }
     val animatedBarSpace by animateDpAsState(
@@ -312,7 +308,7 @@ internal fun AppScaffold(
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = if (navBarStyle == NavBarStyle.FLOATING) 16.dp else 0.dp)
-                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) 12.dp else 0.dp),
+                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) 28.dp else 0.dp),
         ) {
             when (navBarStyle) {
                 NavBarStyle.FLOATING -> {
