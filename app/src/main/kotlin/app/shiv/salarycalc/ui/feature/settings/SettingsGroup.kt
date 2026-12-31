@@ -67,7 +67,8 @@ internal fun SettingsGroup(
     ) {
         Column(content = content)
     }
-    Spacer(Modifier.height(14.dp))
+    //Reduce Extra spacing between sections in Apearance Screen
+    // Spacer(Modifier.height(14.dp))
 }
 
 @Composable
