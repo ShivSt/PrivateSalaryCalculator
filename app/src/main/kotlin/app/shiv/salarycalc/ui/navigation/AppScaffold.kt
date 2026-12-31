@@ -311,7 +311,8 @@ internal fun AppScaffold(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) 8.dp else 0.dp),
+                    .padding(horizontal = if (navBarStyle == NavBarStyle.FLOATING) 16.dp else 0.dp)
+                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) 12.dp else 0.dp),
         ) {
             when (navBarStyle) {
                 NavBarStyle.FLOATING -> {
