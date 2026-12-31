@@ -33,9 +33,10 @@ import app.shiv.salarycalc.ui.formatAmountInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import java.io.File
 import kotlin.math.abs
 
-private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+internal fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
 
 /**
  * Shared Android Compose fixture and page-agnostic UI behavior assertions (#261, #262).
@@ -46,6 +47,14 @@ private fun hasRole(role: Role): SemanticsMatcher = SemanticsMatcher.expectValue
 abstract class ComposeUiTestBase : ComposeRobolectricBase() {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    /** Capture the whole screen or a tagged component to `app/build/captures/<name>.png`. */
+    fun captureScreen(name: String): File = composeRule.onRoot().capturePng(name)
+
+    fun captureTag(
+        tag: String,
+        name: String,
+    ): File = composeRule.onNodeWithTag(tag).capturePng(name)
 
     fun openTab(tab: String) {
         composeRule.onNode(hasRole(Role.Tab) and hasText(tab)).performClick()

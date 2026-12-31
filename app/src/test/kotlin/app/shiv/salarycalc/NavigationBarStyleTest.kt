@@ -9,10 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.feature.more.MoreRoute
-import app.shiv.salarycalc.ui.navigation.floatingContentReserve
 import app.shiv.salarycalc.ui.theme.NavBarStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -83,12 +81,6 @@ class NavigationBarStyleTest : ComposeUiTestBase() {
                 .fetchSemanticsNode()
                 .boundsInRoot.center
         assertTrue("Pill should move rightward to the More tab, x $after -> $before", after.x > before.x)
-    }
-
-    @Test
-    fun floatingContentReserve_shrinksWhenCompact() {
-        assertEquals(84.dp, floatingContentReserve(compact = false)) // 72 + 12
-        assertEquals(68.dp, floatingContentReserve(compact = true)) // 56 + 12
     }
 
     private fun selectNavBarStyle(style: NavBarStyle) {

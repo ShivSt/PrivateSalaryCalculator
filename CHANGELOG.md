@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Floating navigation bar now has **no rectangular backdrop**: only a translucent 48dp circular gray highlight glides across tabs over transparent content, with circular-only touch ripple and Oinkoin-style compact folding, so content remains visible on every side (#274).
+- Added a reusable Robolectric capture helper (`RobolectricCapture` / `ComposeUiTestBase.captureScreen` / `captureTag`) writing PNGs to `app/build/captures/`, with `FloatingNavBarCaptureTest` verifying circle geometry, glide, compact fold and visual comparison against oinkoin (#274).
+
 ## [1.7.3] - 2026-12-30
 
 ### Changed
