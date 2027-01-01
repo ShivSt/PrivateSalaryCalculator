@@ -36,9 +36,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.shiv.salarycalc.R
 
 /** Generic single-choice chip row (used for the age band). */
 @Composable
@@ -102,6 +104,30 @@ fun <T> SegmentedSelector(
             )
         }
     }
+}
+
+/** Shared Annual/Monthly breakdown switch for Salary, Tax and Compare results (#229). */
+@Composable
+fun PeriodSelector(
+    monthlyView: Boolean,
+    onMonthlyViewChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SegmentedSelector(
+        modifier = modifier,
+        options = listOf(false, true),
+        selected = monthlyView,
+        onSelected = onMonthlyViewChange,
+        label = {
+            stringResource(
+                if (it) {
+                    R.string.salary_breakdown_monthly
+                } else {
+                    R.string.salary_breakdown_annual
+                },
+            )
+        },
+    )
 }
 
 /** Exposed dropdown selector — scales well as more options (e.g. financial years) are added. */

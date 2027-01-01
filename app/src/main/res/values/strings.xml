@@ -257,6 +257,11 @@
     <string name="compare_row_monthly_diff">Monthly in-hand difference (B - A)</string>
     <string name="compare_row_annual_diff">Annual in-hand difference (B - A)</string>
     <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
+    <string name="compare_row_a_monthly">Offer A — monthly in-hand</string>
+    <string name="compare_row_b_monthly">Offer B — monthly in-hand</string>
+    <string name="compare_row_a_monthly_tax">Offer A — monthly tax</string>
+    <string name="compare_row_b_monthly_tax">Offer B — monthly tax</string>
+    <string name="compare_row_monthly_tax_diff">Monthly tax difference (B - A)</string>
     <string name="compare_note">Uses the financial year from the top bar and the PF cap, gratuity, professional-tax, PF-in-80C and age-band settings from the Salary tab; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
 
     <!-- Compare tab assumptions (#103, #105) -->

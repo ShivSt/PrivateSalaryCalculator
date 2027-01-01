@@ -19,7 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +35,7 @@ import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.buildTaxSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
+import app.shiv.salarycalc.ui.components.PeriodSelector
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
@@ -64,6 +69,7 @@ fun TaxScreen(
     val maxHraExemption = CalculatorProjections.hraExemptionInputCap(state)
     val employerNpsRatePercent = CalculatorProjections.employerNpsRatePercent(state)
     val fyCfg = TaxData.config(state.fy)
+    var monthlyView by rememberSaveable { mutableStateOf(false) }
     val hapticReset = rememberHapticClick { state.resetTaxInputs() }
     val resetTooltip = stringResource(R.string.tooltip_reset_tax_inputs)
 
@@ -86,8 +92,16 @@ fun TaxScreen(
         results = {
             AnimatedVisibility(visible = hasIncome) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    TaxRegimeDetailCard(selectedRes)
-                    TaxOtherRegimeLine(selected = selectedRes, other = otherRes)
+                    PeriodSelector(
+                        monthlyView = monthlyView,
+                        onMonthlyViewChange = { monthlyView = it },
+                    )
+                    TaxRegimeDetailCard(selectedRes, monthlyView = monthlyView)
+                    TaxOtherRegimeLine(
+                        selected = selectedRes,
+                        other = otherRes,
+                        monthlyView = monthlyView,
+                    )
                     SectionCard(title = stringResource(R.string.salary_share_estimate_title)) {
                         SummaryActions(summary = summary)
                     }
