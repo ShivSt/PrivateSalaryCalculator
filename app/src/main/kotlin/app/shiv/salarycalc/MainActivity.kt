@@ -18,7 +18,10 @@ import app.shiv.salarycalc.ui.navigation.requestedTabIndex
 
 /** Single-activity, edge-to-edge entry point: platform concerns only; Compose UI lives in ui/. */
 class MainActivity : ComponentActivity() {
-    private var blockScreenshots = false
+    private lateinit var store: SettingsStore
+
+    /** Single source of truth for screenshot blocking, shared by the window flags and Compose. */
+    private var blockScreenshots by mutableStateOf(false)
     private var inBackground = false
 
     // Tab requested by a launcher shortcut; the UI opens it and clears it again.
@@ -27,7 +30,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val store = SettingsStore(this)
+        store = SettingsStore(this)
         blockScreenshots = store.blockScreenshots
 
         // Only a fresh launch should jump to a shortcut tab. After a configuration
@@ -48,8 +51,10 @@ class MainActivity : ComponentActivity() {
                 store = store,
                 requestedTab = requestedTab,
                 onRequestedTabHandled = { requestedTab = null },
-                onBlockScreenshotsFlagChanged = { enabled ->
+                blockScreenshots = blockScreenshots,
+                onBlockScreenshotsChange = { enabled ->
                     blockScreenshots = enabled
+                    store.blockScreenshots = enabled
                     applyScreenshotFlags()
                 },
             )

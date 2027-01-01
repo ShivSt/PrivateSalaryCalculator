@@ -37,12 +37,12 @@ internal fun AppRoot(
     store: SettingsStore,
     requestedTab: Int?,
     onRequestedTabHandled: () -> Unit,
-    onBlockScreenshotsFlagChanged: (Boolean) -> Unit,
+    blockScreenshots: Boolean,
+    onBlockScreenshotsChange: (Boolean) -> Unit,
 ) {
     var themeMode by remember { mutableStateOf(store.themeMode) }
     var dynamicColor by remember { mutableStateOf(store.dynamicColor) }
     var hapticsEnabled by remember { mutableStateOf(store.hapticFeedback) }
-    var blockCapture by remember { mutableStateOf(store.blockScreenshots) }
     var navBarStyle by remember { mutableStateOf(store.navBarStyle) }
     var moreLayout by remember { mutableStateOf(store.moreLayout) }
 
@@ -54,11 +54,10 @@ internal fun AppRoot(
         themeMode = snapshot.themeMode
         dynamicColor = snapshot.dynamicColor
         hapticsEnabled = snapshot.hapticFeedback
-        blockCapture = snapshot.blockScreenshots
         navBarStyle = snapshot.navBarStyle
         moreLayout = snapshot.moreLayout
         store.apply(snapshot)
-        onBlockScreenshotsFlagChanged(snapshot.blockScreenshots)
+        onBlockScreenshotsChange(snapshot.blockScreenshots)
     }
 
     // Any manual preference change while the Undo snackbar is visible dismisses it so a
@@ -126,12 +125,10 @@ internal fun AppRoot(
                             hapticsEnabled = it
                             store.hapticFeedback = it
                         },
-                        blockScreenshots = blockCapture,
+                        blockScreenshots = blockScreenshots,
                         onBlockScreenshotsChange = { enabled ->
                             dismissUndo()
-                            blockCapture = enabled
-                            store.blockScreenshots = enabled
-                            onBlockScreenshotsFlagChanged(enabled)
+                            onBlockScreenshotsChange(enabled)
                         },
                         navBarStyle = navBarStyle,
                         onNavBarStyleChange = {
