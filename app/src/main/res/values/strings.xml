@@ -240,6 +240,8 @@
     <string name="compare_empty_prompt">Enter an annual CTC for both Offer A and Offer B to compare their monthly and annual in-hand pay and income tax.</string>
     <string name="compare_reset_button">Reset both offers</string>
     <string name="tooltip_reset_offers">Clear both offers and restore defaults</string>
+    <string name="compare_swap_button">Swap Offer A and Offer B</string>
+    <string name="tooltip_swap_offers">Exchange both offers to compare from the other perspective</string>
     <string name="compare_memory_note">Both offers stay in memory only — nothing is saved to disk or backups.</string>
     <string name="compare_deductions_subtitle_old">Old-regime deductions · tap to open</string>
     <string name="compare_deductions_subtitle_new">New Regime · employer NPS applies; other deductions hidden</string>

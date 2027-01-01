@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -68,6 +69,11 @@ fun CompareScreen(
             offerA.reset()
             offerB.reset()
         }
+    val hapticSwap =
+        rememberHapticClick {
+            offerA.swapWith(offerB)
+        }
+    val swapTooltip = stringResource(R.string.tooltip_swap_offers)
     val resetTooltip = stringResource(R.string.tooltip_reset_offers)
 
     AdaptiveTwoPane(
@@ -102,6 +108,20 @@ fun CompareScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+            WithTooltip(tooltip = swapTooltip, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = hapticSwap,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.SwapHoriz,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.compare_swap_button))
                 }
             }
             WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
