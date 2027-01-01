@@ -102,7 +102,7 @@ internal fun FloatingNavBar(
     ) {
         Box(modifier = Modifier.height(barHeight)) {
             NativeGlassBlur(
-                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f),
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.90f),
                 modifier = Modifier.fillMaxSize().clip(CapsuleShape),
             )
             BoxWithConstraints(Modifier.fillMaxWidth().height(barHeight)) {
