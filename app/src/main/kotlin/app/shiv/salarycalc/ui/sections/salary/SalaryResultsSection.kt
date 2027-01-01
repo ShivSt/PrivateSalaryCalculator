@@ -46,6 +46,8 @@ fun SalaryResultsSection(state: CalculatorState) {
     val result = remember(inputs) { SalaryCalculator.calculate(inputs) }
     val otherRegime = if (state.regime == Regime.NEW) Regime.OLD else Regime.NEW
     val otherResult = remember(inputs) { SalaryCalculator.calculate(inputs.copy(regime = otherRegime)) }
+    val newResult = if (state.regime == Regime.NEW) result else otherResult
+    val oldResult = if (state.regime == Regime.OLD) result else otherResult
     val hasCtc = inputs.annualCtc > 0
     val context = LocalContext.current
     val summary = remember(context, inputs, result) { buildSalarySummary(context, inputs, result) }
@@ -86,6 +88,8 @@ fun SalaryResultsSection(state: CalculatorState) {
                 otherRegime = otherRegime,
                 otherTax = otherResult.tax.totalTax,
             )
+
+            RegimeDecisionCard(newResult = newResult, oldResult = oldResult)
 
             PeriodSelector(
                 monthlyView = monthlyView,
