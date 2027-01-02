@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Settings
@@ -45,6 +46,12 @@ val moreEntries: List<MoreEntry> =
             category = MoreCategory.TOOLS,
             subtitleRes = R.string.tracker_subtitle_empty,
             icon = Icons.Filled.PieChart,
+        ),
+        MoreEntry(
+            route = MoreRoute.TRACKER_80D,
+            category = MoreCategory.TOOLS,
+            subtitleRes = R.string.tracker_80d_subtitle,
+            icon = Icons.Filled.HealthAndSafety,
         ),
         MoreEntry(
             route = MoreRoute.TAX_REFERENCE,

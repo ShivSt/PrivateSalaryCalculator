@@ -126,6 +126,7 @@ internal object MoreTabCases {
         mapOf(
             MoreRoute.HRA_CALCULATOR to "label_rent_paid",
             MoreRoute.TRACKER_80C to "label_ppf_annual",
+            MoreRoute.TRACKER_80D to "label_80d_self",
             MoreRoute.TAX_REFERENCE to "tax_ref_sub_income_slabs",
             MoreRoute.GLOSSARY to "glossary_cat_income",
             MoreRoute.PRIVACY to "about_privacy_intro",

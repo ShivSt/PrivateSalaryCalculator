@@ -4,6 +4,8 @@ package app.shiv.salarycalc.ui.state
 
 import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
+import app.shiv.salarycalc.logic.Section80DSummary
+import app.shiv.salarycalc.logic.Section80DTracker
 import app.shiv.salarycalc.logic.TaxCalculator
 import app.shiv.salarycalc.model.EmployerType
 import app.shiv.salarycalc.model.FinancialYear
@@ -100,8 +102,53 @@ object CalculatorProjections {
      */
     fun hraExemptionInputCap(state: CalculatorState): Double = salaryHra(state).takeIf { it > 0.0 } ?: InputLimits.MAX_ANNUAL_AMOUNT
 
+    /** True once the split 80D More-tab helper has supplied values (#228). */
+    fun usesSplit80D(state: CalculatorState): Boolean = state.d80dSelf.isNotEmpty() || state.d80dParents.isNotEmpty() || state.d80dPreventive.isNotEmpty()
+
+    fun section80DSummary(state: CalculatorState): Section80DSummary =
+        Section80DTracker.summarize(
+            self = state.d80dSelf.toAmount(),
+            parents = state.d80dParents.toAmount(),
+            parentsSenior = state.parentsSenior,
+            preventiveCheckup = state.d80dPreventive.toAmount(),
+            ageBand = state.ageBand,
+            financialYear = state.fy,
+        )
+
+    private data class Section80DFields(
+        val total: Double,
+        val self: Double,
+        val parents: Double,
+        val parentsSenior: Boolean,
+        val preventive: Double,
+    )
+
+    private fun section80DFields(state: CalculatorState): Section80DFields =
+        if (usesSplit80D(state)) {
+            val summary = section80DSummary(state)
+            Section80DFields(
+                total = summary.total,
+                self = summary.selfApplied,
+                parents = summary.parentsApplied,
+                parentsSenior = state.parentsSenior,
+                preventive = minOf(summary.preventiveEntered, InputLimits.SECTION_80D_PREVENTIVE_CAP),
+            )
+        } else {
+            Section80DFields(
+                total =
+                    state.d80d
+                        .toAmount()
+                        .coerceAtMost(InputLimits.section80DCap(state.ageBand, state.fy)),
+                self = 0.0,
+                parents = 0.0,
+                parentsSenior = false,
+                preventive = 0.0,
+            )
+        }
+
     fun salaryInputs(state: CalculatorState): SalaryInputs {
         val assumptions = salaryAssumptions(state)
+        val d80d = section80DFields(state)
         return SalaryInputs(
             annualCtc = salaryCtc(state),
             basicPercentOfCtc = state.basicPercent / 100.0,
@@ -120,10 +167,11 @@ object CalculatorProjections {
             deductions =
                 TaxDeductions(
                     section80C = state.d80c.toAmount().coerceAtMost(section80CInputCap(state)),
-                    section80D =
-                        state.d80d
-                            .toAmount()
-                            .coerceAtMost(InputLimits.section80DCap(state.ageBand, state.fy)),
+                    section80D = d80d.total,
+                    section80DSelf = d80d.self,
+                    section80DParents = d80d.parents,
+                    parentsSenior = d80d.parentsSenior,
+                    preventiveCheckup = d80d.preventive,
                     nps80CCD1B =
                         state.dNps1b
                             .toAmount()
@@ -149,6 +197,7 @@ object CalculatorProjections {
         // Employer NPS, HRA exemption and employee PF in 80C are employee-only benefits.
         val eligibleEmployeePf = if (state.salaried) employeePf else 0.0
         val includeEmployeePf = state.salaried && state.pfIn80c
+        val d80d = section80DFields(state)
         return TaxDeductions(
             nps80CCD2 =
                 if (state.salaried) {
@@ -163,10 +212,11 @@ object CalculatorProjections {
                         .coerceAtMost(InputLimits.section80CInputCap(eligibleEmployeePf, includeEmployeePf, state.fy)) +
                         if (includeEmployeePf) employeePf else 0.0
                 ).coerceAtMost(InputLimits.section80CCap(state.fy)),
-            section80D =
-                state.d80d
-                    .toAmount()
-                    .coerceAtMost(InputLimits.section80DCap(state.ageBand, state.fy)),
+            section80D = d80d.total,
+            section80DSelf = d80d.self,
+            section80DParents = d80d.parents,
+            parentsSenior = d80d.parentsSenior,
+            preventiveCheckup = d80d.preventive,
             nps80CCD1B =
                 state.dNps1b
                     .toAmount()

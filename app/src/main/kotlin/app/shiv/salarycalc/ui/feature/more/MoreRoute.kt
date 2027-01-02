@@ -12,6 +12,7 @@ enum class MoreRoute(
     ROOT(R.string.tab_more),
     HRA_CALCULATOR(R.string.hra_card_title),
     TRACKER_80C(R.string.tracker_title),
+    TRACKER_80D(R.string.tracker_80d_title),
     TAX_REFERENCE(R.string.tax_reference_title),
     GLOSSARY(R.string.more_glossary_title),
     PRIVACY(R.string.about_privacy_title),

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.shiv.salarycalc.ui.feature.more.helpers.HraCalculatorScreen
 import app.shiv.salarycalc.ui.feature.more.helpers.Section80CTrackerScreen
+import app.shiv.salarycalc.ui.feature.more.helpers.Section80DTrackerScreen
 import app.shiv.salarycalc.ui.feature.more.info.InfoAboutSettingsScreen
 import app.shiv.salarycalc.ui.feature.more.info.PrivacySettingsScreen
 import app.shiv.salarycalc.ui.feature.more.info.TaxReferenceSettingsScreen
@@ -46,6 +47,10 @@ internal fun MoreScreen(
 
         MoreRoute.TRACKER_80C -> {
             Section80CTrackerScreen(state = state, modifier = modifier)
+        }
+
+        MoreRoute.TRACKER_80D -> {
+            Section80DTrackerScreen(state = state, modifier = modifier)
         }
 
         MoreRoute.TAX_REFERENCE -> {

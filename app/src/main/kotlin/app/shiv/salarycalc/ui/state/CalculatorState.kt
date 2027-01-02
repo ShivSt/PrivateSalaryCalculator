@@ -32,7 +32,8 @@ import app.shiv.salarycalc.model.TaxData
  * [employerType] and [taxDa]; the Old-regime
  * helper cards own the HRA calculator fields ([hraRent], [hraBasic], [hraReceived],
  * [hraMetro]) and the itemised 80C tracker fields ([c80Ppf], [c80Elss], [c80Life],
- * [c80Tuition], [c80HomePrincipal], [c80Other]).
+ * [c80Tuition], [c80HomePrincipal], [c80Other]) and the split 80D helper
+ * ([d80dSelf], [d80dParents], [parentsSenior], [d80dPreventive]).
  */
 @Stable
 class CalculatorState(
@@ -48,6 +49,10 @@ class CalculatorState(
             .toString(),
     d80c: String = "",
     d80d: String = "",
+    d80dSelf: String = "",
+    d80dParents: String = "",
+    parentsSenior: Boolean = false,
+    d80dPreventive: String = "",
     dNps1b: String = "",
     dHome: String = "",
     dHra: String = "",
@@ -86,7 +91,22 @@ class CalculatorState(
     var ageBand by mutableStateOf(ageBand)
     var proTax by mutableStateOf(proTax)
     var d80c by mutableStateOf(d80c)
-    var d80d by mutableStateOf(d80d)
+    private val d80dState = mutableStateOf(d80d)
+
+    var d80d: String
+        get() = d80dState.value
+        set(value) {
+            d80dState.value = value
+            // Editing the single legacy 80D field supersedes the split helper (#228).
+            d80dSelf = ""
+            d80dParents = ""
+            parentsSenior = false
+            d80dPreventive = ""
+        }
+    var d80dSelf by mutableStateOf(d80dSelf)
+    var d80dParents by mutableStateOf(d80dParents)
+    var parentsSenior by mutableStateOf(parentsSenior)
+    var d80dPreventive by mutableStateOf(d80dPreventive)
     var dNps1b by mutableStateOf(dNps1b)
     var dHome by mutableStateOf(dHome)
     var dHra by mutableStateOf(dHra)
@@ -180,6 +200,10 @@ class CalculatorState(
                         KEY_PRO_TAX to s.proTax,
                         KEY_80C to s.d80c,
                         KEY_80D to s.d80d,
+                        KEY_80D_SELF to s.d80dSelf,
+                        KEY_80D_PARENTS to s.d80dParents,
+                        KEY_PARENTS_SENIOR to s.parentsSenior,
+                        KEY_80D_PREVENTIVE to s.d80dPreventive,
                         KEY_NPS_1B to s.dNps1b,
                         KEY_HOME to s.dHome,
                         KEY_HRA to s.dHra,
@@ -228,6 +252,10 @@ class CalculatorState(
                 proTax = saved[KEY_PRO_TAX] as? String ?: d.proTax,
                 d80c = saved[KEY_80C] as? String ?: d.d80c,
                 d80d = saved[KEY_80D] as? String ?: d.d80d,
+                d80dSelf = saved[KEY_80D_SELF] as? String ?: d.d80dSelf,
+                d80dParents = saved[KEY_80D_PARENTS] as? String ?: d.d80dParents,
+                parentsSenior = saved[KEY_PARENTS_SENIOR] as? Boolean ?: d.parentsSenior,
+                d80dPreventive = saved[KEY_80D_PREVENTIVE] as? String ?: d.d80dPreventive,
                 dNps1b = saved[KEY_NPS_1B] as? String ?: d.dNps1b,
                 dHome = saved[KEY_HOME] as? String ?: d.dHome,
                 dHra = saved[KEY_HRA] as? String ?: d.dHra,
@@ -267,6 +295,10 @@ class CalculatorState(
         private const val KEY_PRO_TAX = "proTax"
         private const val KEY_80C = "d80c"
         private const val KEY_80D = "d80d"
+        private const val KEY_80D_SELF = "d80dSelf"
+        private const val KEY_80D_PARENTS = "d80dParents"
+        private const val KEY_PARENTS_SENIOR = "parentsSenior"
+        private const val KEY_80D_PREVENTIVE = "d80dPreventive"
         private const val KEY_NPS_1B = "dNps1b"
         private const val KEY_HOME = "dHome"
         private const val KEY_HRA = "dHra"
