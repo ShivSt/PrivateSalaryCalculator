@@ -28,7 +28,11 @@ enum class AgeBand(
 data class TaxDeductions(
     val nps80CCD2: Double = 0.0, // employer NPS — both regimes
     val section80C: Double = 0.0, // old only, capped (may include employee PF added by SalaryCalculator)
-    val section80D: Double = 0.0, // old only, capped by age band (25k / 50k for 60+)
+    val section80D: Double = 0.0, // old only, legacy single bucket capped by taxpayer age band
+    val section80DSelf: Double = 0.0, // old only, self/family health cover, capped by taxpayer age (#228)
+    val section80DParents: Double = 0.0, // old only, parents' health cover, capped by parentsSenior (#228)
+    val parentsSenior: Boolean = false, // parents are 60+ for the 80D parents cap (#228)
+    val preventiveCheckup: Double = 0.0, // old only, ₹5,000 sub-limit within the 80D caps (#228)
     val nps80CCD1B: Double = 0.0, // old only, capped
     val homeLoanInterest: Double = 0.0, // old only, capped
     val hraExemption: Double = 0.0, // old only
