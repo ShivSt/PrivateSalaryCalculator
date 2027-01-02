@@ -12,6 +12,6 @@ data class SettingsSnapshot(
     val dynamicColor: Boolean = false,
     val hapticFeedback: Boolean = true,
     val blockScreenshots: Boolean = false,
-    val navBarStyle: NavBarStyle = NavBarStyle.FLOATING,
+    val navBarStyle: NavBarStyle = NavBarStyle.CLASSIC,
     val moreLayout: MoreLayout = MoreLayout.LIST,
 )
