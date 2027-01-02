@@ -20,6 +20,7 @@ import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
+import app.shiv.salarycalc.ui.theme.Spacing
 
 @Composable
 fun SalaryRegimeCheckSection(
@@ -89,7 +90,7 @@ fun SalaryRegimeCheckSection(
             stringResource(R.string.salary_regime_comparison, otherDisplayName),
             formatInr(otherTax),
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.Sm))
         Text(
             text = headline,
             style = MaterialTheme.typography.titleMedium,
@@ -101,13 +102,13 @@ fun SalaryRegimeCheckSection(
                     LocalSalaryCalcColors.current.positive
                 },
         )
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(Spacing.Xxs))
         Text(
             text = detail,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.Sm))
         Text(
             text = note,
             style = MaterialTheme.typography.labelSmall,

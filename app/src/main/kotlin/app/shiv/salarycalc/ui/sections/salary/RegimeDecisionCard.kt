@@ -27,6 +27,7 @@ import app.shiv.salarycalc.model.SalaryResult
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.formatInr
+import app.shiv.salarycalc.ui.theme.Spacing
 
 /**
  * Collapsible side-by-side New vs Old regime decision card (#214).
@@ -74,7 +75,7 @@ fun RegimeDecisionCard(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Spacing.SmallGap))
         Text(
             stringResource(R.string.salary_regime_decision_caveat),
             style = MaterialTheme.typography.labelSmall,
@@ -97,12 +98,12 @@ fun RegimeDecisionCard(
                     heading = stringResource(R.string.salary_regime_decision_new_heading),
                     result = newResult,
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Spacing.MediumGap))
                 RegimeColumn(
                     heading = stringResource(R.string.salary_regime_decision_old_heading),
                     result = oldResult,
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Spacing.MediumGap))
                 HorizontalDivider(
                     Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.surfaceVariant,
@@ -126,7 +127,7 @@ private fun RegimeColumn(
     heading: String,
     result: SalaryResult,
 ) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = Spacing.RowVertical)) {
         Text(
             heading,
             style = MaterialTheme.typography.titleSmall,

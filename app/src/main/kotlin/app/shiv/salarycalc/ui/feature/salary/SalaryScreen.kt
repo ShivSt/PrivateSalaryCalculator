@@ -23,6 +23,8 @@ import app.shiv.salarycalc.ui.components.rememberHapticClick
 import app.shiv.salarycalc.ui.sections.salary.SalaryInputSections
 import app.shiv.salarycalc.ui.sections.salary.SalaryResultsSection
 import app.shiv.salarycalc.ui.state.CalculatorState
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 @Composable
 fun SalaryScreen(
@@ -45,13 +47,13 @@ fun SalaryScreen(
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(UiDimensions.SmallIconSize),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Spacing.StandardGap))
                     Text(stringResource(R.string.reset_salary_inputs))
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.BottomBreathingRoom))
         },
     )
 }

@@ -50,6 +50,8 @@ import app.shiv.salarycalc.ui.sections.tax.TaxOtherRegimeLine
 import app.shiv.salarycalc.ui.sections.tax.TaxRegimeDetailCard
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToInt
 
@@ -91,7 +93,7 @@ fun TaxScreen(
         },
         results = {
             AnimatedVisibility(visible = hasIncome) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.Xxl)) {
                     PeriodSelector(
                         monthlyView = monthlyView,
                         onMonthlyViewChange = { monthlyView = it },
@@ -117,14 +119,14 @@ fun TaxScreen(
                         ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.Xs),
                     )
                 }
             }
 
             if (!hasIncome) {
                 Box(
-                    Modifier.fillMaxWidth().padding(24.dp),
+                    Modifier.fillMaxWidth().padding(Spacing.Wide),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -143,14 +145,14 @@ fun TaxScreen(
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(UiDimensions.SmallIconSize),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Spacing.StandardGap))
                     Text(stringResource(R.string.reset_tax_inputs))
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.BottomBreathingRoom))
         },
     )
 }

@@ -41,6 +41,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 /** Generic single-choice chip row (used for the age band). */
 @Composable
@@ -53,7 +55,7 @@ fun <T> ChipChooser(
 ) {
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.StandardGap),
     ) {
         options.forEach { option ->
             val hapticSelect = rememberHapticClick { onSelected(option) }
@@ -71,7 +73,7 @@ fun <T> ChipChooser(
                         enabled = true,
                         selected = option == selected,
                     ),
-                modifier = Modifier.padding(vertical = 2.dp),
+                modifier = Modifier.padding(vertical = Spacing.Xxs),
             )
         }
     }
@@ -203,7 +205,7 @@ fun <T> CompactDropdownSelector(
                         Icon(
                             imageVector = leadingIcon,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(UiDimensions.SmallIconSize),
                         )
                     }
                 } else {

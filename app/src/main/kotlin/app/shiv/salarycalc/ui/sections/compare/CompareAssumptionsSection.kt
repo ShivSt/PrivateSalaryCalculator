@@ -21,6 +21,7 @@ import app.shiv.salarycalc.model.TaxData
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatInr
+import app.shiv.salarycalc.ui.theme.Spacing
 
 @Composable
 fun CompareAssumptionsSection(assumptions: SalaryAssumptions) {
@@ -56,7 +57,7 @@ fun CompareAssumptionsSection(assumptions: SalaryAssumptions) {
             stringResource(R.string.label_age_group),
             assumptions.ageBand.displayLabel(),
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.StandardGap))
         Text(
             stringResource(R.string.compare_assumptions_note),
             style = MaterialTheme.typography.labelSmall,
@@ -74,7 +75,7 @@ private fun AssumptionRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp),
+                .padding(vertical = Spacing.RowVertical),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(

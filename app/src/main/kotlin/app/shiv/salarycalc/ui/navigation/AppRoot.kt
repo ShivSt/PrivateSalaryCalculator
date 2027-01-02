@@ -27,7 +27,9 @@ import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.components.LocalBottomContentSpacer
 import app.shiv.salarycalc.ui.components.LocalHapticsEnabled
 import app.shiv.salarycalc.ui.theme.NavBarStyle
+import app.shiv.salarycalc.ui.theme.NavigationDimensions
 import app.shiv.salarycalc.ui.theme.SalaryCalcTheme
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 
@@ -96,7 +98,7 @@ internal fun AppRoot(
         }
     CompositionLocalProvider(
         LocalHapticsEnabled provides hapticsEnabled,
-        LocalBottomContentSpacer provides if (navBarStyle == NavBarStyle.FLOATING) 88.dp else 0.dp,
+        LocalBottomContentSpacer provides if (navBarStyle == NavBarStyle.FLOATING) NavigationDimensions.FloatingBottomContentInset else Spacing.Zero,
     ) {
         SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->

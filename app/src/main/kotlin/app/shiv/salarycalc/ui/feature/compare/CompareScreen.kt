@@ -40,6 +40,8 @@ import app.shiv.salarycalc.ui.sections.compare.OfferEditorSection
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.state.OfferProfileState
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 /**
  * Side-by-side job-offer comparison (issue #23). Two in-memory profiles (CTC, basic %,
@@ -118,9 +120,9 @@ fun CompareScreen(
                     Icon(
                         imageVector = Icons.Filled.SwapHoriz,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(UiDimensions.SmallIconSize),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Spacing.StandardGap))
                     Text(stringResource(R.string.compare_swap_button))
                 }
             }
@@ -132,9 +134,9 @@ fun CompareScreen(
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(UiDimensions.SmallIconSize),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Spacing.StandardGap))
                     Text(stringResource(R.string.compare_reset_button))
                 }
             }
@@ -142,9 +144,9 @@ fun CompareScreen(
                 stringResource(R.string.compare_memory_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = Spacing.Xs, vertical = Spacing.Sm),
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.BottomBreathingRoom))
         },
     )
 }

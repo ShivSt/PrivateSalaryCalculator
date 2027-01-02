@@ -4,6 +4,7 @@ package app.shiv.salarycalc
 
 import app.shiv.salarycalc.ui.feature.more.GlossaryCategory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -131,6 +132,27 @@ class UiTestContractGuardTest {
             "CompareAmountEditingRegressionTest must register every Offer amount label",
             amountLabelResources(File(uiRoot, "sections/compare/OfferEditorSection.kt")),
             CompareAmountCases.labelResourceNames.toSet(),
+        )
+    }
+
+    @Test
+    fun uiSpacingComesFromCommonTokens() {
+        val uiRoot = appFile("src/main/kotlin/app/shiv/salarycalc/ui")
+        val rawDp =
+            Regex("""(?<![\w.])(\d+(?:\.\d+)?)\.dp\b""")
+        val offenders =
+            uiRoot
+                .walkTopDown()
+                .filter { it.isFile && it.extension == "kt" && it.parentFile?.name != "theme" }
+                .flatMap { file ->
+                    file.readText().lineSequence().mapIndexed { index, line ->
+                        if (rawDp.containsMatchIn(line)) "${file.name}:${index + 1}: ${line.trim()}" else null
+                    }
+                }.filterNotNull()
+                .toList()
+        assertTrue(
+            "Use Spacing / UiDimensions / NavigationDimensions instead of raw .dp literals: $offenders",
+            offenders.isEmpty(),
         )
     }
 

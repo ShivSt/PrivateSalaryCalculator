@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.ui.components.AdaptiveScreen
 import app.shiv.salarycalc.ui.components.SectionCard
+import app.shiv.salarycalc.ui.theme.Spacing
 
 /** Categorized, opt-in Glossary on the More tab (#267). */
 @Composable
@@ -34,11 +35,11 @@ internal fun GlossaryScreen(modifier: Modifier = Modifier) {
                             .semantics { heading() }
                             .testTag("glossary_category_${section.category.name}"),
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Spacing.MediumGap))
                 section.terms.forEachIndexed { index, term ->
                     if (index > 0) {
                         HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 10.dp),
+                            modifier = Modifier.padding(vertical = Spacing.DividerVertical),
                             color = MaterialTheme.colorScheme.surfaceVariant,
                         )
                     }
@@ -48,7 +49,7 @@ internal fun GlossaryScreen(modifier: Modifier = Modifier) {
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.testTag("glossary_term_${term.termRes}"),
                     )
-                    Spacer(Modifier.height(2.dp))
+                    Spacer(Modifier.height(Spacing.Xxs))
                     Text(
                         text = stringResource(term.definitionRes),
                         style = MaterialTheme.typography.bodyMedium,
@@ -57,6 +58,6 @@ internal fun GlossaryScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Spacing.MediumGap))
     }
 }

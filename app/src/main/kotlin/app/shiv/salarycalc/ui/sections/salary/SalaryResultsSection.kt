@@ -39,6 +39,7 @@ import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
+import app.shiv.salarycalc.ui.theme.Spacing
 
 @Composable
 fun SalaryResultsSection(state: CalculatorState) {
@@ -69,7 +70,7 @@ fun SalaryResultsSection(state: CalculatorState) {
                 )
             }
         } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.ContentGap)) {
                 StatTile(
                     label = stringResource(R.string.salary_tile_monthly_take_home),
                     value = formatInr(result.monthlyInHand),
@@ -105,7 +106,7 @@ fun SalaryResultsSection(state: CalculatorState) {
                     emphasize = true,
                 )
                 HorizontalDivider(
-                    Modifier.padding(vertical = 8.dp),
+                    Modifier.padding(vertical = Spacing.Md),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
@@ -135,7 +136,7 @@ fun SalaryResultsSection(state: CalculatorState) {
                     )
                 }
                 HorizontalDivider(
-                    Modifier.padding(vertical = 8.dp),
+                    Modifier.padding(vertical = Spacing.Md),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
@@ -178,7 +179,7 @@ fun SalaryResultsSection(state: CalculatorState) {
                     valueColor = MaterialTheme.colorScheme.error,
                 )
                 HorizontalDivider(
-                    Modifier.padding(vertical = 8.dp),
+                    Modifier.padding(vertical = Spacing.Md),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
@@ -249,7 +250,7 @@ fun SalaryResultsSection(state: CalculatorState) {
                     emphasize = true,
                     valueColor = moneyColors.positive,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 val noteParts = mutableListOf<String>()
                 noteParts.add(
                     stringResource(
@@ -310,7 +311,7 @@ fun SalaryResultsSection(state: CalculatorState) {
         }
     } else {
         Box(
-            Modifier.fillMaxWidth().padding(24.dp),
+            Modifier.fillMaxWidth().padding(Spacing.Wide),
             contentAlignment = Alignment.Center,
         ) {
             Text(

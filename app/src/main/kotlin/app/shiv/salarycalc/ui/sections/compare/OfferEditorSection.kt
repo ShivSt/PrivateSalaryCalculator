@@ -24,6 +24,7 @@ import app.shiv.salarycalc.ui.components.fields.RegimeSelector
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.OfferProfileState
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.toAmount
 
 @Composable
@@ -70,12 +71,12 @@ fun OfferEditorSection(
             onValueChange = { state.ctc = it },
             maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Spacing.MediumGap))
         BasicPercentSlider(
             value = state.basicPercent,
             onValueChange = { state.basicPercent = it },
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.Sm))
         RegimeSelector(
             selected = state.regime,
             onSelected = { state.regime = it },
