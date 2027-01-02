@@ -49,13 +49,13 @@ class SettingsResetTest : ComposeUiTestBase() {
         openMoreTab()
         openMoreEntry(MoreRoute.SETTINGS)
         composeRule.onNodeWithText("Dark").performScrollTo().performClick()
-        composeRule.onNodeWithText("Classic").performScrollTo().performClick()
+        composeRule.onNodeWithText("Floating").performScrollTo().performClick()
         composeRule.onNodeWithText("Cards").performScrollTo().performClick()
         composeRule.onNodeWithTag("haptic_feedback_switch").performScrollTo().performClick()
         composeRule.waitForIdle()
         val before = SettingsStore(composeRule.activity).snapshot()
         assertEquals(ThemeMode.DARK, before.themeMode)
-        assertEquals(NavBarStyle.CLASSIC, before.navBarStyle)
+        assertEquals(NavBarStyle.FLOATING, before.navBarStyle)
         assertEquals(MoreLayout.CARDS, before.moreLayout)
         assertFalse(before.hapticFeedback)
 
@@ -67,7 +67,7 @@ class SettingsResetTest : ComposeUiTestBase() {
             composeRule.mainClock.advanceTimeByFrame()
             assertEquals(SettingsSnapshot(), SettingsStore(composeRule.activity).snapshot())
             composeRule.onNodeWithText("System").assertIsSelected()
-            composeRule.onNodeWithText("Floating").assertIsSelected()
+            composeRule.onNodeWithText("Classic").assertIsSelected()
             composeRule.onNodeWithText("List").assertIsSelected()
             composeRule
                 .onNodeWithText(composeRule.activity.getString(R.string.settings_reset_done))
@@ -80,7 +80,7 @@ class SettingsResetTest : ComposeUiTestBase() {
             composeRule.mainClock.advanceTimeByFrame()
             assertEquals(before, SettingsStore(composeRule.activity).snapshot())
             composeRule.onNodeWithText("Dark").assertIsSelected()
-            composeRule.onNodeWithText("Classic").assertIsSelected()
+            composeRule.onNodeWithText("Floating").assertIsSelected()
         } finally {
             composeRule.mainClock.autoAdvance = true
         }

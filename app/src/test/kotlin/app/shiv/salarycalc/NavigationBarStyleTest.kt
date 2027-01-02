@@ -23,22 +23,22 @@ internal object NavigationBarStyleCases {
 
 class NavigationBarStyleTest : ComposeUiTestBase() {
     @Test
-    fun navBarStyleDefaultsToFloating_andPersistsAcrossSettingsVisits() {
+    fun navBarStyleDefaultsToClassic_andPersistsAcrossSettingsVisits() {
         openMoreTab()
         openMoreEntry(MoreRoute.SETTINGS)
-        composeRule.onNodeWithText("Floating").assertIsSelected()
-        composeRule.onNodeWithTag("floating_nav_bar").assertExists()
-
-        composeRule.onNodeWithText("Classic").performScrollTo().performClick()
-        assertEquals(NavBarStyle.CLASSIC, SettingsStore(composeRule.activity).navBarStyle)
+        composeRule.onNodeWithText("Classic").assertIsSelected()
         composeRule.onNodeWithTag("classic_nav_bar").assertExists()
-        assertFlatBackToMoreHome()
 
-        openMoreEntry(MoreRoute.SETTINGS)
-        composeRule.onNodeWithText("Classic").performScrollTo().assertIsSelected()
         composeRule.onNodeWithText("Floating").performScrollTo().performClick()
         assertEquals(NavBarStyle.FLOATING, SettingsStore(composeRule.activity).navBarStyle)
         composeRule.onNodeWithTag("floating_nav_bar").assertExists()
+        assertFlatBackToMoreHome()
+
+        openMoreEntry(MoreRoute.SETTINGS)
+        composeRule.onNodeWithText("Floating").performScrollTo().assertIsSelected()
+        composeRule.onNodeWithText("Classic").performScrollTo().performClick()
+        assertEquals(NavBarStyle.CLASSIC, SettingsStore(composeRule.activity).navBarStyle)
+        composeRule.onNodeWithTag("classic_nav_bar").assertExists()
     }
 
     @Test
@@ -65,7 +65,7 @@ class NavigationBarStyleTest : ComposeUiTestBase() {
 
     @Test
     fun floatingNavPillGlideTargetsSelectedTab() {
-        // style defaults to FLOATING
+        selectNavBarStyle(NavBarStyle.FLOATING)
         val before =
             composeRule
                 .onNodeWithTag("floating_nav_pill")
