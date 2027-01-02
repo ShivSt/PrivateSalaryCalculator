@@ -25,6 +25,7 @@ import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
+import app.shiv.salarycalc.ui.theme.Spacing
 
 /** Tax breakup in either annual or monthly figures (#229); monthly values are annual / 12. */
 @Composable
@@ -57,7 +58,7 @@ fun TaxRegimeDetailCard(
             emphasize = true,
         )
         HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
+            Modifier.padding(vertical = Spacing.Md),
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
@@ -75,7 +76,7 @@ fun TaxRegimeDetailCard(
         }
         ResultRow(stringResource(R.string.row_cess), formatInr(r.cess / divisor))
         HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
+            Modifier.padding(vertical = Spacing.Md),
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
@@ -86,7 +87,7 @@ fun TaxRegimeDetailCard(
         if (!monthlyView) {
             ResultRow(stringResource(R.string.row_per_month), formatInr(r.monthlyTax))
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Spacing.SmallGap))
         Text(
             stringResource(R.string.tax_effective_rate, formatDecimal(r.effectiveRate, 2)),
             style = MaterialTheme.typography.labelSmall,
@@ -117,7 +118,7 @@ fun TaxOtherRegimeLine(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Spacing.TilePadding)) {
             Text(
                 stringResource(
                     R.string.tax_other_heading,
@@ -127,7 +128,7 @@ fun TaxOtherRegimeLine(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(Spacing.Xxs))
             Text(
                 stringResource(R.string.tax_other_body, verdict),
                 style = MaterialTheme.typography.bodyMedium,

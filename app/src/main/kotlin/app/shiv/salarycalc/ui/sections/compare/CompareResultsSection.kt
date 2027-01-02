@@ -22,6 +22,7 @@ import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.StatTile
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
+import app.shiv.salarycalc.ui.theme.Spacing
 
 @Composable
 fun CompareResultsSection(
@@ -62,7 +63,7 @@ fun CompareResultsSection(
             else -> MaterialTheme.colorScheme.onSurface
         }
     SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.ContentGap)) {
             StatTile(
                 label = stringResource(R.string.compare_tile_a_monthly),
                 value = formatInr(a.monthlyInHand),
@@ -74,16 +75,16 @@ fun CompareResultsSection(
                 modifier = Modifier.weight(1f),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.ContentGap))
         Text(
             verdict,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = diffColor,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.ContentGap))
         HorizontalDivider(
-            Modifier.padding(vertical = 4.dp),
+            Modifier.padding(vertical = Spacing.RowVertical),
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
@@ -105,7 +106,7 @@ fun CompareResultsSection(
             formatInr(b.incomeTax),
         )
         HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
+            Modifier.padding(vertical = Spacing.Md),
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
@@ -127,7 +128,7 @@ fun CompareResultsSection(
             formatInr(b.incomeTax / 12.0),
         )
         HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
+            Modifier.padding(vertical = Spacing.Md),
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
@@ -151,7 +152,7 @@ fun CompareResultsSection(
             signedInr(diffTax),
             emphasize = !monthlyView,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.StandardGap))
         Text(
             stringResource(R.string.compare_note),
             style = MaterialTheme.typography.labelSmall,

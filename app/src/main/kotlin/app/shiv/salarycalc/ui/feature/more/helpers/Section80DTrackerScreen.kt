@@ -27,6 +27,7 @@ import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToLong
 
@@ -64,7 +65,7 @@ fun Section80DTrackerScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_80d_self),
                 state.d80dSelf,
@@ -72,7 +73,7 @@ fun Section80DTrackerScreen(
                 supporting = stringResource(R.string.supporting_80d_self, formatInr(selfCap)),
                 maxValue = selfCap,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             LabeledSwitch(
                 label = stringResource(R.string.label_80d_parents_senior),
                 checked = state.parentsSenior,
@@ -85,7 +86,7 @@ fun Section80DTrackerScreen(
                 supporting = stringResource(R.string.supporting_80d_parents, formatInr(parentsCap)),
                 maxValue = parentsCap,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_80d_preventive),
                 state.d80dPreventive,
@@ -93,9 +94,9 @@ fun Section80DTrackerScreen(
                 supporting = stringResource(R.string.supporting_80d_preventive, formatInr(preventiveCap)),
                 maxValue = preventiveCap,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             HorizontalDivider(
-                Modifier.padding(vertical = 8.dp),
+                Modifier.padding(vertical = Spacing.Md),
                 color = MaterialTheme.colorScheme.surfaceVariant,
             )
             ResultRow(
@@ -111,7 +112,7 @@ fun Section80DTrackerScreen(
                 formatInr(summary.preventiveApplied),
             )
             HorizontalDivider(
-                Modifier.padding(vertical = 8.dp),
+                Modifier.padding(vertical = Spacing.Md),
                 color = MaterialTheme.colorScheme.surfaceVariant,
             )
             ResultRow(
@@ -136,11 +137,11 @@ fun Section80DTrackerScreen(
                         MaterialTheme.colorScheme.error
                     },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             Button(onClick = hapticApply, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.button_use_total_as_80d))
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             Text(
                 stringResource(R.string.tracker_80d_use_note),
                 style = MaterialTheme.typography.labelSmall,

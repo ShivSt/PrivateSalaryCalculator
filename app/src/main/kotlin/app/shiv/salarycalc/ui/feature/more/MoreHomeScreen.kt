@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.ui.components.AdaptiveScreen
 import app.shiv.salarycalc.ui.components.CardShape
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 /** Categorized home for the More tab, rendered as grouped list cards or a 2-column grid (#264, #266, #269). */
 @Composable
@@ -61,13 +63,13 @@ internal fun MoreHomeScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = CardShape,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = UiDimensions.CardElevation),
                     ) {
                         Column {
                             entries.forEachIndexed { index, entry ->
                                 if (index > 0) {
                                     HorizontalDivider(
-                                        modifier = Modifier.padding(horizontal = 18.dp),
+                                        modifier = Modifier.padding(horizontal = Spacing.CardPadding),
                                         color = MaterialTheme.colorScheme.surfaceVariant,
                                     )
                                 }
@@ -76,7 +78,6 @@ internal fun MoreHomeScreen(
                         }
                     }
                     // Reduce extra spacing between lists
-                    // Spacer(Modifier.height(14.dp))
                 }
             }
         }
@@ -85,9 +86,9 @@ internal fun MoreHomeScreen(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 modifier = modifier.testTag("more_cards_grid"),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(Spacing.ScreenHorizontal),
+                verticalArrangement = Arrangement.spacedBy(Spacing.ContentGap),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.ContentGap),
             ) {
                 for (category in MoreCategory.entries) {
                     val entries = moreEntries.filter { it.category == category }
@@ -100,7 +101,7 @@ internal fun MoreHomeScreen(
                     }
                 }
                 item(span = { GridItemSpan(2) }) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(Spacing.MediumGap))
                 }
             }
         }
@@ -115,11 +116,10 @@ private fun MoreCategoryHeading(category: MoreCategory) {
         color = MaterialTheme.colorScheme.primary,
         modifier =
             Modifier
-                .padding(horizontal = 4.dp)
+                .padding(horizontal = Spacing.Xs)
                 .semantics { heading() }
                 .testTag("more_category_${category.name}"),
     )
-    Spacer(Modifier.height(8.dp))
 }
 
 @Composable
@@ -127,16 +127,16 @@ private fun MoreIconBadge(icon: ImageVector) {
     Box(
         modifier =
             Modifier
-                .size(36.dp)
+                .size(UiDimensions.IconBadgeSize)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = UiDimensions.ICON_BADGE_ALPHA)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(UiDimensions.MediumIconSize),
         )
     }
 }
@@ -152,11 +152,11 @@ private fun MoreListRow(
                 .fillMaxWidth()
                 .testTag("more_row_${entry.route.name}")
                 .clickable(onClick = onClick)
-                .padding(18.dp),
+                .padding(Spacing.CardPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MoreIconBadge(entry.icon)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Spacing.BadgeGap))
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(entry.route.titleRes),
@@ -185,15 +185,15 @@ private fun MoreCard(
                 .testTag("more_row_${entry.route.name}"),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = UiDimensions.CardElevation),
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(Spacing.TilePadding),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             MoreIconBadge(entry.icon)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.ContentGap))
             Text(
                 text = stringResource(entry.route.titleRes),
                 style = MaterialTheme.typography.titleMedium,

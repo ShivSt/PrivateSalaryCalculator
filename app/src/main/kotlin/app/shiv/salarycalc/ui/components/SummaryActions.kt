@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 /**
  * User-initiated copy/share controls for an estimate. Nothing leaves the app until one of
@@ -70,7 +72,7 @@ fun SummaryActions(
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.StandardGap),
         ) {
             Box(Modifier.weight(1f)) {
                 WithTooltip(tooltip = copyTooltip) {
@@ -81,9 +83,9 @@ fun SummaryActions(
                         Icon(
                             imageVector = Icons.Filled.ContentCopy,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(UiDimensions.SmallIconSize),
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Spacing.StandardGap))
                         Text(copyLabel)
                     }
                 }
@@ -97,15 +99,15 @@ fun SummaryActions(
                         Icon(
                             imageVector = Icons.Filled.Share,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(UiDimensions.SmallIconSize),
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(Spacing.StandardGap))
                         Text(shareLabel)
                     }
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.StandardGap))
         Text(
             text = privacyNote,
             style = MaterialTheme.typography.labelSmall,

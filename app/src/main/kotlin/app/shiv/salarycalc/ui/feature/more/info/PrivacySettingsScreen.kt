@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.ui.components.AdaptiveScreen
 import app.shiv.salarycalc.ui.components.SectionCard
+import app.shiv.salarycalc.ui.theme.Spacing
 
 @Composable
 internal fun PrivacySettingsScreen(modifier: Modifier = Modifier) {
@@ -22,7 +23,7 @@ internal fun PrivacySettingsScreen(modifier: Modifier = Modifier) {
                 stringResource(R.string.about_privacy_intro),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Spacing.MediumGap))
             BulletPoint(stringResource(R.string.privacy_point_no_internet))
             BulletPoint(stringResource(R.string.privacy_point_no_ads))
             BulletPoint(stringResource(R.string.privacy_point_no_analytics))
@@ -35,6 +36,6 @@ internal fun PrivacySettingsScreen(modifier: Modifier = Modifier) {
             BulletPoint(stringResource(R.string.privacy_point_on_device))
             BulletPoint(stringResource(R.string.privacy_point_deps))
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.BottomBreathingRoom))
     }
 }

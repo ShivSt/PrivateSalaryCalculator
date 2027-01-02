@@ -36,6 +36,7 @@ import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatCompactInr
 import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
+import app.shiv.salarycalc.ui.theme.Spacing
 import kotlin.math.roundToInt
 
 @Composable
@@ -55,7 +56,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                     stringResource(R.string.fy_option, it.label, it.assessmentYear)
                 },
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.ContentGap))
             SegmentedSelector(
                 options = listOf(Regime.NEW, Regime.OLD),
                 selected = refRegime,
@@ -63,7 +64,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                 label = { it.displayLabel() },
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(Spacing.Xxl))
             SubHeader(stringResource(R.string.tax_ref_sub_income_slabs))
             val slabs = if (refRegime == Regime.NEW) cfg.newRegime.slabs else oldSlabs(cfg)
             expandSlabs(slabs).forEach { (from, to, rate) ->
@@ -71,7 +72,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
             }
 
             HorizontalDivider(
-                Modifier.padding(vertical = 10.dp),
+                Modifier.padding(vertical = Spacing.DividerVertical),
                 color = MaterialTheme.colorScheme.surfaceVariant,
             )
             SubHeader(stringResource(R.string.tax_ref_sub_deductions))
@@ -133,7 +134,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Spacing.Sm))
                 Text(
                     stringResource(
                         R.string.tax_ref_basic_exemption,
@@ -147,7 +148,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
             }
             ResultRow(stringResource(R.string.tax_ref_cess), pct(cfg.cessRate))
 
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Spacing.Sm))
             val surchargeBands = cfg.surchargeBands
             val surchargeText =
                 surchargeBands
@@ -174,7 +175,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
             )
 
             HorizontalDivider(
-                modifier = Modifier.padding(vertical = 10.dp),
+                modifier = Modifier.padding(vertical = Spacing.DividerVertical),
                 color = MaterialTheme.colorScheme.surfaceVariant,
             )
             Text(
@@ -187,7 +188,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
         val fyIndex = FinancialYear.entries.indexOf(refFy)
         if (fyIndex > 0) {
             val previousFy = FinancialYear.entries[fyIndex - 1]
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(Spacing.Xxl))
             SubHeader(stringResource(R.string.tax_ref_diff_title))
             SectionCard(
                 modifier = Modifier.testTag("tax_ref_diff"),
@@ -196,7 +197,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                     stringResource(R.string.tax_ref_diff_header, previousFy.label, refFy.label),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp).testTag("tax_ref_diff_header"),
+                    modifier = Modifier.padding(bottom = Spacing.Md).testTag("tax_ref_diff_header"),
                 )
                 val changes = taxReferenceChanges(refFy, refRegime)
                 if (changes.isEmpty()) {
@@ -210,7 +211,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                     changes.forEachIndexed { index, change ->
                         if (index > 0) {
                             HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 8.dp),
+                                modifier = Modifier.padding(vertical = Spacing.Md),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
                             )
                         }
@@ -229,7 +230,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(Spacing.Xxl))
         val salaryCfg = TaxData.config(FinancialYear.latest).salary
         ExpandableSectionCard(
             modifier =
@@ -247,7 +248,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 Text(
                     stringResource(
                         R.string.assumptions_pro_tax,
@@ -256,7 +257,7 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 Text(
                     stringResource(
                         R.string.assumptions_pf,
@@ -265,19 +266,19 @@ internal fun TaxReferenceSettingsScreen(modifier: Modifier = Modifier) {
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 Text(
                     stringResource(R.string.assumptions_da),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 Text(
                     stringResource(R.string.assumptions_scope),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.BottomBreathingRoom))
     }
 }
 
@@ -287,7 +288,7 @@ private fun SubHeader(text: String) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(bottom = 4.dp).semantics { heading() },
+        modifier = Modifier.padding(bottom = Spacing.Xs).semantics { heading() },
     )
 }
 

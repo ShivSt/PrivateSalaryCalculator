@@ -29,6 +29,8 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.ui.components.AdaptiveScreen
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.rememberHapticClick
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 private const val GITHUB_REPO_URL = "https://github.com/ShivSt/PrivateSalaryCalculator"
 
@@ -65,22 +67,22 @@ internal fun InfoAboutSettingsScreen(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Spacing.Sm))
             Text(
                 stringResource(R.string.about_tax_data),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             Text(
                 stringResource(R.string.about_license),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             GitHubRepoLink()
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.BottomBreathingRoom))
     }
 }
 
@@ -101,16 +103,16 @@ private fun GitHubRepoLink() {
             Modifier
                 .fillMaxWidth()
                 .clickable(role = Role.Button, onClick = hapticOpen)
-                .padding(vertical = 8.dp),
+                .padding(vertical = Spacing.Md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.OpenInNew,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(UiDimensions.SmallIconSize),
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(Spacing.StandardGap))
         Text(
             text = stringResource(R.string.about_github_repo),
             style = MaterialTheme.typography.bodyMedium,

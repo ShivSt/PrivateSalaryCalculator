@@ -30,6 +30,7 @@ import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -81,14 +82,14 @@ fun HraCalculatorScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 label = stringResource(R.string.label_rent_paid),
                 value = state.hraRent,
                 onValueChange = { state.hraRent = it },
                 maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 label = stringResource(R.string.label_basic_salary_annual),
                 value = state.hraBasic,
@@ -96,7 +97,7 @@ fun HraCalculatorScreen(
                 supporting = stringResource(R.string.supporting_basic_da),
                 maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 label = stringResource(R.string.label_hra_received_annual),
                 value = state.hraReceived,
@@ -105,7 +106,7 @@ fun HraCalculatorScreen(
                 maxValue = InputLimits.MAX_ANNUAL_AMOUNT,
             )
             if (salaryBasic > 0) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Spacing.Sm))
                 OutlinedButton(
                     onClick = hapticFill,
                     modifier = Modifier.fillMaxWidth(),
@@ -113,16 +114,16 @@ fun HraCalculatorScreen(
                     Text(stringResource(R.string.button_fill_hra_from_salary))
                 }
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             MetroCitySwitch(
                 checked = state.hraMetro,
                 onCheckedChange = { state.hraMetro = it },
                 financialYear = state.fy,
             )
             if (hasInputs) {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Spacing.SmallGap))
                 HorizontalDivider(
-                    Modifier.padding(vertical = 8.dp),
+                    Modifier.padding(vertical = Spacing.Md),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
@@ -156,7 +157,7 @@ fun HraCalculatorScreen(
                     formatInr(breakdown.rentMinusTenPercentOfBasic),
                 )
                 HorizontalDivider(
-                    Modifier.padding(vertical = 8.dp),
+                    Modifier.padding(vertical = Spacing.Md),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 ResultRow(
@@ -165,7 +166,7 @@ fun HraCalculatorScreen(
                     emphasize = true,
                     valueColor = LocalSalaryCalcColors.current.positive,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 Button(
                     onClick = hapticUseExemption,
                     modifier = Modifier.fillMaxWidth(),

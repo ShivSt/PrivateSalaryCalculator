@@ -36,6 +36,7 @@ import app.shiv.salarycalc.ui.formatDecimal
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.toAmountOrNull
 import kotlin.math.roundToInt
 
@@ -72,13 +73,13 @@ fun SalaryInputSections(state: CalculatorState) {
             onValueChange = { state.ctc = it },
             maxValue = maxAmount,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.StandardGap))
         Text(
             stringResource(R.string.salary_quick_presets),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Spacing.SmallGap))
         ChipChooser(
             options = ctcPresets,
             selected =
@@ -88,14 +89,14 @@ fun SalaryInputSections(state: CalculatorState) {
             onSelected = { (_, amount) -> state.ctc = amount.toLong().toString() },
             label = { stringResource(it.first) },
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(Spacing.Xxl))
         RegimeSelector(
             selected = state.regime,
             onSelected = { state.regime = it },
         )
         AnimatedVisibility(visible = state.regime == Regime.OLD) {
             Column {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Spacing.MediumGap))
                 AgeBandChooser(
                     selected = state.ageBand,
                     onSelected = { state.ageBand = it },
@@ -147,7 +148,7 @@ fun SalaryInputSections(state: CalculatorState) {
             checked = state.gratuity,
             onCheckedChange = { state.gratuity = it },
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.StandardGap))
         AmountField(
             label = stringResource(R.string.professional_tax_annual_label),
             value = state.proTax,

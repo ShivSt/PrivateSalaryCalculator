@@ -15,6 +15,7 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.model.AgeBand
 import app.shiv.salarycalc.ui.components.ChipChooser
 import app.shiv.salarycalc.ui.displayLabel
+import app.shiv.salarycalc.ui.theme.Spacing
 
 /** Age-band chooser shared by the Salary and Income Tax tabs (#132). */
 @Composable
@@ -29,7 +30,7 @@ fun AgeBandChooser(
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(Spacing.Sm))
         ChipChooser(
             options = AgeBand.entries,
             selected = selected,

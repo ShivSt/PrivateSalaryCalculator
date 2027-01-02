@@ -24,6 +24,7 @@ import app.shiv.salarycalc.ui.components.LabeledSwitch
 import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.feature.more.MoreLayout
 import app.shiv.salarycalc.ui.theme.NavBarStyle
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
 /** Inline Settings home (#264): grouped Lumen-style cards with a reset action (#269). */
@@ -66,7 +67,7 @@ internal fun AppearanceSettingsScreen(
                     checked = dynamicColor,
                     onCheckedChange = onDynamicColorChange,
                     icon = Icons.Filled.AutoAwesome,
-                    modifier = Modifier.padding(horizontal = 18.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.CardPadding),
                 )
             }
             SettingsRowDivider()
@@ -106,7 +107,7 @@ internal fun AppearanceSettingsScreen(
                 checked = hapticFeedback,
                 onCheckedChange = onHapticFeedbackChange,
                 icon = Icons.Filled.Vibration,
-                modifier = Modifier.padding(horizontal = 18.dp),
+                modifier = Modifier.padding(horizontal = Spacing.CardPadding),
                 switchModifier = Modifier.testTag("haptic_feedback_switch"),
             )
             SettingsRowDivider()
@@ -116,7 +117,7 @@ internal fun AppearanceSettingsScreen(
                 checked = blockScreenshots,
                 onCheckedChange = onBlockScreenshotsChange,
                 icon = Icons.Filled.Shield,
-                modifier = Modifier.padding(horizontal = 18.dp),
+                modifier = Modifier.padding(horizontal = Spacing.CardPadding),
             )
         }
 
@@ -126,6 +127,6 @@ internal fun AppearanceSettingsScreen(
         ) {
             SettingsResetRow(onReset = onResetSettings)
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(Spacing.BottomBreathingRoom))
     }
 }

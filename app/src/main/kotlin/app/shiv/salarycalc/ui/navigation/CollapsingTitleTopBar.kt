@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import app.shiv.salarycalc.ui.components.TopBarTooltipIconButton
+import app.shiv.salarycalc.ui.theme.NavigationDimensions
+import app.shiv.salarycalc.ui.theme.Spacing
 
 /**
  * Large title banner that collapses smoothly to the compact bar as content scrolls down
@@ -47,8 +49,8 @@ internal fun rememberCollapsingTopBarBehavior(): TopAppBarScrollBehavior {
     return TopAppBarDefaults.exitUntilCollapsedScrollBehavior(state)
 }
 
-private val CompactBarHeight = 64.dp
-private val ExpandedBarHeight = 104.dp
+private val CompactBarHeight = NavigationDimensions.CompactTopBarHeight
+private val ExpandedBarHeight = NavigationDimensions.ExpandedTopBarHeight
 private const val EXPANDED_TITLE_SCALE = 2f
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,7 +92,7 @@ internal fun CollapsingTitleTopBar(
                     Modifier
                         .fillMaxWidth()
                         .height(barHeight)
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = Spacing.Xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showBack) {
@@ -115,8 +117,8 @@ internal fun CollapsingTitleTopBar(
                             .testTag("collapsing_title")
                             .weight(1f)
                             .padding(
-                                start = if (showBack) 0.dp else 12.dp,
-                                end = 8.dp,
+                                start = if (showBack) Spacing.Zero else Spacing.Xl,
+                                end = Spacing.Md,
                             ),
                 )
                 actions()

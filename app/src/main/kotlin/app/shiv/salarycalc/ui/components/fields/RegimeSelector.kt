@@ -15,6 +15,7 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.displayLabel
+import app.shiv.salarycalc.ui.theme.Spacing
 
 /**
  * New/Old regime selector shared by the Salary tab, the Income Tax tab and both
@@ -34,7 +35,7 @@ fun RegimeSelector(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Spacing.Sm))
         }
         SegmentedSelector(
             options = Regime.entries,

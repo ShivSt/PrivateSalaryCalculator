@@ -28,6 +28,7 @@ import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.toAmount
 import kotlin.math.roundToLong
 
@@ -83,7 +84,7 @@ fun Section80CTrackerScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             ResultRow(
                 stringResource(R.string.tracker_employee_pf_row),
                 if (state.pfIn80c) {
@@ -95,35 +96,35 @@ fun Section80CTrackerScreen(
                     )
                 },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_ppf_annual),
                 state.c80Ppf,
                 { state.c80Ppf = it },
                 maxValue = cap80C,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_elss_annual),
                 state.c80Elss,
                 { state.c80Elss = it },
                 maxValue = cap80C,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_life_insurance_annual),
                 state.c80Life,
                 { state.c80Life = it },
                 maxValue = cap80C,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_tuition_fees_annual),
                 state.c80Tuition,
                 { state.c80Tuition = it },
                 maxValue = cap80C,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_home_loan_principal_annual),
                 state.c80HomePrincipal,
@@ -131,16 +132,16 @@ fun Section80CTrackerScreen(
                 supporting = stringResource(R.string.supporting_home_loan_principal),
                 maxValue = cap80C,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             AmountField(
                 stringResource(R.string.label_other_80c),
                 state.c80Other,
                 { state.c80Other = it },
                 maxValue = cap80C,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             HorizontalDivider(
-                Modifier.padding(vertical = 8.dp),
+                Modifier.padding(vertical = Spacing.Md),
                 color = MaterialTheme.colorScheme.surfaceVariant,
             )
             ResultRow(
@@ -168,7 +169,7 @@ fun Section80CTrackerScreen(
                 stringResource(R.string.tracker_eligible_capped),
                 formatInr(summary.eligible),
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             Text(
                 stringResource(
                     R.string.tracker_percent_used,
@@ -178,7 +179,7 @@ fun Section80CTrackerScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(Spacing.StandardGap))
             Button(
                 onClick = hapticUseTotal,
                 modifier = Modifier.fillMaxWidth(),
@@ -186,7 +187,7 @@ fun Section80CTrackerScreen(
             ) {
                 Text(stringResource(R.string.button_use_total_as_80c))
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             Text(
                 if (state.pfIn80c) {
                     stringResource(R.string.tracker_use_total_note_pf)
