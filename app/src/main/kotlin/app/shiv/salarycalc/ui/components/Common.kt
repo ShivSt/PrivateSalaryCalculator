@@ -70,12 +70,14 @@ import app.shiv.salarycalc.ui.capAmountInput
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.isMalformedAmount
 import app.shiv.salarycalc.ui.mapSanitizedOffset
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 import app.shiv.salarycalc.ui.toAmountOrNull
 import kotlinx.coroutines.flow.drop
 
-/** Corner radius used across the app's cards — generous, Cashew-like. */
-val CardShape = RoundedCornerShape(22.dp)
-val TileShape = RoundedCornerShape(20.dp)
+/** Corner shapes shared across the app, sourced from [UiDimensions] (#290). */
+val CardShape = UiDimensions.CardShape
+val TileShape = UiDimensions.TileShape
 
 /**
  * Responsive screen scaffold: a vertically-scrolling column whose content is
@@ -85,7 +87,7 @@ val TileShape = RoundedCornerShape(20.dp)
 @Composable
 fun AdaptiveScreen(
     modifier: Modifier = Modifier,
-    maxContentWidth: androidx.compose.ui.unit.Dp = 640.dp,
+    maxContentWidth: androidx.compose.ui.unit.Dp = UiDimensions.MaxPhoneContentWidth,
     content: ColumnScopeContent,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -103,8 +105,11 @@ fun AdaptiveScreen(
                     Modifier
                         .widthIn(max = maxContentWidth)
                         .fillMaxWidth()
-                        .padding(horizontal = if (wide) 24.dp else 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                        .padding(
+                            horizontal = if (wide) Spacing.ScreenHorizontalWide else Spacing.ScreenHorizontal,
+                            vertical = Spacing.ScreenVertical,
+                        ),
+                verticalArrangement = Arrangement.spacedBy(Spacing.ContentGap),
             ) {
                 content()
             }
@@ -122,13 +127,13 @@ typealias ColumnScopeContent = @Composable androidx.compose.foundation.layout.Co
 @Composable
 fun AdaptiveTwoPane(
     modifier: Modifier = Modifier,
-    maxContentWidth: Dp = 1200.dp,
+    maxContentWidth: Dp = UiDimensions.MaxTwoPaneContentWidth,
     inputs: ColumnScopeContent,
     results: ColumnScopeContent,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (!isTwoPaneLayout(maxWidth.value)) {
-            val sidePadding = if (maxWidth >= 640.dp) 24.dp else 16.dp
+            val sidePadding = if (maxWidth >= UiDimensions.MaxPhoneContentWidth) Spacing.ScreenHorizontalWide else Spacing.ScreenHorizontal
             Box(
                 modifier =
                     Modifier
@@ -139,10 +144,10 @@ fun AdaptiveTwoPane(
                 Column(
                     modifier =
                         Modifier
-                            .widthIn(max = 640.dp)
+                            .widthIn(max = UiDimensions.MaxPhoneContentWidth)
                             .fillMaxWidth()
-                            .padding(horizontal = sidePadding, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                            .padding(horizontal = sidePadding, vertical = Spacing.ScreenVertical),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.ContentGap),
                 ) {
                     inputs()
                     results()
@@ -158,8 +163,8 @@ fun AdaptiveTwoPane(
                         Modifier
                             .widthIn(max = maxContentWidth)
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            .padding(horizontal = Spacing.ScreenHorizontalWide, vertical = Spacing.ScreenVertical),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.TwoPaneGap),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Column(
@@ -168,7 +173,7 @@ fun AdaptiveTwoPane(
                                 .weight(1f)
                                 .padding(bottom = LocalBottomContentSpacer.current)
                                 .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.ContentGap),
                         content = inputs,
                     )
                     Column(
@@ -177,7 +182,7 @@ fun AdaptiveTwoPane(
                                 .weight(1f)
                                 .padding(bottom = LocalBottomContentSpacer.current)
                                 .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.ContentGap),
                         content = results,
                     )
                 }
@@ -196,9 +201,9 @@ fun SectionCard(
         modifier = modifier.fillMaxWidth(),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = UiDimensions.CardElevation),
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Column(modifier = Modifier.padding(Spacing.CardPadding)) {
             if (title != null) {
                 Text(
                     text = title,
@@ -206,7 +211,7 @@ fun SectionCard(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 10.dp),
+                    modifier = Modifier.padding(vertical = Spacing.DividerVertical),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                 )
             }
@@ -235,7 +240,7 @@ fun ExpandableSectionCard(
         modifier = modifier.fillMaxWidth(),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = UiDimensions.CardElevation),
     ) {
         Column {
             // Padding is inside the clickable modifier so the standard ripple covers the
@@ -244,7 +249,7 @@ fun ExpandableSectionCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(18.dp)
+                        .padding(Spacing.CardPadding)
                         .semantics {
                             stateDescription = if (expanded) expandedState else collapsedState
                         }.clickable(
@@ -276,9 +281,9 @@ fun ExpandableSectionCard(
                 )
             }
             AnimatedVisibility(visible = expanded) {
-                Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+                Column(modifier = Modifier.padding(horizontal = Spacing.CardPadding)) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 10.dp),
+                        modifier = Modifier.padding(vertical = Spacing.DividerVertical),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     )
                     content()
@@ -304,13 +309,13 @@ fun StatTile(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(Spacing.TilePadding)) {
             Text(
                 label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Spacing.SmallGap))
             Text(
                 value,
                 style = MaterialTheme.typography.titleLarge,
@@ -341,21 +346,21 @@ fun ResultRow(
     val resolvedValueColor = valueColor ?: MaterialTheme.colorScheme.onSurface
     val fontScale = LocalDensity.current.fontScale
 
-    if (fontScale >= 1.5f) {
+    if (fontScale >= UiDimensions.LARGE_FONT_SCALE_THRESHOLD) {
         // At large accessibility font sizes a side-by-side row leaves no room for long
         // labels, so stack the value under the label and keep it end-aligned.
         Column(
             modifier =
                 modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = Spacing.RowVertical),
         ) {
             Text(
                 text = label,
                 style = labelStyle,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(Modifier.height(2.dp))
+            Spacer(Modifier.height(Spacing.Xxs))
             Text(
                 text = value,
                 style = MaterialTheme.typography.bodyLarge,
@@ -370,7 +375,7 @@ fun ResultRow(
             modifier =
                 modifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp),
+                    .padding(vertical = Spacing.RowVertical),
         ) {
             val rowMaxWidth = maxWidth
             Row(
@@ -383,7 +388,7 @@ fun ResultRow(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Spacing.BadgeGap))
                 // Cap the value at 55% so a very large number can never squeeze the
                 // label out; it wraps onto a second line instead.
                 Text(
@@ -513,7 +518,7 @@ fun LabeledSwitch(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(vertical = 6.dp),
+                .padding(vertical = Spacing.Sm),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -521,19 +526,19 @@ fun LabeledSwitch(
             Box(
                 modifier =
                     Modifier
-                        .size(36.dp)
+                        .size(UiDimensions.IconBadgeSize)
                         .clip(CircleShape)
-                        .background(iconTint.copy(alpha = 0.12f)),
+                        .background(iconTint.copy(alpha = UiDimensions.ICON_BADGE_ALPHA)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = iconTint,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(UiDimensions.MediumIconSize),
                 )
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Spacing.BadgeGap))
         }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
@@ -545,7 +550,7 @@ fun LabeledSwitch(
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Spacing.BadgeGap))
         Switch(
             checked = checked,
             onCheckedChange = rememberHapticChange(onCheckedChange),

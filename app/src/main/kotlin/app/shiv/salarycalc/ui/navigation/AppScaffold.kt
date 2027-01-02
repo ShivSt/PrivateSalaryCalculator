@@ -70,6 +70,8 @@ import app.shiv.salarycalc.ui.feature.salary.SalaryScreen
 import app.shiv.salarycalc.ui.feature.tax.TaxScreen
 import app.shiv.salarycalc.ui.state.rememberCalculatorState
 import app.shiv.salarycalc.ui.theme.NavBarStyle
+import app.shiv.salarycalc.ui.theme.NavigationDimensions
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.theme.ThemeMode
 
 private val MoreRouteSaver =
@@ -211,13 +213,13 @@ internal fun AppScaffold(
     val barSpace: Dp =
         when (navBarStyle) {
             NavBarStyle.CLASSIC -> {
-                if (classicHidden) 0.dp else 80.dp
+                if (classicHidden) Spacing.Zero else NavigationDimensions.ClassicBarHeight
             }
 
             // The floating capsule is an island over the scrolling content: content flows
             // behind and around all four sides, including below the capsule (#274).
             NavBarStyle.FLOATING -> {
-                0.dp
+                Spacing.Zero
             }
         }
     val animatedBarSpace by animateDpAsState(
@@ -248,7 +250,7 @@ internal fun AppScaffold(
                             optionLabel = {
                                 stringResource(R.string.fy_option, it.label, it.assessmentYear)
                             },
-                            modifier = Modifier.padding(end = 12.dp),
+                            modifier = Modifier.padding(end = Spacing.Xl),
                             leadingIcon = Icons.Filled.CalendarMonth,
                             contentDescription =
                                 stringResource(
@@ -307,8 +309,8 @@ internal fun AppScaffold(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = if (navBarStyle == NavBarStyle.FLOATING) 16.dp else 0.dp)
-                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) 28.dp else 0.dp),
+                    .padding(horizontal = if (navBarStyle == NavBarStyle.FLOATING) NavigationDimensions.FloatingHorizontalMargin else Spacing.Zero)
+                    .padding(bottom = if (navBarStyle == NavBarStyle.FLOATING) NavigationDimensions.FloatingBottomMargin else Spacing.Zero),
         ) {
             when (navBarStyle) {
                 NavBarStyle.FLOATING -> {

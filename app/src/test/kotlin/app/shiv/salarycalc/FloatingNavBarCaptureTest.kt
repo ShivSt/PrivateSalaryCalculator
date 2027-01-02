@@ -5,12 +5,16 @@ package app.shiv.salarycalc
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import app.shiv.salarycalc.ui.feature.more.MoreRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /**
@@ -19,6 +23,16 @@ import org.junit.Test
  * Captures are written to `app/build/captures/` for visual comparison.
  */
 class FloatingNavBarCaptureTest : ComposeUiTestBase() {
+    @Before
+    fun enableFloatingBar() {
+        openMoreTab()
+        openMoreEntry(MoreRoute.SETTINGS)
+        composeRule.onNodeWithText("Floating").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        assertFlatBackToMoreHome()
+        openTab("Salary")
+    }
+
     @Test
     fun floatingBarHasCircularHighlightAndNoBackingBox() {
         composeRule.waitForIdle()

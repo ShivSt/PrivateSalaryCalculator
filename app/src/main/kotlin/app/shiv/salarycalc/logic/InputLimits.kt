@@ -66,6 +66,18 @@ object InputLimits {
         financialYear: FinancialYear,
     ): Double = TaxData.config(financialYear).oldRegime.cap80DFor(ageBand)
 
+    /** Parents' 80D cap when they are senior citizens (60+). */
+    fun section80DParentsCap(
+        parentsSenior: Boolean,
+        financialYear: FinancialYear,
+    ): Double =
+        with(TaxData.config(financialYear).oldRegime) {
+            if (parentsSenior) cap80DSenior else cap80D
+        }
+
+    /** Maximum preventive health check-up deduction under 80D, inside the bucket caps. */
+    const val SECTION_80D_PREVENTIVE_CAP = 5_000.0
+
     fun section80CCD1BCap(financialYear: FinancialYear): Double = TaxData.config(financialYear).oldRegime.cap80CCD1B
 
     fun homeLoanInterestCap(financialYear: FinancialYear): Double = TaxData.config(financialYear).oldRegime.capHomeLoanInterest

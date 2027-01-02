@@ -65,6 +65,42 @@ class OfferProfileState(
         dOther = defaults.dOther
     }
 
+    /** Exchanges every field with [other] in place so saver-backed holders keep their identity (#230). */
+    fun swapWith(other: OfferProfileState) {
+        val snapshot = copyOf()
+        applyFrom(other)
+        other.applyFrom(snapshot)
+    }
+
+    private fun copyOf(): OfferProfileState =
+        OfferProfileState(
+            ctc = ctc,
+            basicPercent = basicPercent,
+            regime = regime,
+            metro = metro,
+            employerNps = employerNps,
+            d80c = d80c,
+            d80d = d80d,
+            dNps1b = dNps1b,
+            dHome = dHome,
+            dHra = dHra,
+            dOther = dOther,
+        )
+
+    private fun applyFrom(s: OfferProfileState) {
+        ctc = s.ctc
+        basicPercent = s.basicPercent
+        regime = s.regime
+        metro = s.metro
+        employerNps = s.employerNps
+        d80c = s.d80c
+        d80d = s.d80d
+        dNps1b = s.dNps1b
+        dHome = s.dHome
+        dHra = s.dHra
+        dOther = s.dOther
+    }
+
     fun toOfferProfile(assumptions: SalaryAssumptions): OfferProfile {
         val ctcAmount = ctc.toAmount()
         val basic = ctcAmount * basicPercent / 100.0

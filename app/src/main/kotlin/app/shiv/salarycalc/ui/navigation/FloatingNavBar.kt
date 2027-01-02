@@ -53,6 +53,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.shiv.salarycalc.ui.components.rememberHapticClick
+import app.shiv.salarycalc.ui.theme.NavigationDimensions
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 import kotlin.math.roundToInt
 
 /** Shared tab descriptor for both the floating and classic navigation bars (#265). */
@@ -61,10 +64,10 @@ internal data class NavTab(
     val icon: ImageVector,
 )
 
-private val ExpandedHeight = 72.dp
-private val CompactHeight = 56.dp
-private val HighlightInset = 4.dp
-private val RippleSize = 48.dp
+private val ExpandedHeight = NavigationDimensions.FloatingExpandedHeight
+private val CompactHeight = NavigationDimensions.FloatingCompactHeight
+private val HighlightInset = NavigationDimensions.FloatingHighlightInset
+private val RippleSize = NavigationDimensions.FloatingRippleSize
 private val CapsuleShape = RoundedCornerShape(percent = 50)
 
 /**
@@ -96,13 +99,13 @@ internal fun FloatingNavBar(
                 .testTag("floating_nav_bar"),
         shape = CapsuleShape,
         color = Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(0.5.dp, colors.copy(alpha = 0.12f)),
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(NavigationDimensions.GlassBorderWidth, colors.copy(alpha = UiDimensions.GLASS_BORDER_ALPHA)),
+        tonalElevation = Spacing.Zero,
+        shadowElevation = Spacing.Zero,
     ) {
         Box(modifier = Modifier.height(barHeight)) {
             NativeGlassBlur(
-                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.50f),
+                tint = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.90f),
                 modifier = Modifier.fillMaxSize().clip(CapsuleShape),
             )
             BoxWithConstraints(Modifier.fillMaxWidth().height(barHeight)) {
@@ -155,7 +158,7 @@ internal fun FloatingNavBar(
                                         .clip(CircleShape)
                                         .clickable(
                                             interactionSource = remember { MutableInteractionSource() },
-                                            indication = ripple(color = colors.copy(alpha = 0.12f)),
+                                            indication = ripple(color = colors.copy(alpha = UiDimensions.GLASS_BORDER_ALPHA)),
                                             onClick = hapticSelect,
                                         ).semantics { contentDescription = title },
                                 contentAlignment = Alignment.Center,

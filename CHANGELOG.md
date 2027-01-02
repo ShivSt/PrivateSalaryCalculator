@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Split 80D tracker on the More tab (Tools): independent self/family and parents caps, parents-senior flag and a ₹5,000 preventive check-up sub-limit within those caps, with one-tap apply feeding `TaxCalculator.computeOld`; both FYs and all age/senior combinations are covered (#228).
+- Collapsible "New vs Old regime" decision card on the Salary tab showing both regimes' annual/monthly in-hand, income tax and differences for the same CTC and shared assumptions, with a caveat that actual figures depend on deductions entered (#214).
+- "Swap Offer A and Offer B" action on Compare (including saved-instance state), with tooltip, content description and haptic click (#230).
+- Annual/Monthly breakdown switch shared by Salary, Tax and Compare tabs, with monthly values equal to annual / 12 (#229).
+
+### Changed
+- Default bottom navigation style is now Classic; the floating glass capsule remains opt-in in Settings.
+- Floating glass capsule opacity raised to 90% so it reads more solid while content stays visible around its margins (#274).
+- Single source of truth for padding, spacing and recurring UI measurements in `ui/theme/` (`Spacing`, `UiDimensions`, `NavigationDimensions`), unifying section/category heading gaps across More List and Appearance/Settings and guarding against raw `.dp` literals elsewhere (#290).
+- `MainActivity` now owns one screenshot-blocking state shared by Compose and `FLAG_SECURE`, removing the duplicate Activity field and callback (#210).
+
 ## [1.7.4] - 2026-12-31
 
 ### Fixed

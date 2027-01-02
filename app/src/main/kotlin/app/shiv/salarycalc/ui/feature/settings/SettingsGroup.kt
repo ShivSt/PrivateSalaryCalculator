@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import app.shiv.salarycalc.R
 import app.shiv.salarycalc.ui.components.CardShape
 import app.shiv.salarycalc.ui.components.SegmentedSelector
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 /**
  * Lumen-inspired grouped settings card: a semantic section heading above one clipped
@@ -54,27 +56,24 @@ internal fun SettingsGroup(
         color = MaterialTheme.colorScheme.primary,
         modifier =
             Modifier
-                .padding(start = 18.dp, top = 6.dp)
+                .padding(start = Spacing.CardPadding, top = Spacing.Sm)
                 .semantics { heading() }
                 .testTag("settings_group_$tag"),
     )
-    Spacer(Modifier.height(8.dp))
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = UiDimensions.CardElevation),
     ) {
         Column(content = content)
     }
-    // Reduce Extra spacing between sections in Apearance Screen
-    // Spacer(Modifier.height(14.dp))
 }
 
 @Composable
 internal fun SettingsRowDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(horizontal = 18.dp),
+        modifier = Modifier.padding(horizontal = Spacing.CardPadding),
         color = MaterialTheme.colorScheme.surfaceVariant,
     )
 }
@@ -87,16 +86,16 @@ internal fun SettingsIconBadge(
     Box(
         modifier =
             Modifier
-                .size(36.dp)
+                .size(UiDimensions.IconBadgeSize)
                 .clip(CircleShape)
-                .background(tint.copy(alpha = 0.12f)),
+                .background(tint.copy(alpha = UiDimensions.ICON_BADGE_ALPHA)),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = tint,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(UiDimensions.MediumIconSize),
         )
     }
 }
@@ -112,18 +111,18 @@ internal fun <T> SettingsPickerRow(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.Card, vertical = Spacing.Xl),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SettingsIconBadge(icon, MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Spacing.BadgeGap))
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f),
             )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Spacing.MediumGap))
         SegmentedSelector(
             options = options,
             selected = selected,
@@ -144,11 +143,11 @@ internal fun SettingsResetRow(
                 .fillMaxWidth()
                 .testTag("settings_reset_row")
                 .clickable(onClick = onReset)
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .padding(horizontal = Spacing.Card, vertical = Spacing.Xxl),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SettingsIconBadge(Icons.Filled.RestartAlt, MaterialTheme.colorScheme.error)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Spacing.BadgeGap))
         Text(
             text = stringResource(R.string.settings_reset_all),
             style = MaterialTheme.typography.bodyLarge,

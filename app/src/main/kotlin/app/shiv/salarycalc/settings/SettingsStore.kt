@@ -62,12 +62,12 @@ class SettingsStore(
             prefs.edit(commit = true) { putBoolean(KEY_BLOCK_SCREENSHOTS, value) }
         }
 
-    /** Bottom navigation style (#265). Floating by default. */
+    /** Bottom navigation style (#265). Classic by default; Floating is opt-in. */
     var navBarStyle: NavBarStyle
         get() =
             runCatching {
-                NavBarStyle.valueOf(prefs.getString(KEY_NAV_BAR_STYLE, NavBarStyle.FLOATING.name)!!)
-            }.getOrDefault(NavBarStyle.FLOATING)
+                NavBarStyle.valueOf(prefs.getString(KEY_NAV_BAR_STYLE, NavBarStyle.CLASSIC.name)!!)
+            }.getOrDefault(NavBarStyle.CLASSIC)
         set(value) {
             prefs.edit { putString(KEY_NAV_BAR_STYLE, value.name) }
         }

@@ -27,7 +27,9 @@ import app.shiv.salarycalc.settings.SettingsStore
 import app.shiv.salarycalc.ui.components.LocalBottomContentSpacer
 import app.shiv.salarycalc.ui.components.LocalHapticsEnabled
 import app.shiv.salarycalc.ui.theme.NavBarStyle
+import app.shiv.salarycalc.ui.theme.NavigationDimensions
 import app.shiv.salarycalc.ui.theme.SalaryCalcTheme
+import app.shiv.salarycalc.ui.theme.Spacing
 import app.shiv.salarycalc.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
 
@@ -37,12 +39,12 @@ internal fun AppRoot(
     store: SettingsStore,
     requestedTab: Int?,
     onRequestedTabHandled: () -> Unit,
-    onBlockScreenshotsFlagChanged: (Boolean) -> Unit,
+    blockScreenshots: Boolean,
+    onBlockScreenshotsChange: (Boolean) -> Unit,
 ) {
     var themeMode by remember { mutableStateOf(store.themeMode) }
     var dynamicColor by remember { mutableStateOf(store.dynamicColor) }
     var hapticsEnabled by remember { mutableStateOf(store.hapticFeedback) }
-    var blockCapture by remember { mutableStateOf(store.blockScreenshots) }
     var navBarStyle by remember { mutableStateOf(store.navBarStyle) }
     var moreLayout by remember { mutableStateOf(store.moreLayout) }
 
@@ -54,11 +56,10 @@ internal fun AppRoot(
         themeMode = snapshot.themeMode
         dynamicColor = snapshot.dynamicColor
         hapticsEnabled = snapshot.hapticFeedback
-        blockCapture = snapshot.blockScreenshots
         navBarStyle = snapshot.navBarStyle
         moreLayout = snapshot.moreLayout
         store.apply(snapshot)
-        onBlockScreenshotsFlagChanged(snapshot.blockScreenshots)
+        onBlockScreenshotsChange(snapshot.blockScreenshots)
     }
 
     // Any manual preference change while the Undo snackbar is visible dismisses it so a
@@ -97,7 +98,7 @@ internal fun AppRoot(
         }
     CompositionLocalProvider(
         LocalHapticsEnabled provides hapticsEnabled,
-        LocalBottomContentSpacer provides if (navBarStyle == NavBarStyle.FLOATING) 88.dp else 0.dp,
+        LocalBottomContentSpacer provides if (navBarStyle == NavBarStyle.FLOATING) NavigationDimensions.FloatingBottomContentInset else Spacing.Zero,
     ) {
         SalaryCalcTheme(darkTheme = darkTheme, dynamicColor = dynamicColor) {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
@@ -126,12 +127,10 @@ internal fun AppRoot(
                             hapticsEnabled = it
                             store.hapticFeedback = it
                         },
-                        blockScreenshots = blockCapture,
+                        blockScreenshots = blockScreenshots,
                         onBlockScreenshotsChange = { enabled ->
                             dismissUndo()
-                            blockCapture = enabled
-                            store.blockScreenshots = enabled
-                            onBlockScreenshotsFlagChanged(enabled)
+                            onBlockScreenshotsChange(enabled)
                         },
                         navBarStyle = navBarStyle,
                         onNavBarStyleChange = {

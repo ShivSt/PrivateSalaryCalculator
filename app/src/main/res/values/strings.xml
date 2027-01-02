@@ -233,6 +233,24 @@
     <string name="tracker_use_total_note_pf">Employee PF is added automatically, so Use total as 80C puts your other 80C items (up to the remaining cap) into the Section 80C field above.</string>
     <string name="tracker_use_total_note_plain">Puts the tracker total (up to the %1$s cap) into the Section 80C field above.</string>
 
+    <!-- 80D split tracker (#228) -->
+    <string name="tracker_80d_title">80D health insurance tracker</string>
+    <string name="tracker_80d_subtitle">Self, parents and preventive check-up · tap to open</string>
+    <string name="tracker_80d_intro">Self/family and parents have separate 80D caps. Preventive check-up is limited to %1$s within those caps.</string>
+    <string name="label_80d_self">Health cover — self, spouse &amp; children</string>
+    <string name="label_80d_parents">Health cover — parents</string>
+    <string name="label_80d_preventive">Preventive health check-up</string>
+    <string name="label_80d_parents_senior">Parents are 60 or older</string>
+    <string name="supporting_80d_self">Cap %1$s (₹50,000 when you are 60 or older).</string>
+    <string name="supporting_80d_parents">Cap %1$s for parents.</string>
+    <string name="supporting_80d_preventive">Up to %1$s, counted within the self/family and parents caps.</string>
+    <string name="tracker_80d_self_applied">Self / family applied</string>
+    <string name="tracker_80d_parents_applied">Parents applied</string>
+    <string name="tracker_80d_preventive_applied">Preventive check-up applied</string>
+    <string name="tracker_80d_total_row">Total 80D eligible</string>
+    <string name="button_use_total_as_80d">Use total as 80D</string>
+    <string name="tracker_80d_use_note">Applies self, parents and preventive check-up to your 80D deduction with independent caps. Editing the single 80D field on the Tax or Salary tab replaces this split. Actual eligibility depends on your complete tax situation.</string>
+
     <!-- Compare tab -->
     <string name="compare_offer_a">Offer A</string>
     <string name="compare_offer_b">Offer B</string>
@@ -240,6 +258,22 @@
     <string name="compare_empty_prompt">Enter an annual CTC for both Offer A and Offer B to compare their monthly and annual in-hand pay and income tax.</string>
     <string name="compare_reset_button">Reset both offers</string>
     <string name="tooltip_reset_offers">Clear both offers and restore defaults</string>
+    <string name="compare_swap_button">Swap Offer A and Offer B</string>
+    <string name="tooltip_swap_offers">Exchange both offers to compare from the other perspective</string>
+    <string name="salary_regime_decision_title">New vs Old regime</string>
+    <string name="salary_regime_decision_expand">Compare both regimes</string>
+    <string name="salary_regime_decision_collapse">Hide regime comparison</string>
+    <string name="salary_regime_decision_new_heading">New Regime</string>
+    <string name="salary_regime_decision_old_heading">Old Regime</string>
+    <string name="salary_regime_decision_annual_in_hand">Annual in-hand</string>
+    <string name="salary_regime_decision_monthly_in_hand">Monthly in-hand</string>
+    <string name="salary_regime_decision_income_tax">Income tax (annual)</string>
+    <string name="salary_regime_decision_new_better">New Regime leaves %1$s more in-hand per year</string>
+    <string name="salary_regime_decision_old_better">Old Regime leaves %1$s more in-hand per year</string>
+    <string name="salary_regime_decision_same">Both regimes give the same estimated in-hand pay</string>
+    <string name="salary_regime_decision_diff_in_hand">In-hand difference (New − Old)</string>
+    <string name="salary_regime_decision_diff_tax">Tax difference (New − Old)</string>
+    <string name="salary_regime_decision_caveat">Actual figures depend on the deductions entered (80C, 80D, HRA, employer NPS) and your complete tax situation. Estimates only — not tax advice.</string>
     <string name="compare_memory_note">Both offers stay in memory only — nothing is saved to disk or backups.</string>
     <string name="compare_deductions_subtitle_old">Old-regime deductions · tap to open</string>
     <string name="compare_deductions_subtitle_new">New Regime · employer NPS applies; other deductions hidden</string>
@@ -257,6 +291,11 @@
     <string name="compare_row_monthly_diff">Monthly in-hand difference (B - A)</string>
     <string name="compare_row_annual_diff">Annual in-hand difference (B - A)</string>
     <string name="compare_row_tax_diff">Annual tax difference (B - A)</string>
+    <string name="compare_row_a_monthly">Offer A — monthly in-hand</string>
+    <string name="compare_row_b_monthly">Offer B — monthly in-hand</string>
+    <string name="compare_row_a_monthly_tax">Offer A — monthly tax</string>
+    <string name="compare_row_b_monthly_tax">Offer B — monthly tax</string>
+    <string name="compare_row_monthly_tax_diff">Monthly tax difference (B - A)</string>
     <string name="compare_note">Uses the financial year from the top bar and the PF cap, gratuity, professional-tax, PF-in-80C and age-band settings from the Salary tab; Old-regime deductions apply only when that offer is on the Old Regime. Estimates only — not tax advice.</string>
 
     <!-- Compare tab assumptions (#103, #105) -->

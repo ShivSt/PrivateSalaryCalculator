@@ -45,6 +45,9 @@ import kotlin.math.min
  * Estimator only — not tax advice.
  */
 object TaxCalculator {
+    /** Section 80D preventive health check-up sub-limit, inside the applicable 80D caps (#228). */
+    private val PREVENTIVE_CHECKUP_CAP_PAISE = Paise.fromRupees(InputLimits.SECTION_80D_PREVENTIVE_CAP)
+
     fun calculate(
         grossIncome: Double,
         regime: Regime,
@@ -152,11 +155,26 @@ object TaxCalculator {
         val stdDed = if (salaried) or.standardDeduction else 0L
         val profTax = if (salaried) professionalTax else 0L
         val section80CApplied = min(d.section80C, or.cap80C)
+        val section80DApplied =
+            if (d.section80DSelf > 0L || d.section80DParents > 0L || d.preventiveCheckup > 0L) {
+                // Split 80D (#228): self/family and parents cap independently; the
+                // ₹5,000 preventive check-up sub-limit fits inside any remaining room.
+                val selfCap = or.cap80DFor(ageBand)
+                val parentsCap = if (d.parentsSenior) or.cap80DSenior else or.cap80D
+                val selfBase = min(d.section80DSelf, selfCap)
+                val parentsBase = min(d.section80DParents, parentsCap)
+                val preventive = min(d.preventiveCheckup, PREVENTIVE_CHECKUP_CAP_PAISE)
+                val selfPrev = min(preventive, selfCap - selfBase)
+                val parentsPrev = min(preventive - selfPrev, parentsCap - parentsBase)
+                selfBase + parentsBase + selfPrev + parentsPrev
+            } else {
+                min(d.section80D, or.cap80DFor(ageBand))
+            }
         // HRA exemption requires HRA received from an employer.
         val hraExemption = if (salaried) d.hraExemption else 0L
         val chapterVIA =
             section80CApplied +
-                min(d.section80D, or.cap80DFor(ageBand)) +
+                section80DApplied +
                 min(d.nps80CCD1B, or.cap80CCD1B) +
                 min(d.homeLoanInterest, or.capHomeLoanInterest) +
                 hraExemption +
@@ -415,6 +433,10 @@ object TaxCalculator {
         val nps80CCD2: Long,
         val section80C: Long,
         val section80D: Long,
+        val section80DSelf: Long,
+        val section80DParents: Long,
+        val parentsSenior: Boolean,
+        val preventiveCheckup: Long,
         val nps80CCD1B: Long,
         val homeLoanInterest: Long,
         val hraExemption: Long,
@@ -426,6 +448,10 @@ object TaxCalculator {
             nps80CCD2 = Paise.fromRupees(nps80CCD2),
             section80C = Paise.fromRupees(section80C),
             section80D = Paise.fromRupees(section80D),
+            section80DSelf = Paise.fromRupees(section80DSelf),
+            section80DParents = Paise.fromRupees(section80DParents),
+            parentsSenior = parentsSenior,
+            preventiveCheckup = Paise.fromRupees(preventiveCheckup),
             nps80CCD1B = Paise.fromRupees(nps80CCD1B),
             homeLoanInterest = Paise.fromRupees(homeLoanInterest),
             hraExemption = Paise.fromRupees(hraExemption),

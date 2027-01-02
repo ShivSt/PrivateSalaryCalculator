@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,6 +29,7 @@ import app.shiv.salarycalc.R
 import app.shiv.salarycalc.logic.OfferComparer
 import app.shiv.salarycalc.ui.buildCompareSummary
 import app.shiv.salarycalc.ui.components.AdaptiveTwoPane
+import app.shiv.salarycalc.ui.components.PeriodSelector
 import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.components.WithTooltip
@@ -35,6 +40,8 @@ import app.shiv.salarycalc.ui.sections.compare.OfferEditorSection
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
 import app.shiv.salarycalc.ui.state.OfferProfileState
+import app.shiv.salarycalc.ui.theme.Spacing
+import app.shiv.salarycalc.ui.theme.UiDimensions
 
 /**
  * Side-by-side job-offer comparison (issue #23). Two in-memory profiles (CTC, basic %,
@@ -51,6 +58,7 @@ fun CompareScreen(
     val offerB = rememberSaveable(saver = OfferProfileState.saver()) { OfferProfileState() }
     val profileA = offerA.toOfferProfile(assumptions)
     val profileB = offerB.toOfferProfile(assumptions)
+    var monthlyView by rememberSaveable { mutableStateOf(false) }
     val hasBothOffers = profileA.annualCtc > 0 && profileB.annualCtc > 0
     val comparison =
         remember(profileA, profileB, assumptions) {
@@ -63,6 +71,11 @@ fun CompareScreen(
             offerA.reset()
             offerB.reset()
         }
+    val hapticSwap =
+        rememberHapticClick {
+            offerA.swapWith(offerB)
+        }
+    val swapTooltip = stringResource(R.string.tooltip_swap_offers)
     val resetTooltip = stringResource(R.string.tooltip_reset_offers)
 
     AdaptiveTwoPane(
@@ -82,7 +95,11 @@ fun CompareScreen(
         },
         results = {
             if (hasBothOffers) {
-                CompareResultsSection(comparison)
+                PeriodSelector(
+                    monthlyView = monthlyView,
+                    onMonthlyViewChange = { monthlyView = it },
+                )
+                CompareResultsSection(comparison, monthlyView = monthlyView)
                 SectionCard(title = stringResource(R.string.compare_share_summary_title)) {
                     SummaryActions(summary = summary)
                 }
@@ -95,6 +112,20 @@ fun CompareScreen(
                     )
                 }
             }
+            WithTooltip(tooltip = swapTooltip, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = hapticSwap,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.SwapHoriz,
+                        contentDescription = null,
+                        modifier = Modifier.size(UiDimensions.SmallIconSize),
+                    )
+                    Spacer(Modifier.width(Spacing.StandardGap))
+                    Text(stringResource(R.string.compare_swap_button))
+                }
+            }
             WithTooltip(tooltip = resetTooltip, modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = hapticReset,
@@ -103,9 +134,9 @@ fun CompareScreen(
                     Icon(
                         imageVector = Icons.Filled.RestartAlt,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(UiDimensions.SmallIconSize),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(Spacing.StandardGap))
                     Text(stringResource(R.string.compare_reset_button))
                 }
             }
@@ -113,9 +144,9 @@ fun CompareScreen(
                 stringResource(R.string.compare_memory_note),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = Spacing.Xs, vertical = Spacing.Sm),
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(Spacing.BottomBreathingRoom))
         },
     )
 }

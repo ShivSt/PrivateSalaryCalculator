@@ -22,9 +22,13 @@ import app.shiv.salarycalc.ui.components.SectionCard
 import app.shiv.salarycalc.ui.components.StatTile
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
+import app.shiv.salarycalc.ui.theme.Spacing
 
 @Composable
-fun CompareResultsSection(comparison: OfferComparison) {
+fun CompareResultsSection(
+    comparison: OfferComparison,
+    monthlyView: Boolean = false,
+) {
     val a = comparison.offerA.result
     val b = comparison.offerB.result
     val diffAnnual = comparison.annualInHandDifference
@@ -59,7 +63,7 @@ fun CompareResultsSection(comparison: OfferComparison) {
             else -> MaterialTheme.colorScheme.onSurface
         }
     SectionCard(title = stringResource(R.string.compare_side_by_side_title)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.ContentGap)) {
             StatTile(
                 label = stringResource(R.string.compare_tile_a_monthly),
                 value = formatInr(a.monthlyInHand),
@@ -71,25 +75,27 @@ fun CompareResultsSection(comparison: OfferComparison) {
                 modifier = Modifier.weight(1f),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.ContentGap))
         Text(
             verdict,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
             color = diffColor,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Spacing.ContentGap))
         HorizontalDivider(
-            Modifier.padding(vertical = 4.dp),
+            Modifier.padding(vertical = Spacing.RowVertical),
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
             stringResource(R.string.compare_row_a_annual),
             formatInr(a.annualInHand),
+            emphasize = !monthlyView,
         )
         ResultRow(
             stringResource(R.string.compare_row_b_annual),
             formatInr(b.annualInHand),
+            emphasize = !monthlyView,
         )
         ResultRow(
             stringResource(R.string.compare_row_a_tax),
@@ -100,13 +106,40 @@ fun CompareResultsSection(comparison: OfferComparison) {
             formatInr(b.incomeTax),
         )
         HorizontalDivider(
-            Modifier.padding(vertical = 8.dp),
+            Modifier.padding(vertical = Spacing.Md),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_a_monthly),
+            formatInr(a.monthlyInHand),
+            emphasize = monthlyView,
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_b_monthly),
+            formatInr(b.monthlyInHand),
+            emphasize = monthlyView,
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_a_monthly_tax),
+            formatInr(a.incomeTax / 12.0),
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_b_monthly_tax),
+            formatInr(b.incomeTax / 12.0),
+        )
+        HorizontalDivider(
+            Modifier.padding(vertical = Spacing.Md),
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
             stringResource(R.string.compare_row_monthly_diff),
             signedInr(diffMonthly),
             emphasize = true,
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_monthly_tax_diff),
+            signedInr(diffTax / 12.0),
+            emphasize = monthlyView,
         )
         ResultRow(
             stringResource(R.string.compare_row_annual_diff),
@@ -117,9 +150,9 @@ fun CompareResultsSection(comparison: OfferComparison) {
         ResultRow(
             stringResource(R.string.compare_row_tax_diff),
             signedInr(diffTax),
-            emphasize = true,
+            emphasize = !monthlyView,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.StandardGap))
         Text(
             stringResource(R.string.compare_note),
             style = MaterialTheme.typography.labelSmall,

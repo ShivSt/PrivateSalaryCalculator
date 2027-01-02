@@ -18,6 +18,7 @@ import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.ui.components.AmountField
 import app.shiv.salarycalc.ui.components.ExpandableSectionCard
 import app.shiv.salarycalc.ui.components.LabeledSwitch
+import app.shiv.salarycalc.ui.theme.Spacing
 
 /** One amount row rendered by [DeductionsSection]. */
 data class DeductionAmount(
@@ -70,10 +71,10 @@ fun DeductionsSection(
         }
         AnimatedVisibility(visible = regime == Regime.OLD) {
             Column {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(Spacing.MediumGap))
                 DeductionAmountField(section80C)
                 if (salaried && pfIn80C != null) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(Spacing.SmallGap))
                     LabeledSwitch(
                         label = stringResource(R.string.label_pf_in_80c),
                         description = pfIn80C.supporting,
@@ -81,17 +82,17 @@ fun DeductionsSection(
                         onCheckedChange = pfIn80C.onCheckedChange,
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 DeductionAmountField(section80D)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 DeductionAmountField(nps80CCD1B)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 DeductionAmountField(homeLoanInterest)
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 AnimatedVisibility(visible = salaried) {
                     DeductionAmountField(hraExemption)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 DeductionAmountField(otherDeductions)
             }
         }
@@ -101,7 +102,7 @@ fun DeductionsSection(
                     newRegimeNote,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Spacing.Md),
                 )
             }
         }

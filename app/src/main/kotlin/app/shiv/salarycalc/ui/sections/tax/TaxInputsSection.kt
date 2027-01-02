@@ -33,6 +33,7 @@ import app.shiv.salarycalc.ui.displayLabel
 import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.state.CalculatorProjections
 import app.shiv.salarycalc.ui.state.CalculatorState
+import app.shiv.salarycalc.ui.theme.Spacing
 import kotlin.math.roundToLong
 
 @Composable
@@ -71,7 +72,7 @@ fun TaxInputsSection(state: CalculatorState) {
             onValueChange = { state.income = it },
             maxValue = maxAmount,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(Spacing.StandardGap))
         LabeledSwitch(
             label = stringResource(R.string.tax_salaried_label),
             checked = state.salaried,
@@ -79,12 +80,12 @@ fun TaxInputsSection(state: CalculatorState) {
         )
         AnimatedVisibility(visible = state.salaried) {
             Column {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 Text(
                     stringResource(R.string.tax_employer_type_label),
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Spacing.SmallGap))
                 SegmentedSelector(
                     options = EmployerType.entries,
                     selected = state.employerType,
@@ -95,7 +96,7 @@ fun TaxInputsSection(state: CalculatorState) {
         }
         AnimatedVisibility(visible = state.salaried) {
             Column {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 AmountField(
                     label = stringResource(R.string.professional_tax_annual_label),
                     value = state.proTax,
@@ -112,7 +113,7 @@ fun TaxInputsSection(state: CalculatorState) {
         }
         AnimatedVisibility(visible = state.salaried) {
             Column {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 AmountField(
                     label = stringResource(R.string.tax_basic_label),
                     value = state.taxBasic,
@@ -137,7 +138,7 @@ fun TaxInputsSection(state: CalculatorState) {
                     maxValue = maxAmount,
                 )
                 if (salaryBasic > 0.0) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(Spacing.Sm))
                     OutlinedButton(
                         onClick = hapticUseSalaryBasic,
                         modifier = Modifier.fillMaxWidth(),
@@ -157,7 +158,7 @@ fun TaxInputsSection(state: CalculatorState) {
             visible = state.salaried && state.employerType == EmployerType.GOVERNMENT,
         ) {
             Column {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.StandardGap))
                 AmountField(
                     label = stringResource(R.string.tax_da_label),
                     value = state.taxDa,
@@ -169,7 +170,7 @@ fun TaxInputsSection(state: CalculatorState) {
         }
         AnimatedVisibility(visible = state.regime == Regime.OLD) {
             Column {
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(Spacing.SmallGap))
                 AgeBandChooser(
                     selected = state.ageBand,
                     onSelected = { state.ageBand = it },
