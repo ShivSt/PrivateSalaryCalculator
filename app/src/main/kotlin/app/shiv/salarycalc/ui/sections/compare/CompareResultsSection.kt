@@ -24,7 +24,10 @@ import app.shiv.salarycalc.ui.formatInr
 import app.shiv.salarycalc.ui.theme.LocalSalaryCalcColors
 
 @Composable
-fun CompareResultsSection(comparison: OfferComparison) {
+fun CompareResultsSection(
+    comparison: OfferComparison,
+    monthlyView: Boolean = false,
+) {
     val a = comparison.offerA.result
     val b = comparison.offerB.result
     val diffAnnual = comparison.annualInHandDifference
@@ -86,10 +89,12 @@ fun CompareResultsSection(comparison: OfferComparison) {
         ResultRow(
             stringResource(R.string.compare_row_a_annual),
             formatInr(a.annualInHand),
+            emphasize = !monthlyView,
         )
         ResultRow(
             stringResource(R.string.compare_row_b_annual),
             formatInr(b.annualInHand),
+            emphasize = !monthlyView,
         )
         ResultRow(
             stringResource(R.string.compare_row_a_tax),
@@ -104,9 +109,36 @@ fun CompareResultsSection(comparison: OfferComparison) {
             color = MaterialTheme.colorScheme.surfaceVariant,
         )
         ResultRow(
+            stringResource(R.string.compare_row_a_monthly),
+            formatInr(a.monthlyInHand),
+            emphasize = monthlyView,
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_b_monthly),
+            formatInr(b.monthlyInHand),
+            emphasize = monthlyView,
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_a_monthly_tax),
+            formatInr(a.incomeTax / 12.0),
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_b_monthly_tax),
+            formatInr(b.incomeTax / 12.0),
+        )
+        HorizontalDivider(
+            Modifier.padding(vertical = 8.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+        )
+        ResultRow(
             stringResource(R.string.compare_row_monthly_diff),
             signedInr(diffMonthly),
             emphasize = true,
+        )
+        ResultRow(
+            stringResource(R.string.compare_row_monthly_tax_diff),
+            signedInr(diffTax / 12.0),
+            emphasize = monthlyView,
         )
         ResultRow(
             stringResource(R.string.compare_row_annual_diff),
@@ -117,7 +149,7 @@ fun CompareResultsSection(comparison: OfferComparison) {
         ResultRow(
             stringResource(R.string.compare_row_tax_diff),
             signedInr(diffTax),
-            emphasize = true,
+            emphasize = !monthlyView,
         )
         Spacer(Modifier.height(8.dp))
         Text(

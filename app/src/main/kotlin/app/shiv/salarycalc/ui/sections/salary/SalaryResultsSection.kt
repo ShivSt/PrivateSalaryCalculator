@@ -28,9 +28,9 @@ import app.shiv.salarycalc.logic.InputLimits
 import app.shiv.salarycalc.logic.SalaryCalculator
 import app.shiv.salarycalc.model.Regime
 import app.shiv.salarycalc.ui.buildSalarySummary
+import app.shiv.salarycalc.ui.components.PeriodSelector
 import app.shiv.salarycalc.ui.components.ResultRow
 import app.shiv.salarycalc.ui.components.SectionCard
-import app.shiv.salarycalc.ui.components.SegmentedSelector
 import app.shiv.salarycalc.ui.components.StatTile
 import app.shiv.salarycalc.ui.components.SummaryActions
 import app.shiv.salarycalc.ui.displayLabel
@@ -46,6 +46,8 @@ fun SalaryResultsSection(state: CalculatorState) {
     val result = remember(inputs) { SalaryCalculator.calculate(inputs) }
     val otherRegime = if (state.regime == Regime.NEW) Regime.OLD else Regime.NEW
     val otherResult = remember(inputs) { SalaryCalculator.calculate(inputs.copy(regime = otherRegime)) }
+    val newResult = if (state.regime == Regime.NEW) result else otherResult
+    val oldResult = if (state.regime == Regime.OLD) result else otherResult
     val hasCtc = inputs.annualCtc > 0
     val context = LocalContext.current
     val summary = remember(context, inputs, result) { buildSalarySummary(context, inputs, result) }
@@ -87,19 +89,11 @@ fun SalaryResultsSection(state: CalculatorState) {
                 otherTax = otherResult.tax.totalTax,
             )
 
-            SegmentedSelector(
-                options = listOf(false, true),
-                selected = monthlyView,
-                onSelected = { monthlyView = it },
-                label = {
-                    stringResource(
-                        if (it) {
-                            R.string.salary_breakdown_monthly
-                        } else {
-                            R.string.salary_breakdown_annual
-                        },
-                    )
-                },
+            RegimeDecisionCard(newResult = newResult, oldResult = oldResult)
+
+            PeriodSelector(
+                monthlyView = monthlyView,
+                onMonthlyViewChange = { monthlyView = it },
             )
 
             SectionCard(
