@@ -151,3 +151,11 @@ Released under the [GNU General Public License v3.0 or later](LICENSE)
 (GPL-3.0-or-later). Copyright (C) 2026 Shiv Thakur.
 
 Releases up to v1.4.0 were published under the MIT License.
+
+---
+
+<div align="center">
+
+### If Salary Calculator helps you in estimating your Salary and Tax, a ⭐ keeps the project alive.
+
+</div>
