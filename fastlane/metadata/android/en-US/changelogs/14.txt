@@ -1,0 +1,1 @@
+- Split 80D tracker on the More tab (Tools): independent self/family and parents caps, parents-senior flag and a ₹5,000 preventive check-up sub-limit within those caps, with one-tap apply feeding `TaxCalculator.computeOld`; both FYs and all age/senior combinations are covered.

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.5] - 2027-01-02
+
 ### Added
 - Split 80D tracker on the More tab (Tools): independent self/family and parents caps, parents-senior flag and a ₹5,000 preventive check-up sub-limit within those caps, with one-tap apply feeding `TaxCalculator.computeOld`; both FYs and all age/senior combinations are covered (#228).
 - Collapsible "New vs Old regime" decision card on the Salary tab showing both regimes' annual/monthly in-hand, income tax and differences for the same CTC and shared assumptions, with a caveat that actual figures depend on deductions entered (#214).
